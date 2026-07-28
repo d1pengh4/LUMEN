@@ -41,14 +41,19 @@ random.seed(42)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "scoring"))
 from score_molecules import FKBP12Scorer  # noqa: E402
+from synth_feasibility import analyze  # noqa: E402
 
 PROC = ROOT / "data" / "processed"
 N_GEN = 6
 POP = 40
 OFFSPRING = 300
-AD_MIN, AD_MAX, QED_MIN, BINDER_MIN = 0.30, 0.65, 0.55, 0.45
+# v2: relaxed gates (v1 was too strict -> retro budget never reached the routable
+# region). Key fix is in retro_filter: spend the expensive AiZynth budget on the
+# LOWEST-SA (most-likely-routable) candidates first, not the highest-potency ones.
+AD_MIN, AD_MAX, QED_MIN, BINDER_MIN = 0.30, 0.65, 0.50, 0.35
 MW_MIN, MW_MAX = 250, 500
-RETRO_PER_GEN = 15          # cap on (expensive) AiZynth calls per generation
+RETRO_PER_GEN = 20          # cap on (expensive) AiZynth calls per generation
+SA_RETRO_MAX = 4.0          # don't waste a 60 s AiZynth timeout on obviously-hard SA
 
 # Known catalog-routable molecules (AiZynthFinder-solved) -> fragment donors + seeds.
 # 7 from the pool screen + 1 from the SA-constrained GA (see G4 retrosynthesis log).
@@ -183,21 +188,30 @@ def cheap_gate(scorer: FKBP12Scorer, smis: list[str]) -> pd.DataFrame:
     ok = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
             (df.qed >= QED_MIN) & (df.binder_prob >= BINDER_MIN) &
             (df.mw >= MW_MIN) & (df.mw <= MW_MAX)].copy()
+    if len(ok):
+        ok["sa_score"] = ok.smiles.map(lambda s: analyze(s).get("sa_score", 99))
     return ok.sort_values("pred_pchembl", ascending=False)
 
 
 def retro_filter(cur: pd.DataFrame, worker: RetroWorker, budget: int) -> pd.DataFrame:
-    """Keep only catalog-routable rows; spend at most `budget` new AiZynth calls,
-    prioritising the highest pred_pchembl uncached candidates."""
+    """Keep only catalog-routable rows. Spend the expensive AiZynth budget on the
+    LOWEST-SA (most-likely-routable) candidates first -- the v1 bug was checking the
+    highest-potency (=novel-core=unroutable) ones and never reaching the routable region."""
+    if not len(cur):
+        return cur
     keep = []
     spent = 0
+    # already-known-routable rows are free to keep
     for _, row in cur.iterrows():
-        smi = row.smiles
-        if smi not in worker.cache and spent >= budget:
-            continue                       # out of budget for new evaluations
-        if smi not in worker.cache:
-            spent += 1
-        if worker.solved(smi):
+        if worker.cache.get(row.smiles) is True:
+            keep.append(row)
+    # spend budget on uncached, SA-eligible candidates, easiest-to-make first
+    todo = cur[(~cur.smiles.isin(worker.cache)) & (cur.sa_score <= SA_RETRO_MAX)]
+    for _, row in todo.sort_values("sa_score").iterrows():
+        if spent >= budget:
+            break
+        spent += 1
+        if worker.solved(row.smiles):
             keep.append(row)
     return pd.DataFrame(keep) if keep else cur.iloc[0:0].copy()
 
@@ -217,10 +231,11 @@ def main() -> int:
         worker.close()
         return 0
 
+    CAND_POOL = 150            # SA-prioritised retro searches this many top-potency cands
     seeds = seed_smiles()
     print(f"[seed] {len(seeds)} unique seeds", flush=True)
     cur = cheap_gate(scorer, seeds)
-    cur = retro_filter(cur.head(RETRO_PER_GEN), worker, RETRO_PER_GEN)
+    cur = retro_filter(cur.head(CAND_POOL), worker, RETRO_PER_GEN)
     print(f"[gen 0] routable seeds kept: {len(cur)} "
           f"(best pred {cur.pred_pchembl.max():.3f})" if len(cur) else "[gen 0] no routable seeds",
           flush=True)
@@ -233,8 +248,8 @@ def main() -> int:
         scored = cheap_gate(scorer, kids)
         merged = pd.concat([cur, scored], ignore_index=True).drop_duplicates("smiles")
         merged = merged.sort_values("pred_pchembl", ascending=False)
-        # retro-check the strongest not-yet-known candidates, keep only routable
-        merged = retro_filter(merged.head(POP + RETRO_PER_GEN), worker, RETRO_PER_GEN)
+        # SA-prioritised retro over a wide potency pool, keep only routable
+        merged = retro_filter(merged.head(CAND_POOL), worker, RETRO_PER_GEN)
         cur = merged.sort_values("pred_pchembl", ascending=False).head(POP).reset_index(drop=True)
         best = cur.pred_pchembl.max() if len(cur) else float("nan")
         best_hist.append(best)

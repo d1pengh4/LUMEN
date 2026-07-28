@@ -199,11 +199,17 @@ rests on **Trp59 alone**; reaching Ile90-CD1 is a concrete next-cycle design obj
 Files: `results/selectivity/handle_atomic_contacts.csv`,
 `docs/research-log/2026-07-28-selectivity-handle-atomic.md`.
 
-## G4 BREAKTHROUGH ATTEMPT — retrosynthesis-in-the-loop GA (2026-07-28, RUNNING)
+## G4 BREAKTHROUGH ATTEMPT — retrosynthesis-in-the-loop GA (2026-07-28)
 The G4 log's own nominated next cycle: put *real* AiZynthFinder catalog-route solvability
 INSIDE the GA loop (not the weak SA proxy that let 9/10 SA-easy winners through without a
 route). `src/generation/ga_optimize_retro.py` (lumen env) + persistent
 `src/scoring/aizynth_worker.py` (aizynth env) oracle; fragment pool seeded with known
-catalog-routable molecules; hard gates: developable + in-domain + QED≥0.55 +
-binder_prob≥0.45 (model-agreement) + **AiZynth-solved**. Aim: a lead the pipeline never
-produced — potent AND actually makeable. Result pending; winners → GNINA+MD+handle-docking.
+catalog-routable molecules. Cross-env handshake verified.
+- **v1 (strict gates, potency-ordered retro): 0 routable — INCONCLUSIVE.** Sampling bias:
+  retro budget (38 calls) spent on highest-pred (= novel-core = unroutable) candidates,
+  never reached the routable region. Not a clean proof the trade-off is unbreakable.
+- **v2 (RUNNING): SA-prioritised retro** — spend budget on lowest-SA (most-likely-routable)
+  candidates first over a wide potency pool; relaxed gates. Finds the *most potent
+  routable* molecule rather than asking *is the most potent one routable*. Result pending;
+  routable winners → GNINA + MD + handle-docking + immuno-geometry.
+Detail: `docs/research-log/2026-07-28-retro-in-loop-GA.md`.
