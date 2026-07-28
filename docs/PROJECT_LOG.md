@@ -190,6 +190,15 @@ structural plausibility argument (strengthens the prior for the Tier-2 calcineur
 assay), not a validated predictor. Files: `results/selectivity/immunosuppression_geometry.csv`,
 `docs/research-log/2026-07-28-non-immunosuppression-geometry.md`.
 
+## G7 REFINEMENT — atomic-resolution selectivity handles (2026-07-28)
+Sharpened the FKBP12-vs-12.6 handle check to the atoms actually lost in the Trp59→Phe /
+Ile90→Val substitutions. **All 3 leads contact Trp59's unique indole-2 ring (3 contacts
+each, 3.4–3.9 Å) — real handle; but NONE contact Ile90's unique CD1 methyl (4.6–5.8 Å,
+0 contacts).** Corrects the prior residue-level "contacts both" over-claim: selectivity
+rests on **Trp59 alone**; reaching Ile90-CD1 is a concrete next-cycle design objective.
+Files: `results/selectivity/handle_atomic_contacts.csv`,
+`docs/research-log/2026-07-28-selectivity-handle-atomic.md`.
+
 ## G4 BREAKTHROUGH ATTEMPT — retrosynthesis-in-the-loop GA (2026-07-28, RUNNING)
 The G4 log's own nominated next cycle: put *real* AiZynthFinder catalog-route solvability
 INSIDE the GA loop (not the weak SA proxy that let 9/10 SA-easy winners through without a
