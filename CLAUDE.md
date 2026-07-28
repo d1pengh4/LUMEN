@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 LUMEN is a computational drug-discovery pipeline, not a conventional software app. Goal: AI de novo design of a **non-immunosuppressive small-molecule activator of the BMP/BMPR2 axis via FKBP12** (UniProt P62942) for pulmonary arterial hypertension. The deliverable is a defensible, honestly-validated candidate shortlist plus a reproducible pipeline — sufficient for a methodology paper and a wet-lab collaborator.
 
-Read these first to get current: `docs/PROJECT_LOG.md` (master numeric record, single source of truth for status), `docs/ROADMAP.md` (locked plan with stage-gates G1–G8), `docs/decisions/ADR-001-target-redefinition.md` (why the target is FKBP12, not BMPR2 as in `proposal.html`), and `docs/target-dossier-FKBP12.md`. The write-up itself lives in `docs/MANUSCRIPT_DRAFT.md` and `docs/paper/manuscript_{EN,KO}.md` (+ `docs/paper/figures/`) — every number in the paper must trace back to `docs/PROJECT_LOG.md`.
+Read these first to get current: `docs/PROJECT_LOG.md` (master numeric record, single source of truth for status), `docs/ROADMAP.md` (locked plan with stage-gates G1–G8), `docs/decisions/ADR-001-target-redefinition.md` (why the target is FKBP12, not BMPR2 as in `proposal.html`), and `docs/target-dossier-FKBP12.md`. `docs/PATH_TO_VALIDATION.md` is the forward-looking wet-lab/startup case (the one experiment class the whole program hinges on). The write-up itself lives in `docs/MANUSCRIPT_DRAFT.md` and `docs/paper/manuscript_{EN,KO}.md` + `manuscript_SI_{EN,KO}.md` (+ `docs/paper/figures/`) — every number in the paper must trace back to `docs/PROJECT_LOG.md`.
 
 ## Environment & commands
 

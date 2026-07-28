@@ -1,0 +1,257 @@
+"""G4-breakthrough attempt: retrosynthesis-IN-THE-LOOP GA (local, CPU, frugal).
+
+The project's central open problem (docs/research-log/2026-07-04-G4-retrosynthesis.md)
+is an affinity<->synthesizability trade-off: the high-GNINA leads L1-L3 have novel
+cores AiZynthFinder cannot route to catalog stock, while every readily-synthesizable
+candidate caps at ~known-active affinity (and the best one fails MD). A prior attempt
+(ga_optimize_synth.py) constrained on the SA *score* and failed: SA<=3.5 is a weak
+proxy (9/10 SA-easy winners still had no catalog route). That log's own conclusion:
+
+    "retrosynthesis (not SA) must be the in-loop filter to actually break it."
+
+This script does exactly that. Same BRICS-GA machinery + hard developability/domain
+gates as ga_optimize_synth, but the synthesizability gate is a REAL AiZynthFinder
+catalog-route check (via a persistent worker in the `aizynth` env), and the fragment
+pool is seeded with known catalog-routable molecules so recombination is biased toward
+routable chemistry by construction. A hard binder_prob>=0.45 gate keeps the
+regressor/classifier in agreement (the log flagged disagreement as untrustworthy).
+
+Winners still need GNINA + MD + a selectivity-handle docking check downstream; this
+script's job is to find developable, in-domain, model-agreed, potent, AND actually
+catalog-routable molecules -- the class the pipeline has never produced.
+
+Run:  conda run -n lumen python src/generation/ga_optimize_retro.py [--smoke]
+Out:  results/phase2b/ga_retro_optimized.csv
+"""
+from __future__ import annotations
+
+import itertools
+import random
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+from rdkit import Chem, RDLogger
+from rdkit.Chem import BRICS
+
+RDLogger.DisableLog("rdApp.*")
+random.seed(42)
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src" / "scoring"))
+from score_molecules import FKBP12Scorer  # noqa: E402
+
+PROC = ROOT / "data" / "processed"
+N_GEN = 6
+POP = 40
+OFFSPRING = 300
+AD_MIN, AD_MAX, QED_MIN, BINDER_MIN = 0.30, 0.65, 0.55, 0.45
+MW_MIN, MW_MAX = 250, 500
+RETRO_PER_GEN = 15          # cap on (expensive) AiZynth calls per generation
+
+# Known catalog-routable molecules (AiZynthFinder-solved) -> fragment donors + seeds.
+# 7 from the pool screen + 1 from the SA-constrained GA (see G4 retrosynthesis log).
+SOLVED_SEEDS = [
+    "O=C(O)CCCCN(CCO)c1cccc(F)c1F",
+    "CC1([C@H](Cc2cccc(Cl)c2)OCCNC(=O)O)CCC1",
+    "Cc1ccc(CN2CCC[C@@H](CCCC(=O)O)C2)cc1",
+    "C1CCC(C[C@H]2CCCS2)CC1",
+    "CCC(=O)CC[C@H](C)C(=O)O",
+    "O=C(O)CNc1ccccc1",
+    "O=C(O)Cc1ccccc1",
+    "CC(C)(C)C(=O)C(=O)N1CCC[C@H]1c1cccc(-c2ccc(Cl)nc2)c1",
+]
+
+
+class RetroWorker:
+    """Persistent AiZynthFinder solvability oracle (runs in the `aizynth` env)."""
+
+    def __init__(self) -> None:
+        self.p = subprocess.Popen(
+            ["conda", "run", "--no-capture-output", "-n", "aizynth",
+             "python", "-u", "src/scoring/aizynth_worker.py"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, bufsize=1, cwd=str(ROOT))
+        for line in self.p.stdout:                     # wait for init (~35 s)
+            if line.strip() == "###READY":
+                break
+        else:
+            raise RuntimeError("AiZynth worker never reported READY")
+        self.cache: dict[str, bool] = {}
+        self.calls = 0
+
+    def solved(self, smi: str) -> bool:
+        if smi in self.cache:
+            return self.cache[smi]
+        self.calls += 1
+        self.p.stdin.write(smi + "\n")
+        self.p.stdin.flush()
+        res = False
+        for line in self.p.stdout:
+            line = line.rstrip("\n")
+            if line.startswith("###RES"):
+                _, _smi, solved, _steps = line.split("\t")
+                res = solved == "1"
+                break
+        self.cache[smi] = res
+        return res
+
+    def close(self) -> None:
+        try:
+            self.p.stdin.write("\n")
+            self.p.stdin.flush()
+        except Exception:
+            pass
+        self.p.terminate()
+
+
+def canon(smis: list[str]) -> list[str]:
+    out, seen = [], set()
+    for smi in smis:
+        m = Chem.MolFromSmiles(smi)
+        if m:
+            c = Chem.MolToSmiles(m)
+            if c not in seen:
+                seen.add(c)
+                out.append(c)
+    return out
+
+
+def seed_smiles() -> list[str]:
+    s = list(SOLVED_SEEDS)
+    for p in [ROOT / "results" / "phase2b" / "gaopt_full.csv",
+              ROOT / "results" / "phase2b" / "ga_optimized_r2.csv",
+              ROOT / "results" / "phase2b" / "ga_synth_optimized.csv",
+              ROOT / "results" / "phase2b" / "gen600_developable.csv"]:
+        if p.exists():
+            s += pd.read_csv(p)["smiles"].tolist()
+    return canon(s)
+
+
+def fragments(pop: list[str]) -> list:
+    frags = set()
+    for smi in pop:
+        m = Chem.MolFromSmiles(smi)
+        if m:
+            try:
+                frags |= set(BRICS.BRICSDecompose(m))
+            except Exception:
+                pass
+    return [m for m in (Chem.MolFromSmiles(f) for f in frags) if m is not None]
+
+
+_DONOR_FRAGS = None
+
+
+def donor_fragments() -> list:
+    """Anchor + known-routable fragments, to bias breeding toward catalog chemistry."""
+    global _DONOR_FRAGS
+    if _DONOR_FRAGS is None:
+        p = PROC / "fkbp12_druglike_anchors.csv"
+        anchors = pd.read_csv(p)["canonical_smiles"].tolist() if p.exists() else []
+        _DONOR_FRAGS = fragments(anchors) + fragments(SOLVED_SEEDS)
+    return _DONOR_FRAGS
+
+
+def breed(pop: list[str], n: int) -> list[str]:
+    frags = fragments(pop) + donor_fragments()
+    if len(frags) < 2:
+        return []
+    random.seed()
+    builder = BRICS.BRICSBuild(frags, onlyCompleteMols=True, scrambleReagents=True)
+    kids, seen = [], set()
+    for m in itertools.islice(builder, n * 8):
+        if m is None:
+            continue
+        try:
+            Chem.SanitizeMol(m)
+        except Exception:
+            continue
+        smi = Chem.MolToSmiles(m)
+        if smi not in seen:
+            seen.add(smi)
+            kids.append(smi)
+        if len(kids) >= n:
+            break
+    return kids
+
+
+def cheap_gate(scorer: FKBP12Scorer, smis: list[str]) -> pd.DataFrame:
+    df = scorer.score(smis)
+    df = df[df.valid]
+    ok = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+            (df.qed >= QED_MIN) & (df.binder_prob >= BINDER_MIN) &
+            (df.mw >= MW_MIN) & (df.mw <= MW_MAX)].copy()
+    return ok.sort_values("pred_pchembl", ascending=False)
+
+
+def retro_filter(cur: pd.DataFrame, worker: RetroWorker, budget: int) -> pd.DataFrame:
+    """Keep only catalog-routable rows; spend at most `budget` new AiZynth calls,
+    prioritising the highest pred_pchembl uncached candidates."""
+    keep = []
+    spent = 0
+    for _, row in cur.iterrows():
+        smi = row.smiles
+        if smi not in worker.cache and spent >= budget:
+            continue                       # out of budget for new evaluations
+        if smi not in worker.cache:
+            spent += 1
+        if worker.solved(smi):
+            keep.append(row)
+    return pd.DataFrame(keep) if keep else cur.iloc[0:0].copy()
+
+
+def main() -> int:
+    smoke = "--smoke" in sys.argv
+    scorer = FKBP12Scorer()
+    print("[init] starting AiZynth worker (loads ZINC stock, ~35 s)...", flush=True)
+    worker = RetroWorker()
+    print("[init] worker READY", flush=True)
+
+    if smoke:
+        for smi in ["CC(=O)Oc1ccccc1C(=O)O",                       # solvable
+                    "C=C[C@H]1CNC(=O)[C@@H]2CCC[C@H]1N2"]:         # unsolvable core
+            t = time.time()
+            print(f"[smoke] solved={worker.solved(smi)} ({time.time()-t:.1f}s) {smi}", flush=True)
+        worker.close()
+        return 0
+
+    seeds = seed_smiles()
+    print(f"[seed] {len(seeds)} unique seeds", flush=True)
+    cur = cheap_gate(scorer, seeds)
+    cur = retro_filter(cur.head(RETRO_PER_GEN), worker, RETRO_PER_GEN)
+    print(f"[gen 0] routable seeds kept: {len(cur)} "
+          f"(best pred {cur.pred_pchembl.max():.3f})" if len(cur) else "[gen 0] no routable seeds",
+          flush=True)
+
+    best_hist = []
+    for gen in range(N_GEN):
+        t0 = time.time()
+        base = list(cur.smiles.head(POP)) if len(cur) else seeds
+        kids = breed(base, OFFSPRING)
+        scored = cheap_gate(scorer, kids)
+        merged = pd.concat([cur, scored], ignore_index=True).drop_duplicates("smiles")
+        merged = merged.sort_values("pred_pchembl", ascending=False)
+        # retro-check the strongest not-yet-known candidates, keep only routable
+        merged = retro_filter(merged.head(POP + RETRO_PER_GEN), worker, RETRO_PER_GEN)
+        cur = merged.sort_values("pred_pchembl", ascending=False).head(POP).reset_index(drop=True)
+        best = cur.pred_pchembl.max() if len(cur) else float("nan")
+        best_hist.append(best)
+        print(f"[gen {gen+1}] routable pop {len(cur)}, best pred_pchembl {best:.3f}, "
+              f"AiZynth calls total {worker.calls}, {time.time()-t0:.0f}s", flush=True)
+
+    out = ROOT / "results" / "phase2b" / "ga_retro_optimized.csv"
+    cur.to_csv(out, index=False)
+    print(f"\n[traj] best pred_pchembl: {[round(x, 2) for x in best_hist]}", flush=True)
+    print(f"[done] wrote {len(cur)} catalog-routable molecules -> {out}", flush=True)
+    if len(cur):
+        cols = ["pred_pchembl", "binder_prob", "qed", "ad_tanimoto", "mw", "smiles"]
+        print("\nTop 10 (routable + model-agreed + developable + in-domain):", flush=True)
+        print(cur.head(10)[cols].to_string(index=False), flush=True)
+    worker.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

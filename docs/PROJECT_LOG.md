@@ -2,7 +2,7 @@
 
 Purpose: single chronological record of every step with exact numbers, for the
 paper and for the record. Authoritative summary; per-step detail lives in
-`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-07-02.
+`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-07-28.
 
 Project: AI de novo design of a non-immunosuppressive small-molecule activator of
 the BMP/BMPR2 axis (via FKBP12) for pulmonary arterial hypertension (PAH).
@@ -170,3 +170,31 @@ can't complete it). Files: `results/selectivity/fkbp12_vs_126_pocket_diff.csv`,
   is structurally addressable for our actual leads, not just the target. Contact ≠ ΔΔG
   (still needs FEP/experiment), but the chain holds end-to-end. Files:
   `results/selectivity/leads_handle_contacts.csv`, `results/selectivity/dock/`.
+
+## STARTUP/PATENT PIVOT (2026-07-28)
+Direction changed from paper-track to **startup/patent-track** (want a stronger result
+first). IP checked: lead structures are **not publicly disclosed** (velog blog has no
+structures; GitHub repo private) → composition-of-matter novelty intact, provisional
+still possible. Do not make repo/blog public before filing. Flagship goal: break the
+affinity↔synthesizability trade-off with a *catalog-routable* lead (see below).
+
+## G7 EXTENSION — non-immunosuppression geometry (2026-07-28)
+Quantified the central safety claim (previously only an asserted design rule). Superposed
+FK506 (1FKF, immunosuppressant) and GPI-1046 (1F40, non-immuno) into the 1TCO ternary
+frame (align RMS 0.54–0.57 Å) and measured each ligand's reach into the calcineurin-
+recruiting zone. **FK506 frac-atoms-engaging 0.68 (min dist 1.0 Å) vs GPI-1046 0.50; all
+three leads cluster with the safe ligand: L1 0.50, L2 0.43, L3 0.47.** Survives size
+normalization → not an artifact. **L2 safest** (0.43) and also the both-handles/most-
+drug-like lead. Honest scope: n=2 crystal anchors, docked poses, static geometry — a
+structural plausibility argument (strengthens the prior for the Tier-2 calcineurin/NFAT
+assay), not a validated predictor. Files: `results/selectivity/immunosuppression_geometry.csv`,
+`docs/research-log/2026-07-28-non-immunosuppression-geometry.md`.
+
+## G4 BREAKTHROUGH ATTEMPT — retrosynthesis-in-the-loop GA (2026-07-28, RUNNING)
+The G4 log's own nominated next cycle: put *real* AiZynthFinder catalog-route solvability
+INSIDE the GA loop (not the weak SA proxy that let 9/10 SA-easy winners through without a
+route). `src/generation/ga_optimize_retro.py` (lumen env) + persistent
+`src/scoring/aizynth_worker.py` (aizynth env) oracle; fragment pool seeded with known
+catalog-routable molecules; hard gates: developable + in-domain + QED≥0.55 +
+binder_prob≥0.45 (model-agreement) + **AiZynth-solved**. Aim: a lead the pipeline never
+produced — potent AND actually makeable. Result pending; winners → GNINA+MD+handle-docking.
