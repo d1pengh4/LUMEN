@@ -208,8 +208,25 @@ catalog-routable molecules. Cross-env handshake verified.
 - **v1 (strict gates, potency-ordered retro): 0 routable — INCONCLUSIVE.** Sampling bias:
   retro budget (38 calls) spent on highest-pred (= novel-core = unroutable) candidates,
   never reached the routable region. Not a clean proof the trade-off is unbreakable.
-- **v2 (RUNNING): SA-prioritised retro** — spend budget on lowest-SA (most-likely-routable)
-  candidates first over a wide potency pool; relaxed gates. Finds the *most potent
-  routable* molecule rather than asking *is the most potent one routable*. Result pending;
-  routable winners → GNINA + MD + handle-docking + immuno-geometry.
+- **v2 (SA-prioritised retro): abandoned** — still blocked serially on 60 s searches,
+  ~25% after 69 min with opaque ETA. Replaced by a batch screen (below).
 Detail: `docs/research-log/2026-07-28-retro-in-loop-GA.md`.
+
+## G4 BREAKTHROUGH — batch retro screen + local validation (2026-07-28)
+Direct question instead of a slow GA: does our existing chemical space hold a potent AND
+routable molecule? Pooled 519 prior candidates → 179 developable/in-domain → 2-worker
+parallel AiZynthFinder (30 s cap). **7/179 catalog-routable; best ML pred_pchembl 7.02
+(> prior synthesizable ceiling 6.34).** Trade-off BENDS, not absolute. Caveats: the 7.02
+hit is not new (in G4 ga_synth) and has binder_prob 0.32 (model disagreement). Best
+*model-agreed* routable = **R2** `O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1`
+(pred 6.38, binder_prob 0.41, QED 0.69, SA 2.75, **2-step**, novel Tanimoto 0.33).
+Local validation of top-3 (docked into FKBP12):
+- Dock scores R1 −7.66 / **R2 −8.15** / R3 −7.95 (all pocket-occupying).
+- **Selectivity handles**: R1 contacts BOTH Trp59+Ile90 (first molecule to hit Ile90-CD1,
+  total 7); R2/R3 hit Trp59 ×5 (> prior leads' ×3).
+- **Non-immuno geometry**: **R2 safest overall** (frac 0.33 vs GPI-1046 0.50, FK506 0.68);
+  R1 reaches calcineurin at 0.92 Å (closer than FK506 — a flag).
+Net: **R2 = best-balanced NEW candidate** (routable+model-agreed+novel+safest+Trp59-select);
+R1 = high-interest but model-disagreement + close calcineurin approach. Nothing confirmed
+until GNINA: `src/scoring/colab_gnina_retro.py` ready (Colab T4, anchored on L1=prior 7.21).
+Detail: `docs/research-log/2026-07-28-retro-screen-and-validation.md`.

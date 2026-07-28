@@ -31,10 +31,10 @@ UNIQUE = {("TRP", 59): {"NE1", "CE3", "CZ2", "CZ3", "CH2"},
           ("ILE", 90): {"CD1"}}
 
 
-def receptor_unique_atoms() -> dict[str, np.ndarray]:
+def receptor_unique_atoms(receptor: Path = RECEPTOR) -> dict[str, np.ndarray]:
     """Return {handle_label: (N,3) coords} for the FKBP12-unique atoms."""
     out: dict[str, list] = {"Trp59_indole2": [], "Ile90_CD1": []}
-    for line in RECEPTOR.read_text().splitlines():
+    for line in receptor.read_text().splitlines():
         if not line.startswith("ATOM"):
             continue
         resn, resi, atom = line[17:20].strip(), int(line[22:26]), line[12:16].strip()
@@ -45,19 +45,26 @@ def receptor_unique_atoms() -> dict[str, np.ndarray]:
     return {k: np.array(v) for k, v in out.items()}
 
 
-def lig_xyz(lead: str) -> np.ndarray:
-    m = Chem.MolFromMolFile(str(DOCK / f"{lead}_dock.sdf"), removeHs=True)
+def lig_xyz(lead: str, dock: Path = DOCK) -> np.ndarray:
+    m = Chem.MolFromMolFile(str(dock / f"{lead}_dock.sdf"), removeHs=True)
     c = m.GetConformer()
     return np.array([list(c.GetAtomPosition(i)) for i in range(m.GetNumAtoms())])
 
 
 def main() -> int:
-    handles = receptor_unique_atoms()
+    import sys
+    # optional: <dock_dir> <lead1,lead2,...> <out.csv> to score arbitrary poses
+    dock = Path(sys.argv[1]) if len(sys.argv) > 1 else DOCK
+    leads = sys.argv[2].split(",") if len(sys.argv) > 2 else ["L1", "L2", "L3"]
+    out_csv = Path(sys.argv[3]) if len(sys.argv) > 3 else \
+        ROOT / "results" / "selectivity" / "handle_atomic_contacts.csv"
+    receptor = dock / "receptor.pdb"
+    handles = receptor_unique_atoms(receptor if receptor.exists() else RECEPTOR)
     print("FKBP12-unique handle atoms: "
           f"Trp59 indole-2 {len(handles['Trp59_indole2'])}, Ile90 CD1 {len(handles['Ile90_CD1'])}", flush=True)
     rows = []
-    for lead in ("L1", "L2", "L3"):
-        lig = lig_xyz(lead)
+    for lead in leads:
+        lig = lig_xyz(lead, dock)
         rec = {}
         for hname, hxyz in handles.items():
             d = np.linalg.norm(lig[:, None, :] - hxyz[None, :, :], axis=2)
@@ -74,9 +81,8 @@ def main() -> int:
     df = pd.DataFrame(rows)[["ligand", "Trp59_indole2_min_A", "Trp59_indole2_contacts",
                              "Ile90_CD1_min_A", "Ile90_CD1_contacts",
                              "total_selectivity_contacts"]]
-    out = ROOT / "results" / "selectivity" / "handle_atomic_contacts.csv"
-    df.to_csv(out, index=False)
-    print(f"\n[done] -> {out}\n")
+    df.to_csv(out_csv, index=False)
+    print(f"\n[done] -> {out_csv}\n")
     print(df.to_string(index=False))
     return 0
 

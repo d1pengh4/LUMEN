@@ -117,6 +117,13 @@ def main() -> int:
     for lead in ("L1", "L2", "L3"):
         add(lead, DOCK / "receptor.pdb", "A",
             lambda s, l=lead: ligand_coords_from_sdf(DOCK / f"{l}_dock.sdf"))
+    # routable-screen candidates (docked into 1FKF, results/selectivity/dock_routable/)
+    ROUT = ROOT / "results" / "selectivity" / "dock_routable"
+    if (ROUT / "receptor.pdb").exists():
+        for r in ("R1", "R2", "R3"):
+            if (ROUT / f"{r}_dock.sdf").exists():
+                add(r, ROUT / "receptor.pdb", "A",
+                    lambda s, rr=r: ligand_coords_from_sdf(ROUT / f"{rr}_dock.sdf"))
 
     import pandas as pd
     df = pd.DataFrame(rows)[["ligand", "min_dist_calcineurin",
