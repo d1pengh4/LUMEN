@@ -9,17 +9,19 @@ ROC-AUC 0.799). This script GNINA-rescores the whole genus to find which member 
 routable AND high-affinity -- the compound class that breaks the affinity<->synthesizability
 trade-off and would anchor a composition-of-matter provisional.
 
-Note the SAR to watch: the piperidine (6-ring) members have much higher ML binder_prob
-(0.67-0.71, models strongly agree) than the routable pyrrolidines (0.40-0.41) -- GNINA
-will show whether the 6-ring is genuinely more potent. Also included: R1 (the both-
-selectivity-handles outlier, pred 7.02 but binder_prob 0.32), L1 anchor (prior GNINA 7.21),
-and aspirin as a negative reference. STOP-criterion currency: CNNaffinity >= 7.0.
+SAR note (resolved): the high-ML-confidence members (binder_prob 0.67-0.71) are the ones
+labelled *_acetal below -- their ether sits alpha to the ring N, making a labile N,O-acetal
+that is ALSO unroutable (deep retro fails). They are kept here only to see whether GNINA
+also over-rates them (informative negative); the VIABLE sub-series is the 3-(arylmethoxy)
+stable ethers (labelled *_routable / *_stable). Also included: R1 (the both-selectivity-
+handles outlier, pred 7.02 but binder_prob 0.32), L1 anchor (prior GNINA 7.21), and aspirin
+as a negative reference. STOP-criterion currency: CNNaffinity >= 7.0.
 Paste into a Colab T4 session. Salvage the ===CAND_BEGIN===..===CAND_END=== block.
 """
 import subprocess, urllib.request, json, os
 from pathlib import Path
 WORK = Path("/content/gnina"); WORK.mkdir(parents=True, exist_ok=True)
-DATA = json.loads('[["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_pred6.38_bp0.41_routable"], ["O=S(=O)(c1ccccc1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_pred6.24_bp0.41_routable"], ["O=S(=O)(c1ccccc1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_pred6.12_bp0.71_noRoute"], ["Cc1ccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)cc1", "genus_pred6.13_bp0.70_noRoute"], ["Cc1cccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)c1", "genus_pred6.12_bp0.68_noRoute"], ["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_pred6.24_bp0.67_noRoute"], ["Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_pred6.26_bp0.41_noRoute"], ["Cc1cccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)c1", "genus_pred6.26_bp0.40_noRoute"], ["N#Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_pred6.23_bp0.39_noRoute"], ["CC(C)(C)C(=O)C(=O)N1CCC[C@H]1c1cccc(-c2ccc(Cl)nc2)c1", "R1_bothHandles_pred7.02_bp0.32"], ["CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O", "L1_ref_prior7.21"], ["CC(=O)Oc1ccccc1C(=O)O", "aspirin_neg_ref"]]')
+DATA = json.loads('[["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_routable_stable_pred6.38_bp0.41"], ["O=S(=O)(c1ccccc1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_routable_stable_pred6.24_bp0.41"], ["O=S(=O)(c1ccccc1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_acetal_labile_pred6.12_bp0.71"], ["Cc1ccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)cc1", "genus_acetal_labile_pred6.13_bp0.70"], ["Cc1cccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)c1", "genus_acetal_labile_pred6.12_bp0.68"], ["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_acetal_labile_pred6.24_bp0.67"], ["Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_stable_noRoute_pred6.26_bp0.41"], ["Cc1cccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)c1", "genus_stable_noRoute_pred6.26_bp0.40"], ["N#Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_stable_noRoute_pred6.23_bp0.39"], ["CC(C)(C)C(=O)C(=O)N1CCC[C@H]1c1cccc(-c2ccc(Cl)nc2)c1", "R1_bothHandles_pred7.02_bp0.32"], ["CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O", "L1_ref_prior7.21"], ["CC(=O)Oc1ccccc1C(=O)O", "aspirin_neg_ref"]]')
 
 def sh(cmd, check=False, timeout=None):
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)

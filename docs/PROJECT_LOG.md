@@ -235,9 +235,14 @@ Detail: `docs/research-log/2026-07-28-retro-screen-and-validation.md`.
 R2/R3 are not isolated: substructure search of the 179 pool finds a coherent series of **9
 members** — **N-(arylsulfonyl)-3-[(3,4-difluorobenzyl)oxy]-azacycle** (pyrrolidine/
 piperidine). All low-SA (2.48–2.92), 8/9 model-agreed, 6/9 novel (Tanimoto<0.4), 2
-confirmed routable, pred 6.12–6.38. **SAR: piperidine (6-ring) members have much higher ML
-binder_prob (0.67–0.71) than pyrrolidines (0.39–0.41)** but the fast screen only solved
-pyrrolidines → deep retro on the 4 piperidines running. This series is the concrete
-composition-of-matter provisional asset (a genus, not a point). GNINA script updated to
-score the whole genus + R1 + L1 + aspirin in one Colab run.
+confirmed routable, pred 6.12–6.38. **SAR axis (corrected):** all 9 are 6-membered
+(piperidine); the real split is **ether position**. The 4 high-binder_prob members
+(0.67–0.71) have the ether **alpha to N = labile N,O-acetals**, and **deep retro confirms
+all 4 unroutable** (not a timeout) — the ML confidence there is a stability/chemistry
+mirage. The viable sub-series is the **3-(arylmethoxy) stable ethers** (bp 0.39–0.41, the 2
+routable members). So retrosynthesis and chemical stability AGREE and both point away from
+the ML-preferred members — a concrete validation of retro-as-reality-check. This
+3-(arylmethoxy)-N-(arylsulfonyl)piperidine sub-series is the composition-of-matter
+provisional asset (a genus, not a point). GNINA script scores the whole genus (tagged
+acetal/stable) + R1 + L1 + aspirin in one Colab run.
 Detail: `docs/research-log/2026-07-28-markush-genus.md`.

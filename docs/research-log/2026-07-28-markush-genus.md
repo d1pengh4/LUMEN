@@ -27,20 +27,31 @@ returns **9 members** of:
 Series stats: 9 members, all low-SA (2.48–2.92), 8/9 model-agreed (bp≥0.40),
 6/9 novel (Tanimoto<0.4), 2 confirmed routable in the fast screen, pred 6.12–6.38.
 
-## SAR signal (worth following)
-Ring size splits the series: **piperidine (6-ring) members have much higher ML
-binder_prob (0.67–0.71 — both models strongly agree they bind) than the pyrrolidine
-(5-ring) members (0.39–0.41)**. But the fast 30 s screen only solved pyrrolidines; the
-high-confidence piperidines got "no". Running a **deep retro** (config_deep, 600 s) on the
-4 piperidines to see if the most-promising members are actually routable given more search
-(`results/synthesis/aizynth/genus_piperidine_deep.json.gz`, pending).
+## SAR axis — CORRECTED and resolved (N,O-acetal liability)
+Initial read blamed ring size (pyrrolidine vs piperidine). **That was wrong** — RDKit check
+shows **all 9 members are 6-membered (piperidine)**. The real axis is the **ether position**:
+- **4 members with the ether ALPHA to the ring N** = **N,O-acetals (hemiaminal ethers,
+  hydrolytically labile)**. These are exactly the high-ML-confidence ones (binder_prob
+  0.67–0.71) — and **deep retro (config_deep, 193–236 s each) confirms all 4 are NOT
+  routable** (not a timeout artifact). `results/synthesis/aizynth/genus_piperidine_deep.json.gz`.
+- **5 members with the ether at the 3-position (beta)** = **stable ethers**, binder_prob
+  0.39–0.41; the 2 confirmed-routable members are here.
+
+**Interpretation (important):** the ML classifier's high confidence for the alpha-ether
+members is a **chemistry mirage** — it rewards the extra oxygen next to N, but that exact
+feature makes the molecule a labile N,O-acetal that also can't be routed. So retrosynthesis
+and chemical-stability **agree**, and both point away from what the ML score preferred. The
+routable 3-(arylmethoxy) sub-series (R2/R3) is therefore the correct choice on *stability*
+grounds too, not merely the makeable compromise. This is a concrete validation of using
+real retrosynthesis as a reality check on ML potency scores. Verified by
+`is_no_acetal` in `scaffold_genus.py` (SMARTS `[NX3;R][CX4;R][OX2]`).
 
 ## Markush core (positions varied in-silico so far)
-`Ar–SO2–N⟨azacycle⟩–CH(–O–CH2–Ar')`
-- **R1 (sulfonyl aryl Ar):** phenyl, o/m/p-tolyl, 3,5-dichlorophenyl, 4-cyanophenyl,
-  4-(1-methylcyclopentyl)phenyl.
+`Ar–SO2–N(piperidin-1-yl)` bearing a **3-(arylmethoxy)** group (all 6-membered rings):
+- **R1 (sulfonyl aryl Ar):** phenyl, o/m/p-tolyl, 3,5-dichlorophenyl, 4-cyanophenyl.
 - **R2 (ether aryl Ar'):** 3,4-difluorobenzyl (dominant); other fluoro patterns available.
-- **n (ring size):** pyrrolidine (n=1) and piperidine (n=2) both populated.
+- **ether position:** the **3- (beta)** sub-series is the viable claim (stable + routable);
+  the 2- (alpha) isomer is an N,O-acetal → exclude (labile + unroutable).
 
 ## Value / caveats
 - IP: a *series*, not a point — the exemplars needed for a scaffold Markush. All novel
