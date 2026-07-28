@@ -1,22 +1,25 @@
 #!/usr/bin/env python
-"""GNINA validation of the retrosynthesis-screen ROUTABLE candidates (2026-07-28).
+"""GNINA validation of the routable LEAD SERIES / Markush genus (2026-07-28).
 
-The batch retro screen (src/scoring/retro_screen.py) found 7 catalog-routable molecules
-in the developable/in-domain pool, best ML pred_pchembl 7.02. pred_pchembl is only the
-fast ML proxy; the ADOPTED affinity ranker is GNINA CNNaffinity (enrichment ROC-AUC
-0.799). This script GNINA-rescores those 7 routable molecules to see whether any is
-BOTH catalog-routable AND high-affinity -- the compound class the pipeline has never
-produced (would break the affinity<->synthesizability trade-off).
+The batch retro screen (retro_screen.py) + scaffold_genus.py surfaced a catalog-routable,
+model-agreed, novel chemical SERIES: N-(arylsulfonyl)-3-(3,4-difluorobenzyloxy)-azacycle
+(pyrrolidine/piperidine), 9 developable members, best ML pred_pchembl 6.38. pred_pchembl
+is only the fast ML proxy; the ADOPTED affinity ranker is GNINA CNNaffinity (enrichment
+ROC-AUC 0.799). This script GNINA-rescores the whole genus to find which member is BOTH
+routable AND high-affinity -- the compound class that breaks the affinity<->synthesizability
+trade-off and would anchor a composition-of-matter provisional.
 
-Anchor: L1 (the current best lead, prior GNINA 7.21) is included as an in-run reference so
-the routable candidates are calibrated against a known high-GNINA molecule in the same run.
-STOP-criterion currency: CNNaffinity >= 7.0. Same batched method as colab_gnina_hq.py.
+Note the SAR to watch: the piperidine (6-ring) members have much higher ML binder_prob
+(0.67-0.71, models strongly agree) than the routable pyrrolidines (0.40-0.41) -- GNINA
+will show whether the 6-ring is genuinely more potent. Also included: R1 (the both-
+selectivity-handles outlier, pred 7.02 but binder_prob 0.32), L1 anchor (prior GNINA 7.21),
+and aspirin as a negative reference. STOP-criterion currency: CNNaffinity >= 7.0.
 Paste into a Colab T4 session. Salvage the ===CAND_BEGIN===..===CAND_END=== block.
 """
 import subprocess, urllib.request, json, os
 from pathlib import Path
 WORK = Path("/content/gnina"); WORK.mkdir(parents=True, exist_ok=True)
-DATA = json.loads('[["CC(C)(C)C(=O)C(=O)N1CCC[C@H]1c1cccc(-c2ccc(Cl)nc2)c1", "routable_pred7.02"], ["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "routable_pred6.38"], ["Cc1ccc(CN2CCC[C@@H](CCCC(=O)O)C2)cc1", "routable_pred6.25"], ["O=S(=O)(c1ccccc1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "routable_pred6.24"], ["CCc1cccc(C2CCCN2S(=O)(=O)c2ccc(C3(C)CCCC3)cc2)c1", "routable_pred6.21"], ["CC1(c2ccc(S(=O)(=O)N3CCCC3c3cc(F)c(F)cc3F)cc2)CCCC1", "routable_pred6.21"], ["CC(C)(C)C(=O)C(=O)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "routable_pred6.18"], ["CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O", "L1_ref_prior7.21"]]')
+DATA = json.loads('[["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_pred6.38_bp0.41_routable"], ["O=S(=O)(c1ccccc1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1", "genus_pred6.24_bp0.41_routable"], ["O=S(=O)(c1ccccc1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_pred6.12_bp0.71_noRoute"], ["Cc1ccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)cc1", "genus_pred6.13_bp0.70_noRoute"], ["Cc1cccc(S(=O)(=O)N2CCCCC2OCc2ccc(F)c(F)c2)c1", "genus_pred6.12_bp0.68_noRoute"], ["O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCCCC1OCc1ccc(F)c(F)c1", "genus_pred6.24_bp0.67_noRoute"], ["Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_pred6.26_bp0.41_noRoute"], ["Cc1cccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)c1", "genus_pred6.26_bp0.40_noRoute"], ["N#Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1", "genus_pred6.23_bp0.39_noRoute"], ["CC(C)(C)C(=O)C(=O)N1CCC[C@H]1c1cccc(-c2ccc(Cl)nc2)c1", "R1_bothHandles_pred7.02_bp0.32"], ["CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O", "L1_ref_prior7.21"], ["CC(=O)Oc1ccccc1C(=O)O", "aspirin_neg_ref"]]')
 
 def sh(cmd, check=False, timeout=None):
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)

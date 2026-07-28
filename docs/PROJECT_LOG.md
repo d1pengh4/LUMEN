@@ -230,3 +230,14 @@ Net: **R2 = best-balanced NEW candidate** (routable+model-agreed+novel+safest+Tr
 R1 = high-interest but model-disagreement + close calcineurin approach. Nothing confirmed
 until GNINA: `src/scoring/colab_gnina_retro.py` ready (Colab T4, anchored on L1=prior 7.21).
 Detail: `docs/research-log/2026-07-28-retro-screen-and-validation.md`.
+
+## G4 → IP ASSET — routable lead SERIES / Markush genus (2026-07-28)
+R2/R3 are not isolated: substructure search of the 179 pool finds a coherent series of **9
+members** — **N-(arylsulfonyl)-3-[(3,4-difluorobenzyl)oxy]-azacycle** (pyrrolidine/
+piperidine). All low-SA (2.48–2.92), 8/9 model-agreed, 6/9 novel (Tanimoto<0.4), 2
+confirmed routable, pred 6.12–6.38. **SAR: piperidine (6-ring) members have much higher ML
+binder_prob (0.67–0.71) than pyrrolidines (0.39–0.41)** but the fast screen only solved
+pyrrolidines → deep retro on the 4 piperidines running. This series is the concrete
+composition-of-matter provisional asset (a genus, not a point). GNINA script updated to
+score the whole genus + R1 + L1 + aspirin in one Colab run.
+Detail: `docs/research-log/2026-07-28-markush-genus.md`.
