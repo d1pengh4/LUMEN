@@ -46,6 +46,19 @@ pool (`docs/research-log/2026-07-28-markush-genus.md`):
 Additional stable-ether members (tolyl / cyanophenyl variants) extend the exemplar set;
 full table in `results/phase2b/scaffold_genus.csv`.
 
+**Enabled exemplar library (breadth of enablement)** — `src/scoring/genus_enumerate.py`,
+`results/phase2b/genus_library.csv`. The full 12 sulfonyl-aryl × 10 benzyl-aryl matrix
+(120 members, all reachable by the same 2-step catalog route as R2/R3) was scored:
+- **104 / 120 are developable + in-domain; 93 are novel (Tanimoto < 0.40).**
+- **Predicted potency is stable across the whole genus (pred_pchembl 5.90–6.49, median
+  6.25)** — i.e. this is a robust series, not two isolated points; the claimed R-group
+  space is uniformly predicted-active. Good for Markush breadth.
+- **Preferred embodiment:** model-agreement (binder_prob) is not uniform — it concentrates
+  on the **3,4-difluorobenzyl ether** members (bp ~0.41, as in R2/R3), while most other
+  benzyl variants have lower classifier agreement (matrix median bp 0.24). So claim the
+  broad genus but designate the 3,4-difluorobenzyl-ether sub-series (and 3,5-diCl / 3-Cl /
+  4-OMe sulfonyl) as preferred/lead embodiments.
+
 *(A separate, chemically-distinct high-affinity lead set — L1–L3, novel proline-derived
 bicyclic sulfonamide cores, GNINA 6.95–7.21, MD-stable — exists but needs custom synthesis;
 see §5. Whether to claim it as a second genus is an attorney decision.)*
