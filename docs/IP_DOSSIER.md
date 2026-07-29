@@ -74,9 +74,23 @@ Against the 725 known ChEMBL FKBP12 ligands (target CHEMBL1902):
 - **Synthesizability:** AiZynthFinder catalog routes confirmed for the exemplars (R2
   2-step, R3 1-step); building blocks in §5.
 
-## 5. Synthesis (exemplar routes) — TO BE FILLED
-`results/synthesis/aizynth/genus_routable_routes.json.gz` (deep search). Actual
-catalog building blocks for R2/R3 to be inserted here on extraction.
+## 5. Synthesis (exemplar routes)
+AiZynthFinder catalog routes; all building blocks in the ZINC stock. Textbook chemistry
+(N-sulfonylation + Williamson ether). Source: `results/synthesis/aizynth/r2r3_routes.json.gz`.
+
+**R2 — 2 steps, 3 catalog building blocks (all in stock):**
+1. N-sulfonylation: `O[C@@H]1CCCNC1` (3-hydroxypiperidine) + `O=S(=O)(O)c1cc(Cl)cc(Cl)c1`
+   (3,5-dichlorobenzenesulfonyl) → N-(3,5-dichlorophenylsulfonyl)-3-hydroxypiperidine.
+2. Williamson O-alkylation: + `Fc1ccc(CBr)cc1F` (3,4-difluorobenzyl bromide) → **R2**.
+
+**R3 — 1 step, 2 catalog building blocks (all in stock):**
+1. Williamson O-alkylation: `O=S(=O)(c1ccccc1)N1CCC[C@@H](O)C1`
+   (N-(phenylsulfonyl)-3-hydroxypiperidine) + `Fc1ccc(CBr)cc1F` → **R3**.
+
+Both derive from cheap 3-hydroxypiperidine; the genus R-groups (sulfonyl aryl, benzyl aryl)
+map directly onto the two disconnections, so the exemplar table is combinatorially
+accessible from catalog sulfonyl chlorides + benzyl halides — good for both CRO synthesis
+and a broad, enabled Markush.
 
 ## 6. Methodology (potential method claim / trade-secret)
 The pipeline itself is defensible and possibly separately protectable: a validated map of
