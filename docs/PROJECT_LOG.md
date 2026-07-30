@@ -114,8 +114,14 @@ Objective: maximize pred_pchembl s.t. in-domain 0.30≤ad≤0.65, QED≥0.55, MW
   unmakeable L1 anchor does) → honest ceiling: the genus is a solid binder-level, makeable,
   novel series, not a >7.0 lead. Confirmed: R1's ML hype false (GNINA 6.17); N,O-acetals
   don't beat R2 and stay excluded. Log `docs/research-log/2026-07-30-genus-gnina-validation.md`.
-- **Still needed (wet-lab):** real binding + calcineurin + FKBP12.6 counter-screens.
-  Optional next compute: MD (G3 protocol) on R2.
+- **R2 MD DONE (2026-07-30, Colab T4 via CLI): MARGINAL.** 1 ns, same G3 protocol as L1–L3.
+  Ligand RMSD **mean 2.90 / max 4.30 / final 3.29 Å** — does NOT dissociate (vs the failed
+  backup's 6.04 max) but does NOT hold the docked pose like L1–L3 (max ≤ 2.9); relaxes to a
+  nearby minimum. Honest: a soft-fail/marginal, consistent with GNINA 6.70 < L1 7.04 on a
+  shallow pocket. R2 stays the best *makeable* lead but with an asterisk on pose retention.
+  Single 1 ns run → real uncertainty. Log `docs/research-log/2026-07-30-R2-MD.md`.
+- **Still needed (wet-lab, decisive):** real binding + calcineurin + FKBP12.6 counter-screens.
+  Optional compute: replicate/longer MD on R2, or MD the near-affinity backups (4-CN 6.64).
 - Deliverables: `docs/IP_DOSSIER.md`, `docs/patent/provisional_draft.md`, one-page technical
   brief (Artifact).
 
