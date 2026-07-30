@@ -108,8 +108,14 @@ Objective: maximize pred_pchembl s.t. in-domain 0.30≤ad≤0.65, QED≥0.55, MW
 - **Honest technical ceiling:** novelty × potency × synthesizability is a robust 3-way tension;
   no chemotype wins all corners. Predicted potency capped ~pred 6.4 (shallow pocket); covalent
   lever rejected (Cys22 10.7 Å from pocket).
-- **Not done (needs GPU / wet-lab, = out of local scope):** GNINA/MD confirmation of the genus
-  (`colab_gnina_retro.py` ready); real binding + calcineurin + FKBP12.6 counter-screens.
+- **GNINA DONE (2026-07-30, Colab T4 via CLI):** anchors pass (L1 7.04≈prior, aspirin 4.51).
+  **R2 validated at CNNaffinity 6.70** — ~1 SD above the known-active mean (6.34), and higher
+  than its ML proxy (6.38). No makeable member reaches the 7.0 STOP threshold (only the
+  unmakeable L1 anchor does) → honest ceiling: the genus is a solid binder-level, makeable,
+  novel series, not a >7.0 lead. Confirmed: R1's ML hype false (GNINA 6.17); N,O-acetals
+  don't beat R2 and stay excluded. Log `docs/research-log/2026-07-30-genus-gnina-validation.md`.
+- **Still needed (wet-lab):** real binding + calcineurin + FKBP12.6 counter-screens.
+  Optional next compute: MD (G3 protocol) on R2.
 - Deliverables: `docs/IP_DOSSIER.md`, `docs/patent/provisional_draft.md`, one-page technical
   brief (Artifact).
 
