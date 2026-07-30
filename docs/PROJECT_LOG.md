@@ -94,24 +94,42 @@ Objective: maximize pred_pchembl s.t. in-domain 0.30≤ad≤0.65, QED≥0.55, MW
   Top: `COC[C@H]1CN(CC#N)C(=O)[C@@H]2CCC[C@H]1N2S(=O)(=O)c1cccc(C)c1` (pred 7.78).
 - **GNINA validation: IN PROGRESS** (15 molecules, session 'gar2').
 
-## STATUS vs LOCKED CRITERIA (2026-07-02)
-- STAGE-GATES passed: scoring (GNINA 0.799), G1, G2-round1 (GNINA 7.06 > 6.56).
-- STOP criterion (≥3 developable/novel at GNINA CNNaffinity ≥7.0): **1/3** (pending R2 GNINA).
-- Safety stop (plateau = 2 rounds <0.1 gain): NOT triggered (R1 +0.5 GNINA; R2 ML +0.44).
-- GPU budget: frugal; sessions stopped after each run.
-- Decision gate (startup/patent vs paper): not reached (after G3–G7).
+## STATUS vs LOCKED CRITERIA — CURRENT (2026-07-30)
+(Older 07-02 snapshot preserved in git history; the dated sections below carry the detail.)
+- **Track: STARTUP / PATENT** chosen (not paper); leads NOT publicly disclosed → composition-
+  of-matter open. Do not make repo/blog public or publish before a provisional is filed.
+- STAGE-GATES passed: scoring (GNINA 0.799), G1, G2 (GNINA 7.21), G3 (MD, 3 leads stable),
+  G4 (CONDITIONAL — custom synthesis), G7-precursor (selectivity feasible).
+- **Flagship result:** broke affinity↔synthesizability as a SERIES — the routable, novel
+  **genus** (3-(arylmethoxy)-N-(arylsulfonyl)piperidine); best all-round lead **R2**
+  (pred 6.38, 2-step catalog synth, Tanimoto 0.33, safest non-immuno profile, Trp59-selective).
+- **Mechanism grounded:** FK506 pocket = 88% of the BMP/TGF receptor-inhibitory surface; all
+  leads occupy it → positioned to release the receptor brake (FK506-like, calcineurin-sparing).
+- **Honest technical ceiling:** novelty × potency × synthesizability is a robust 3-way tension;
+  no chemotype wins all corners. Predicted potency capped ~pred 6.4 (shallow pocket); covalent
+  lever rejected (Cys22 10.7 Å from pocket).
+- **Not done (needs GPU / wet-lab, = out of local scope):** GNINA/MD confirmation of the genus
+  (`colab_gnina_retro.py` ready); real binding + calcineurin + FKBP12.6 counter-screens.
+- Deliverables: `docs/IP_DOSSIER.md`, `docs/patent/provisional_draft.md`, one-page technical
+  brief (Artifact).
 
-## NEXT
-Round-2 GNINA verdict → if ≥3 at ≥7.0 or clear improvement, proceed to G3 (MD
-pose-stability) on the top novel/developable candidates; else safety-stop and carry
-the best set (≥7.06) to G3. Then G4 retrosynthesis, G5 AF3, G7 selectivity FEP
-(resource-gated), G8 paper.
+## NEXT (real, mostly off-keyboard)
+1. **File a provisional** on the genus before any disclosure (dossier + draft ready).
+2. **GNINA + MD** of the genus on Colab GPU; add data within the provisional year.
+3. **Wet-lab go/no-go:** FKBP12 binding → calcineurin/NFAT counter-screen → FKBP12.6
+   counter-screen (PATH_TO_VALIDATION Tier 1–2). This is the decisive, fundable data.
+4. (Optional, GPU) a retro+novelty-rewarded 3D generator to attack the 3-way ceiling.
 
 ## KEY FILES
-- Candidates: `results/phase2b/FINAL_candidates.csv`, `gaopt_full.csv` (R1 GNINA),
-  `ga_optimized.csv` (R1 ML), `ga_optimized_r2.csv` (R2 ML), `gen600_developable.csv`.
-- Scoring: `results/gnina/gate_bg.log` (GNINA gate), `gaopt_scored.log`, `gar2_scored.log`.
-- Synthesis: `results/synthesis/FINAL_synth_feasibility.csv`.
+- Startup/IP deliverables: `docs/IP_DOSSIER.md`, `docs/patent/provisional_draft.md`.
+- Genus/leads (2026-07-28..30): `results/phase2b/scaffold_genus.csv` (the 9-member series),
+  `retro_screen_routable.csv` (7 routable hits), `genus_library.csv` (120-member enumeration),
+  `ketoamide_library.csv` (alpha-ketoamide class), `prior_art_novelty.csv`.
+- Validation of leads: `results/selectivity/{immunosuppression_geometry,handle_atomic_contacts,
+  routable_handle_contacts,ontarget_engagement}.csv`; poses in `results/selectivity/dock*/`.
+- GNINA (pending, GPU): `src/scoring/colab_gnina_retro.py`.
+- Earlier paper-track candidates: `results/phase2b/FINAL_candidates.csv`, `FINAL_leads.csv`
+  (L1–L3), `gaopt_full.csv`, `ga_optimized_r2.csv`, `gen600_developable.csv`.
 - Decisions/logs: `docs/decisions/ADR-001*`, `docs/research-log/2026-*`, `docs/ROADMAP.md`.
 
 ## HQ RESCORE (exhaustiveness 8) — legitimate improvement (2026-07-02)
