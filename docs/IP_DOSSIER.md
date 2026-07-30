@@ -76,8 +76,15 @@ Against the 725 known ChEMBL FKBP12 ligands (target CHEMBL1902):
   bioactivity) freedom-to-operate and prior-art search.
 
 ## 4. Supporting data (computational, honestly scoped)
-- **Affinity (ML proxy):** genus pred_pchembl 6.1–6.4; the adopted ranker GNINA
-  (enrichment ROC-AUC 0.799) is **pending** on GPU (`src/scoring/colab_gnina_retro.py`).
+- **Affinity (validated ranker):** R2 **GNINA CNNaffinity 6.70** — above the known-active
+  mean (6.34 ± 0.36) and below the 7.0 "strong" threshold; run calibrated by anchors
+  (L1 7.04, aspirin 4.51). GNINA (enrichment ROC-AUC 0.799) is the adopted ranker; it
+  scores R2 *higher* than the ML proxy (6.38). So R2 is a validated binder-level lead, not
+  a >7.0 potent one — consistent with the shallow pocket. (`results/gnina/genus_gnina_scored.tsv`)
+- **Pose stability (MD):** 1 ns explicit-solvent MD of R2 = ligand RMSD mean 2.90 / max
+  4.30 Å — R2 stays in the pocket (does not dissociate) but holds its docked pose **less
+  tightly** than the L1–L3 leads (max ≤ 2.9). An honest **marginal** result; a single 1 ns
+  run carries real uncertainty. (`docs/research-log/2026-07-30-R2-MD.md`)
 - **Selectivity (structural):** all routable exemplars contact Trp59's FKBP12-unique
   indole atoms (the atoms lost in FKBP12.6's Trp59→Phe); `routable_handle_contacts.csv`.
 - **Non-immunosuppression (structural):** superposed into the 1TCO ternary frame, R2/R3

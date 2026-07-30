@@ -196,11 +196,16 @@ central methodological result of LUMEN.
 signals; a quantified mechanism (88% pocket/receptor overlap); clean novelty vs known
 FKBP12 ligands.
 
+**GNINA + MD now done (2026-07-30, Colab GPU via CLI):** R2 is **GNINA-validated at
+CNNaffinity 6.70** (above the known-active mean; anchors L1 7.04 / aspirin 4.51 confirm the
+run), but its **1 ns MD pose stability is marginal** (RMSD mean 2.90 / max 4.30 Å — stays in
+the pocket but holds its pose less tightly than the L1–L3 leads). Honest: a validated
+binder-level lead with an asterisk on pose retention.
+
 **Not established (the real unlock):** no compound synthesized or assayed — all data are
 computational; no measured binding; predicted potency is modest (µM, shallow pocket);
-FKBP12.6 selectivity magnitude unproven; GNINA/MD confirmation of the genus still pending
-(needs GPU). The whole program's value converts on one experiment class: **does a lead bind
-FKBP12, spare calcineurin, and discriminate FKBP12.6?**
+FKBP12.6 selectivity magnitude unproven. The whole program's value converts on one
+experiment class: **does a lead bind FKBP12, spare calcineurin, and discriminate FKBP12.6?**
 
 ## 12. Path forward
 
