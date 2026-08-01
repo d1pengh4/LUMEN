@@ -5,3 +5,4 @@ L3,6.95,1.0,100,32,1.05,1.60,0.59,OpenCL,PASS,C=C[C@H]1CN(c2cccc(NCC)c2)C(=O)[C@
 S1_synth,6.34,1.0,100,19,2.93,6.04,5.45,OpenCL,FAIL,O=C(O)CCCCN(CCO)c1cccc(F)c1F
 R2_genus_lead,2.90,4.30,3.29,marginal,O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1
 aryl_CC_rigid,2.66,3.72,2.25,improved_vs_R2,O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](c2ccc(F)c(F)c2)C1
+R2v2_4OMe_aryl,2.71,4.30,3.76,marginal_like_R2,COc1ccc(S(=O)(=O)N2CCC[C@@H](c3ccc(F)c(F)c3)C2)cc1

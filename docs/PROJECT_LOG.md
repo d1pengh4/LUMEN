@@ -132,6 +132,17 @@ Objective: maximize pred_pchembl s.t. in-domain 0.30≤ad≤0.65, QED≥0.55, MW
    counter-screen (PATH_TO_VALIDATION Tier 1–2). This is the decisive, fundable data.
 4. (Optional, GPU) a retro+novelty-rewarded 3D generator to attack the 3-way ceiling.
 
+
+## LEAD OPTIMIZATION (2026-08-01) — aryl_CC and R2-v2, a validated Pareto front
+Two GNINA+MD-validated cycles on R2 (Colab GPU via CLI). aryl_CC (3-aryl direct, rotB 3):
+GNINA 6.85 (>R2 6.70) AND MD 2.66/3.72 (>R2 2.90/4.30) — rigidification improved BOTH affinity
+and pose; best new lead on potency/pose (logP 4.84). R2-v2 (4-OMe sulfonyl on the rigid
+scaffold): GNINA 6.28, logP 3.54, QED 0.83, LLE 2.74 — best developability, but pose marginal
+(2.71/4.30) and affinity lower (affinity↔logP tradeoff GNINA-confirmed). No single dominant
+winner → a Pareto front (aryl_CC affinity/pose ↔ R2-v2/aryloxy LLE/logP). All novel, makeable,
+0 tox alerts. Also: target-config layer (platform engine). Detail:
+docs/research-log/2026-08-01-*.md; leads in results/gnina/, results/md/g3_md_rmsd.csv.
+
 ## KEY FILES
 - Startup/IP deliverables: `docs/IP_DOSSIER.md`, `docs/patent/provisional_draft.md`.
 - Genus/leads (2026-07-28..30): `results/phase2b/scaffold_genus.csv` (the 9-member series),
