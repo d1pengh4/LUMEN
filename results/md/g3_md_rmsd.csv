@@ -3,3 +3,5 @@ L1,7.21,1.0,100,32,1.15,1.70,1.67,OpenCL,PASS,C=C[C@H]1CN(c2cccc(NCC)c2)C(=O)[C@
 L2,7.04,1.0,100,28,1.70,2.91,1.52,OpenCL,PASS,CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O
 L3,6.95,1.0,100,32,1.05,1.60,0.59,OpenCL,PASS,C=C[C@H]1CN(c2cccc(NCC)c2)C(=O)[C@@H]2CCC[C@H]1N2S(=O)(=O)c1cccc(C)c1
 S1_synth,6.34,1.0,100,19,2.93,6.04,5.45,OpenCL,FAIL,O=C(O)CCCCN(CCO)c1cccc(F)c1F
+R2_genus_lead,2.90,4.30,3.29,marginal,O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1
+aryl_CC_rigid,2.66,3.72,2.25,improved_vs_R2,O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](c2ccc(F)c(F)c2)C1
