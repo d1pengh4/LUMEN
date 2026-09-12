@@ -63,6 +63,7 @@ def supervise(args):
         for _ in range(seconds // 10):
             time.sleep(10)
 
+    unidentified = 0
     while True:
         rows, fingerprint = cached(plan_root, plan)
         batch, status = next_batch(plan, rows)
@@ -100,7 +101,15 @@ def supervise(args):
             raise RuntimeError(listing)
         if f'[{args.session}]' not in listing:
             if '[?]' in listing:
-                raise RuntimeError('Unidentified server assignment; inspect before any new allocation')
+                # An unnamed assignment may be foreign session churn that resolves
+                # itself; only a persistent one needs human inspection (it could
+                # be a lost session of ours). Our own sessions are always named.
+                unidentified += 1
+                if unidentified >= 12:
+                    raise RuntimeError('Unidentified server assignment persists; inspect before any new allocation')
+                backoff('Unidentified server assignment [?] present; waiting for it to resolve')
+                continue
+            unidentified = 0
             number = state.get('allocation_attempts', 0) + 1
             # Persist intent before the network request. If its reply is lost,
             # the next server listing can safely resume this named allocation.
