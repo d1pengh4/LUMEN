@@ -20,3 +20,7 @@ results/*
 
 # Trained model binaries (reproducible via src/scoring/train_affinity_model.py)
 models/*.joblib
+models/*.joblib.tmp
+
+# Local archive (agent session dumps, superseded duplicates — not project artifacts)
+attic/
