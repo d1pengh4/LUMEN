@@ -2,11 +2,11 @@
 
 Purpose: single chronological record of every step with exact numbers, for the
 paper and for the record. Authoritative summary; per-step detail lives in
-`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-07-28.
+`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-09-03.
 
 Project: AI de novo design of a non-immunosuppressive small-molecule activator of
 the BMP/BMPR2 axis (via FKBP12) for pulmonary arterial hypertension (PAH).
-Repo: private GitHub `LUMEN` (owner d1pengh4). Compute: macOS local + Colab T4 (frugal).
+Repo: private GitHub `LUMEN` (owner d1pengh4). Compute: macOS local + Colab Pro GPU.
 
 ---
 
@@ -287,3 +287,168 @@ the ML-preferred members — a concrete validation of retro-as-reality-check. Th
 provisional asset (a genus, not a point). GNINA script scores the whole genus (tagged
 acetal/stable) + R1 + L1 + aspirin in one Colab run.
 Detail: `docs/research-log/2026-07-28-markush-genus.md`.
+
+## EVIDENCE REFRESH + BENCHMARK HARDENING (2026-09-03)
+- Deep literature review completed (`report-source.md`). Core PAH mechanism remains
+  supported preclinically, but the 23-patient FK506 phase IIa trial did not establish
+  clinical efficacy.
+- **Benchmark correction:** recent head-to-head TR-FRET evidence reproduced strong
+  FKBP12 binding for Q-2361/L-685,818 (~2 nM), while GPI-1046 binding was weak and
+  assay-dependent. Added **PDB 2FKE** as the primary high-affinity non-immunosuppressive
+  benchmark; retained 1F40/GPI-1046 as a mechanism/template control.
+- **2FKE identity caveat:** its title/citation say L-685,818, but both 2FKE and 1FKF use
+  PDB component `FK5` / C44H69NO12. Literature-defined C18-OH/C21-ethyl chemistry is not
+  represented as a distinct deposited component. Do not use 2FKE as a chemically exact
+  Q-2361 input until the ligand is rebuilt and identity-checked.
+- **Selectivity correction:** FKBP12.6 also forms a conserved ALK2 complex. FKBP12.6
+  avoidance is therefore a hypothesized RyR2-safety lever with a possible BMP-efficacy
+  cost, not an unconditional benefit. Future gates must measure both functions.
+- **Data-pipeline hardening:** ChEMBL ingestion now preserves assay-level records,
+  prefers Ki/Kd for quantitative affinity, aggregates repeats by median rather than
+  maximum, and retains measurement dispersion/count. The regressor prefers direct-binding
+  data when sample size is sufficient.
+- Verification: compilation and synthetic aggregation checks PASS. Structure refresh
+  fetched all 6 entries; 2FKE = **114,534 B / 960 atom records**.
+- **Assay-aware model gate PASS:** ChEMBL refresh retained 819 assay records / 725 unique
+  ligands / **512 direct Ki/Kd ligands**. Direct-binding regressor scaffold-CV Spearman
+  **0.749**, R² **0.570**, MAE **0.67** (prior 0.748/~0.56/~0.66): rigor improved with no
+  material performance loss. Six cycle-2 candidates retained rank Spearman **0.943**;
+  maximum score shift **0.19**, below model error. New model accepted, still triage-only.
+- Compute constraint updated: **Colab Pro available**. Next computational gate can use
+  replicated/longer MD and a congeneric RBFE network rather than single 1 ns trajectories.
+- **MD provenance repair:** malformed `g3_md_rmsd.csv` was left untouched. New
+  `src/md/summarize_md_logs.py` reconstructed 6 valid runs into `md_runs_clean.csv` from
+  complete marker blocks. Incomplete R2 setup and R2-v2 wrapper logs were skipped; the
+  stored R2-v2 RMSD claim is not provenance-complete and requires a fresh run.
+- Detail: `docs/research-log/2026-09-03-deep-research-and-benchmark-hardening.md`.
+- **Replicated-MD code prepared, execution PAUSED:** `colab_md.py` now uses explicit seeds,
+  100 ps NVT + 500 ps NPT equilibration, docked-pose and production RMSD, and pocket
+  distance/contact metrics. Local compilation and legacy parsing PASS. A fresh Colab T4
+  bootstrap was stopped at the user's requested endpoint before any success marker;
+  therefore **no new MD result exists**. First resume gate = short smoke test of the new
+  barostat/context path, then R2-v2 across ≥3 seeds.
+- **2FKE caveat strengthened:** entry title/citation says L-685,818, but deposited ligand
+  uses the same `FK5` component/formula as 1FKF. No speculative Q-2361 SMILES was created;
+  exact stereochemical identity remains a required gate before using it in docking/FEP.
+
+## PIPELINE INTEGRITY UPGRADE (2026-09-09)
+- Model artifacts now preserve per-model training references and a shared training ID.
+  Retrained/adopted models reproduce scaffold Spearman **0.749**, R² **0.570**, MAE
+  **0.67**; comparison over 731 molecules changes predictions by at most **2.665e-15**.
+  Prior models are backed up under `results/validation/2026-09-09-upgrade/previous_models`.
+- `in_domain` now requires classifier AND regressor reference similarity >=0.30, and
+  ten downstream selection paths enforce it. Known-ligand `ad_tanimoto` remains the
+  novelty metric. Cycle-2 **3-Cl aryloxy** now fails the potency-domain gate (0.297 vs
+  known-ligand 0.330); five of six cycle-2 candidates remain in-domain. This changes
+  computational triage only; historical scored CSVs are preserved.
+- MD campaigns isolate and preserve per-seed artifacts, reject stale/failed docking,
+  and distinguish smoke runs from candidate pilots. Recursive summary parsing retains
+  six legacy runs and excludes invalid/ambiguous/nonfinite/smoke logs.
+- Local integrity tests: **6 PASS**. Source/test syntax: **53 files PASS**. No new GPU
+  MD run; real Colab smoke remains required before the replicated pilot.
+- Commands, artifact hashes, and caveats:
+  `docs/research-log/2026-09-09-pipeline-integrity-upgrade.md`.
+
+## CODEBASE HARDENING (2026-09-09)
+- Closed the six code-review failure modes: stale GNINA output, unsupported biological
+  conclusions, inconsistent MD summaries, backend errors labeled as synthesis failures,
+  truncated generation logs, and mismatched receptor fallback.
+- Added generated/shared GNINA runtime, checked local docking, strict artifact boundaries,
+  worker lifecycle checks, corrected candidate substitution identity and reproducible anchors.
+- Adopted a corrected RF pair after removing normalized negative duplicates (1,179 negatives).
+  Over 731 molecules classifier probabilities shift at most **0.045**; regression differs
+  only by floating-point noise. Scaffold regressor Spearman **0.749**, R² **0.570**, MAE
+  **0.67**; classifier scaffold AUC **0.993**. This is a triage correction, not a new
+  biological result. Prior models are backed up in the hardening validation directory.
+- Separate local design reruns retain **0 / 2 / 18 / 60** rows for nextgen / nextgen2 /
+  rigidified / ketoamide. Historical candidate snapshots and negative results are preserved.
+- Real Open Babel/smina smoke completed. Six legacy MD logs remain parseable. No new GPU
+  campaign or experimental validation was performed.
+- Final local regression suite: **21 PASS**; all **56** source modules passed import
+  inspection. Generated GNINA scripts match their shared source.
+- Commands, hashes, coverage, and remaining execution boundaries:
+  `docs/research-log/2026-09-09-codebase-hardening.md`.
+
+## EVIDENCE-DRIVEN CONTINUATION (2026-09-10)
+- Documented the critically reviewed development strategy and per-session continuity
+  protocol in `DEVELOPMENT_STRATEGY.md`, `SESSION_STATE.md`, and AGENTS.md.
+- Bounded cycle-3 baseline: **412** structures, **10** strict local-filter passes,
+  **19** diverse strict/exploratory queue members. None is a full-project pass.
+- Added uncalibrated RF tree dispersion, structural liability alerts and explicit
+  missing biological/ADMET evidence. No predictions were recycled as training labels.
+- Actual AiZynth screen: three of four selected candidates have a saved four-reaction
+  stock-complete proposal; one not_found. Chemistry and current availability unverified.
+- Fixed insufficient MMFF iteration allowance after exact-input preflight; **92/92**
+  smoke/control/candidate-reference inputs now converge with a 2,000-iteration cap.
+- Colab T4 allocation succeeded after two HTTP 503 failures. Control-first GPU
+  validation is in session `lumen-cycle3-validation`; final outcome and session
+  release are recorded in SESSION_STATE.md after collection.
+- Local regression suite **27 PASS**. Full details:
+  `research-log/2026-09-10-evidence-driven-development.md`.
+# HANDOFF REVIEW AND ROUTE COMPLETION (2026-09-11)
+
+- 2026-09-12 **G-val controls completed: 60/60, AUC 0.76875 >=0.70 (PASS)**.
+  Actual archives/poses and frozen control identities reverified locally. Candidate
+  evaluation (19 new + 10 historical references) is now running. This is active/decoy
+  discrimination evidence, not biological efficacy or calibrated affinity.
+
+- Later 2026-09-12 continuation: real GPU advanced to **55/60 controls validated**
+  (smoke 3/3). Recovered an explicit/implicit hydrogen representation parser failure
+  from original SDF, preserving isotope and specified-stereo checks. **46 tests
+  passed**. Supervisor restarted PID 17838 to finish five controls before candidate
+  gating. See `research-log/2026-09-12-hydrogen-parser-recovery.md`.
+
+- 2026-09-12 GPU recovery: corrected input validation for originally unspecified
+  stereo while retaining rejection of specified inversions; nine checkpoint tests
+  passed. Recovered downloaded control batch: **smoke 3/3, controls 15/60** now
+  validated locally. Replacement T4 allocation failed twice (HTTP 503); no AUC
+  decision or candidate scores. See `research-log/2026-09-12-gpu-resume.md`.
+- Persistent continuation: detached supervisor PID 8792 now automatically retries
+  transient T4/transport failures, resumes verified batches, exports terminal
+  evidence and confirms session release. **44 tests passed**. Last verified state:
+  second supervised allocation returned 503, retry wait 120 seconds. No new GPU
+  calculation or scientific success is claimed while awaiting allocation.
+
+- Follow-up: implemented checkpointed Colab execution with 19 frozen batches,
+  atomic verified downloads, attempt isolation and unchanged control-first gating.
+  **41 tests passed**, nine generated jobs verified, 19 workers compiled locally.
+  GPU remains on hold; no new scientific docking evidence. Procedure and limits:
+  `research-log/2026-09-11-checkpointed-gpu-recovery.md`.
+
+- Critically reviewed Claude handoff; corrected control counts (20/40), AUC
+  interpretation, universal ML-selectivity claims and exact-reproduction claims.
+- Repaired destructive resume bookkeeping and missing route-evidence integration.
+  Original artifacts preserved; 33 tests passed.
+- Cycle-3 route searches now **19/19: 4 solved, 15 not_found, 0 errors**. Four
+  stock-complete four-reaction proposals independently audited; chemistry review
+  and current material availability remain unverified. New hit: D06f130eb01ce.
+- Current table: `results/design/2026-09-09-cycle3/evidence_routes_v2.csv`.
+  Full-project passes = 0; GPU relaunch remains on hold, no new allocation.
+- Details: `research-log/2026-09-11-claude-handoff-review.md`.
+
+## CYCLE-3 CANDIDATE GNINA — VALIDATION COMPLETE (2026-09-12)
+- Checkpointed control-first GPU validation finished: **19/19 batches verified**,
+  `status: scores_complete`, dedicated T4 released (no active sessions). Result set:
+  `results/design/2026-09-09-cycle3/post_gpu_review/{candidate_review.csv,review.json,provenance.json}`
+  (all input/route/review SHA-256 recorded in provenance.json).
+- **Control gate: 60/60, tie-aware AUC 0.76875 >= 0.70 (PASS)** — the scorer is
+  matched-control-validated, so candidate CNNaffinity is trustworthy for ranking.
+- **19 candidates docked (+ L1–L10 historical references). Only 1/19 clears the
+  STOP target CNNaffinity >= 7.0: `D90b7bb152662` = 7.104** (QED 0.78, SA 3.3,
+  strict tier) — **but its route is `not_found` (not synthesizable).**
+- The 4 route-solved (stock-complete, 4-reaction) candidates all fall below 7.0:
+  D04de432f1ced 6.79, D06f130eb01ce 6.77, De3f21a808b86 6.73, D07eb9cd0e7bb 6.57.
+  **`strict_cnn_hits_with_route_proposals = 0`.** Score span 6.39–7.10, clustered
+  ~6.7 — consistent with the shallow-pocket ceiling seen historically (~6.5–7.2).
+- **Outcome = LIMITED, not STRONG** (STOP criterion needed >=3 developable/novel
+  AND synthesizable at >=7.0). **full_project_passes = 0.** The affinity↔synthesizability
+  trade-off is now explicit in matched-control-validated data: the best binder is
+  unmakeable; the makeable ketoamides cap at ~6.79.
+- Unassessed (unchanged, deferred to experiment): BMP_function, calcineurin_NFAT,
+  FKBP12.6_selectivity, full_ADMET, replicated_MD. No invented biological scores.
+- **DECISION GATE (user, 2026-09-12): targeted cycle-4 redesign** attacking the
+  trade-off — make the D90b-class binder synthesizable and/or push the makeable
+  ketoamide scaffold (D04 family) to >=7.0. Not blind regeneration; informed by
+  this cycle. Note D90b vs D04 differ only in the benzylamine cap (difluoropyridyl
+  vs chlorofluorobenzyl), so the cap building-block routability is the lever.
+- Details: `research-log/2026-09-12-progress-report.md`, `-post-gpu-review-plan.md`.

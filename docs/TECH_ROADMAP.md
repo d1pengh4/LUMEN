@@ -1,5 +1,10 @@
 # LUMEN — Technical Roadmap to a Platform-Grade Startup
 
+> **Subordinate to `docs/ROADMAP.md` (the single master roadmap, v3).** This is the
+> long-horizon **business/platform layer** (molecule → platform company, capital &
+> wet-lab phasing) — not the day-to-day plan. For current status and critical path,
+> see the master.
+
 Honest plan for turning LUMEN from "a validated lead" into "a technically advanced drug-
 discovery **platform** company." The reframe that matters: the durable asset is not the
 molecule R2 — it is the **validated design engine** that produced it, plus the FKBP12/BMP
