@@ -28,7 +28,7 @@ from score_molecules import FKBP12Scorer  # noqa: E402
 
 # acyl cap R on R-C(=O)C(=O)N< (alpha-ketoamide); catalog acyl sources
 ACYL = {"tBu": "CC(C)(C)", "tAmyl": "CCC(C)(C)", "cyclopentyl": "C1CCCC1",
-        "cyclohexyl": "C1CCCCC1", "1Me-cyclopentyl": "CC1(", }  # last handled specially
+        "cyclohexyl": "C1CCCCC1", "1Me-cyclopentyl": "C1CCCC1(C)", }
 # ring: proline (5) or pipecolate (6), C2 bears the amide arm
 RINGS = {"proline": ("N1CCC[C@H]1", ), "pipecolate": ("N1CCCC[C@H]1", )}
 # C2 amide arm: -C(=O)NH-linker-Aryl (novel aryls with halogen/CN/OMe)
@@ -37,7 +37,7 @@ ARM = {
     "NHCH2CH2-Ph": "C(=O)NCCc1ccccc1",
     "NHCH2-4CNPh": "C(=O)NCc1ccc(C#N)cc1",
     "NHCH2-35diClPh": "C(=O)NCc1cc(Cl)cc(Cl)c1",
-    "NH-4Fbenzyl-oxy": "C(=O)NCc1ccc(OC)cc1",
+    "NHCH2-4OMePh": "C(=O)NCc1ccc(OC)cc1",
     "NHCH2-3pyridyl": "C(=O)NCc1cccnc1",
     "NHCH2CH2-morph": "C(=O)NCCN1CCOCC1",
 }
@@ -45,7 +45,7 @@ AD_MIN, AD_MAX, QED_MIN, MW_MIN, MW_MAX, BINDER_MIN = 0.30, 0.65, 0.55, 250, 520
 
 
 def acyl_smiles(name, frag):
-    return "CC1(C)CCCC1" if name == "1Me-cyclopentyl" else frag  # keep simple; drop special
+    return frag
 
 
 def build(acyl_frag, ring, arm) -> str | None:
@@ -56,10 +56,9 @@ def build(acyl_frag, ring, arm) -> str | None:
 
 
 def main() -> int:
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     rows = []
     for aname, afrag in ACYL.items():
-        if aname == "1Me-cyclopentyl":
-            afrag = "CC1(C)CCCC1"    # 1-methylcyclopentyl as the acyl carbon's substituent
         for rname, (ring,) in RINGS.items():
             for arname, arm in ARM.items():
                 smi = build(afrag, ring, arm)
@@ -72,7 +71,7 @@ def main() -> int:
     sc = scorer.score(lib.smiles.tolist())
     df = lib.merge(sc, on="smiles", how="left")
     df = df[df.valid]
-    gated = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+    gated = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
                (df.qed >= QED_MIN) & (df.mw >= MW_MIN) & (df.mw <= MW_MAX) &
                (df.binder_prob >= BINDER_MIN)].copy()   # require model AGREEMENT
     gated = gated.sort_values("pred_pchembl", ascending=False)
