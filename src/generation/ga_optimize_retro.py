@@ -13,7 +13,7 @@ This script does exactly that. Same BRICS-GA machinery + hard developability/dom
 gates as ga_optimize_synth, but the synthesizability gate is a REAL AiZynthFinder
 catalog-route check (via a persistent worker in the `aizynth` env), and the fragment
 pool is seeded with known catalog-routable molecules so recombination is biased toward
-routable chemistry by construction. A hard binder_prob>=0.45 gate keeps the
+routable chemistry by construction. A hard binder_prob>=0.35 gate keeps the
 regressor/classifier in agreement (the log flagged disagreement as untrustworthy).
 
 Winners still need GNINA + MD + a selectivity-handle docking check downstream; this
@@ -26,6 +26,8 @@ Out:  results/phase2b/ga_retro_optimized.csv
 from __future__ import annotations
 
 import itertools
+import json
+import selectors
 import random
 import subprocess
 import sys
@@ -41,6 +43,7 @@ random.seed(42)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "scoring"))
 from score_molecules import FKBP12Scorer  # noqa: E402
+from pipeline_io import read_candidate_pool
 from synth_feasibility import analyze  # noqa: E402
 
 PROC = ROOT / "data" / "processed"
@@ -77,11 +80,9 @@ class RetroWorker:
             ["conda", "run", "--no-capture-output", "-n", "aizynth",
              "python", "-u", "src/scoring/aizynth_worker.py"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            text=True, bufsize=1, cwd=str(ROOT))
-        for line in self.p.stdout:                     # wait for init (~35 s)
-            if line.strip() == "###READY":
-                break
-        else:
+            bufsize=0, cwd=str(ROOT))
+        self._buffer = b""
+        if self._response("###READY", 180) != "###READY":
             raise RuntimeError("AiZynth worker never reported READY")
         self.cache: dict[str, bool] = {}
         self.calls = 0
@@ -90,25 +91,53 @@ class RetroWorker:
         if smi in self.cache:
             return self.cache[smi]
         self.calls += 1
-        self.p.stdin.write(smi + "\n")
+        self.p.stdin.write((smi + "\n").encode())
         self.p.stdin.flush()
-        res = False
-        for line in self.p.stdout:
-            line = line.rstrip("\n")
-            if line.startswith("###RES"):
-                _, _smi, solved, _steps = line.split("\t")
-                res = solved == "1"
-                break
+        line = self._response("###RES", 180)
+        result = json.loads(line.split("\t", 1)[1])
+        if result.get("smiles") != smi or result.get("status") not in ("solved", "not_found"):
+            self.close()
+            raise RuntimeError(f"Unusable retrosynthesis response: {result}")
+        res = result['status'] == 'solved'
         self.cache[smi] = res
         return res
 
+    def _response(self, marker, timeout):
+        # A text-buffered stream can hide unread lines from select(), so the
+        # worker uses a binary, unbuffered pipe and this reader keeps its own buffer.
+        deadline = time.monotonic() + timeout
+        with selectors.DefaultSelector() as selector:
+            selector.register(self.p.stdout, selectors.EVENT_READ)
+            while True:
+                while b"\n" in self._buffer:
+                    raw, self._buffer = self._buffer.split(b"\n", 1)
+                    line = raw.decode().strip()
+                    if line.startswith(marker):
+                        return line
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not selector.select(remaining):
+                    self.close()
+                    raise TimeoutError("AiZynth worker response timed out")
+                chunk = self.p.stdout.read(4096)
+                if not chunk:
+                    self.close()
+                    raise RuntimeError("AiZynth worker exited before response")
+                self._buffer += chunk
+
     def close(self) -> None:
         try:
-            self.p.stdin.write("\n")
+            self.p.stdin.write(b"\n")
             self.p.stdin.flush()
         except Exception:
             pass
         self.p.terminate()
+        try:
+            self.p.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+            self.p.wait(timeout=5)
+        self.p.stdin.close()
+        self.p.stdout.close()
 
 
 def canon(smis: list[str]) -> list[str]:
@@ -130,7 +159,7 @@ def seed_smiles() -> list[str]:
               ROOT / "results" / "phase2b" / "ga_synth_optimized.csv",
               ROOT / "results" / "phase2b" / "gen600_developable.csv"]:
         if p.exists():
-            s += pd.read_csv(p)["smiles"].tolist()
+            s += read_candidate_pool(p)["smiles"].tolist()
     return canon(s)
 
 
@@ -143,7 +172,7 @@ def fragments(pop: list[str]) -> list:
                 frags |= set(BRICS.BRICSDecompose(m))
             except Exception:
                 pass
-    return [m for m in (Chem.MolFromSmiles(f) for f in frags) if m is not None]
+    return [m for m in (Chem.MolFromSmiles(f) for f in sorted(frags)) if m is not None]
 
 
 _DONOR_FRAGS = None
@@ -163,7 +192,7 @@ def breed(pop: list[str], n: int) -> list[str]:
     frags = fragments(pop) + donor_fragments()
     if len(frags) < 2:
         return []
-    random.seed()
+    # Use the seeded run-level RNG; never reseed from system entropy.
     builder = BRICS.BRICSBuild(frags, onlyCompleteMols=True, scrambleReagents=True)
     kids, seen = [], set()
     for m in itertools.islice(builder, n * 8):
@@ -185,7 +214,7 @@ def breed(pop: list[str], n: int) -> list[str]:
 def cheap_gate(scorer: FKBP12Scorer, smis: list[str]) -> pd.DataFrame:
     df = scorer.score(smis)
     df = df[df.valid]
-    ok = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+    ok = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
             (df.qed >= QED_MIN) & (df.binder_prob >= BINDER_MIN) &
             (df.mw >= MW_MIN) & (df.mw <= MW_MAX)].copy()
     if len(ok):
@@ -217,10 +246,20 @@ def retro_filter(cur: pd.DataFrame, worker: RetroWorker, budget: int) -> pd.Data
 
 
 def main() -> int:
+    random.seed(42)
+    BRICS.random.seed(42)
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     smoke = "--smoke" in sys.argv
     scorer = FKBP12Scorer()
     print("[init] starting AiZynth worker (loads ZINC stock, ~35 s)...", flush=True)
     worker = RetroWorker()
+    try:
+        return run_search(scorer, worker, smoke)
+    finally:
+        worker.close()
+
+
+def run_search(scorer, worker, smoke):
     print("[init] worker READY", flush=True)
 
     if smoke:
@@ -228,7 +267,6 @@ def main() -> int:
                     "C=C[C@H]1CNC(=O)[C@@H]2CCC[C@H]1N2"]:         # unsolvable core
             t = time.time()
             print(f"[smoke] solved={worker.solved(smi)} ({time.time()-t:.1f}s) {smi}", flush=True)
-        worker.close()
         return 0
 
     CAND_POOL = 150            # SA-prioritised retro searches this many top-potency cands
@@ -264,7 +302,6 @@ def main() -> int:
         cols = ["pred_pchembl", "binder_prob", "qed", "ad_tanimoto", "mw", "smiles"]
         print("\nTop 10 (routable + model-agreed + developable + in-domain):", flush=True)
         print(cur.head(10)[cols].to_string(index=False), flush=True)
-    worker.close()
     return 0
 
 

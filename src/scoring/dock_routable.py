@@ -13,12 +13,13 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+from local_tools import executable, run_tool
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCKBIN = Path("/usr/local/Caskroom/miniforge/base/envs/lumen-dock/bin")
-OBABEL, SMINA = str(DOCKBIN / "obabel"), str(DOCKBIN / "smina")
+OBABEL, SMINA = executable("obabel"), executable("smina")
 RECEPTOR = ROOT / "results" / "phase1" / "docking" / "receptor.pdbqt"
 SRC_PDB = ROOT / "data" / "raw" / "structures" / "1FKF.pdb"
 OUTDIR = ROOT / "results" / "selectivity" / "dock_routable"
@@ -33,7 +34,7 @@ CANDS = [
 
 
 def sh(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return run_tool(cmd)
 
 
 def box_center():
@@ -41,6 +42,8 @@ def box_center():
     for l in SRC_PDB.read_text().splitlines():
         if l.startswith("HETATM") and l[17:20].strip() == "FK5":
             xs += float(l[30:38]); ys += float(l[38:46]); zs += float(l[46:54]); n += 1
+    if not n:
+        raise ValueError("No reference ligand atoms for docking box")
     return xs / n, ys / n, zs / n
 
 

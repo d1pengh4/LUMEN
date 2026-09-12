@@ -43,7 +43,7 @@ def fragment_pool() -> list:
         m = Chem.MolFromSmiles(smi)
         if m:
             frags |= set(BRICS.BRICSDecompose(m))
-    mols = [Chem.MolFromSmiles(f) for f in frags]
+    mols = [Chem.MolFromSmiles(f) for f in sorted(frags)]
     return [m for m in mols if m is not None]
 
 
@@ -73,6 +73,9 @@ def generate(known: set[str]) -> list[str]:
 
 
 def main() -> int:
+    random.seed(42)
+    BRICS.random.seed(42)
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     known = set(pd.read_csv(PROC / "fkbp12_ligands.csv").canonical_smiles)
     cands = generate(known)

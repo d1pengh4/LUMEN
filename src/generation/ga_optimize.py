@@ -28,6 +28,7 @@ random.seed(42)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "scoring"))
 from score_molecules import FKBP12Scorer  # noqa: E402
+from pipeline_io import read_candidate_pool
 
 PROC = ROOT / "data" / "processed"
 N_GEN = 8
@@ -44,7 +45,7 @@ def seed_smiles() -> list[str]:
     for p in [ROOT / "results" / "phase2b" / "gen600_developable.csv",
               ROOT / "results" / "phase2b" / "gen_pool_developable.csv"]:
         if p.exists():
-            s += pd.read_csv(p)["smiles"].tolist()
+            s += read_candidate_pool(p)["smiles"].tolist()
     out = []
     seen = set()
     for smi in s:
@@ -65,7 +66,7 @@ def fragments(pop: list[str]) -> list:
                 frags |= set(BRICS.BRICSDecompose(m))
             except Exception:
                 pass
-    mols = [Chem.MolFromSmiles(f) for f in frags]
+    mols = [Chem.MolFromSmiles(f) for f in sorted(frags)]
     return [m for m in mols if m is not None]
 
 
@@ -86,7 +87,7 @@ def breed(pop: list[str], n: int) -> list[str]:
     frags = fragments(pop) + _ANCHOR_FRAGS
     if len(frags) < 2:
         return []
-    random.seed()
+    # Use the seeded run-level RNG; never reseed from system entropy.
     builder = BRICS.BRICSBuild(frags, onlyCompleteMols=True, scrambleReagents=True)
     kids, seen = [], set()
     import itertools
@@ -106,6 +107,9 @@ def breed(pop: list[str], n: int) -> list[str]:
 
 
 def main() -> int:
+    random.seed(42)
+    BRICS.random.seed(42)
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     scorer = FKBP12Scorer()
     pop = seed_smiles()
     print(f"seeds: {len(pop)}")
@@ -114,7 +118,7 @@ def main() -> int:
         df = scorer.score(smis)
         df = df[df.valid]
         # hard constraints, then objective = pred_pchembl
-        ok = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+        ok = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
                 (df.qed >= QED_MIN) & (df.mw >= 250) & (df.mw <= 500)].copy()
         return ok.sort_values("pred_pchembl", ascending=False)
 

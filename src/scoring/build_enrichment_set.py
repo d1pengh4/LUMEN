@@ -29,7 +29,10 @@ BASE = "https://www.ebi.ac.uk/chembl/api/data"
 
 def load_actives() -> pd.DataFrame:
     df = pd.read_csv(OUT / "fkbp12_druglike_anchors.csv")
+    df = df[df.pchembl_value >= 6].drop_duplicates("canonical_smiles")
     df = df.sort_values("pchembl_value", ascending=False).head(N_ACTIVES)
+    if len(df) != N_ACTIVES:
+        raise ValueError("Insufficient qualifying anchors for the fixed benchmark")
     return pd.DataFrame({"name": df.molecule_chembl_id, "smiles": df.canonical_smiles,
                          "label": 1, "pchembl": df.pchembl_value})
 
@@ -66,9 +69,17 @@ def fetch_decoys(exclude: set[str]) -> pd.DataFrame:
 
 
 def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
     actives = load_actives()
     all_known = set(pd.read_csv(OUT / "fkbp12_ligands.csv").molecule_chembl_id)
     decoys = fetch_decoys(exclude=all_known)
+    active_structures = {Chem.MolToSmiles(Chem.MolFromSmiles(s), isomericSmiles=False)
+                         for s in pd.read_csv(OUT / "fkbp12_ligands.csv").canonical_smiles}
+    decoy_structures = decoys.smiles.map(
+        lambda s: Chem.MolToSmiles(Chem.MolFromSmiles(s), isomericSmiles=False))
+    decoys = decoys[~decoy_structures.isin(active_structures) & ~decoy_structures.duplicated()]
+    if len(decoys) != N_DECOYS:
+        raise ValueError("Incomplete or chemically overlapping decoy set; benchmark not published")
     out = pd.concat([actives, decoys], ignore_index=True)
     out.to_csv(OUT / "enrichment_set.csv", index=False)
     print(f"actives={len(actives)}  decoys={len(decoys)}  total={len(out)}")

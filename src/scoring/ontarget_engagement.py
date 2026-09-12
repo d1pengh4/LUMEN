@@ -39,6 +39,8 @@ def ca_map(chain):
 def transform_to_1b6c(mobile_chain, ref_ca):
     mob = ca_map(mobile_chain)
     common = sorted(set(mob) & set(ref_ca))
+    if len(common) < 3:
+        raise ValueError("Insufficient matching CA atoms for structural alignment")
     fa = [Atom("CA", ref_ca[i], 0, 1, " ", "CA", n, "C") for n, i in enumerate(common)]
     ma = [Atom("CA", mob[i], 0, 1, " ", "CA", n, "C") for n, i in enumerate(common)]
     sup = Superimposer(); sup.set_atoms(fa, ma)
@@ -81,9 +83,8 @@ def main() -> int:
     df = pd.DataFrame(rows)
     df.to_csv(ROOT / "results" / "selectivity" / "ontarget_engagement.csv", index=False)
     print(f"\nReceptor-interface pocket residues a ligand should occupy: {sorted(IFACE_POCKET)}")
-    print("All leads sit in the pocket whose residues are 88% shared with the receptor")
-    print("interface -> structurally positioned to relieve FKBP12's repression of the")
-    print("BMP/TGF type-I receptor (the therapeutic mechanism), FK506-like but calcineurin-sparing.")
+    print("Geometric overlap with the 1B6C receptor is a structural hypothesis only.")
+    print("These distances do not measure BMP activation or calcineurin recruitment.")
     return 0
 
 

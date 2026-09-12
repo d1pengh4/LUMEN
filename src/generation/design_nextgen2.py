@@ -29,22 +29,29 @@ def build(s,p):
     m=Chem.MolFromSmiles(f"O=S(=O)({s})N1CCC[C@@H]({p})C1")
     return (Chem.MolToSmiles(m),m) if m else (None,None)
 
-rows=[]
-for sn,s in SULF.items():
-    for pn,p in POS.items():
-        smi,m=build(s,p)
-        if smi: rows.append({"smiles":smi,"sulfonyl":sn,"pos":pn,
-                             "logP":round(Crippen.MolLogP(m),2),"rotB":Descriptors.NumRotatableBonds(m)})
-lib=pd.DataFrame(rows).drop_duplicates("smiles")
-df=FKBP12Scorer().score(lib.smiles.tolist()).merge(lib,on="smiles")
-df=df[df.valid]
-g=df[(df.ad_tanimoto>=0.30)&(df.ad_tanimoto<=0.65)&(df.qed>=0.55)&(df.binder_prob>=0.40)&(df.mw>=250)&(df.mw<=500)].copy()
-g=g.sort_values("pred_pchembl",ascending=False)
-g.to_csv(ROOT/"results"/"phase2b"/"nextgen2_candidates.csv",index=False)
-print(f"gated {len(g)}/{len(df)} (aryl_CC ref: GNINA 6.85, logP 4.84, rotB 3)\n")
-win=g[(g.logP<=4.0)&(g.rotB<=4)&(g.pred_pchembl>=6.2)]
-print(f"RIGID (rotB<=4) + LOWER-logP (<=4.0) + potent (pred>=6.2) + novel/agreed: {len(win)}")
-c=["pred_pchembl","binder_prob","logP","rotB","qed","ad_tanimoto","sulfonyl","pos","smiles"]
-print(win[c].head(10).to_string(index=False) if len(win) else "(none — tradeoff too tight)")
-print("\nTop 8 overall by pred:")
-print(g[c].head(8).to_string(index=False))
+def main() -> int:
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
+    rows=[]
+    for sn,s in SULF.items():
+        for pn,p in POS.items():
+            smi,m=build(s,p)
+            if smi: rows.append({"smiles":smi,"sulfonyl":sn,"pos":pn,
+                                 "logP":round(Crippen.MolLogP(m),2),"rotB":Descriptors.NumRotatableBonds(m)})
+    lib=pd.DataFrame(rows).drop_duplicates("smiles")
+    df=FKBP12Scorer().score(lib.smiles.tolist()).merge(lib,on="smiles")
+    df=df[df.valid]
+    g=df[df.in_domain & (df.ad_tanimoto>=0.30)&(df.ad_tanimoto<=0.65)&(df.qed>=0.55)&(df.binder_prob>=0.40)&(df.mw>=250)&(df.mw<=500)].copy()
+    g=g.sort_values("pred_pchembl",ascending=False)
+    g.to_csv(ROOT/"results"/"phase2b"/"nextgen2_candidates.csv",index=False)
+    print(f"gated {len(g)}/{len(df)} (aryl_CC ref: GNINA 6.85, logP 4.84, rotB 3)\n")
+    win=g[(g.logP<=4.0)&(g.rotB<=4)&(g.pred_pchembl>=6.2)]
+    print(f"RIGID (rotB<=4) + LOWER-logP (<=4.0) + potent (pred>=6.2) + novel/agreed: {len(win)}")
+    c=["pred_pchembl","binder_prob","logP","rotB","qed","ad_tanimoto","sulfonyl","pos","smiles"]
+    print(win[c].head(10).to_string(index=False) if len(win) else "(none — tradeoff too tight)")
+    print("\nTop 8 overall by pred:")
+    print(g[c].head(8).to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

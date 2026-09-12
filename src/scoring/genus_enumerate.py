@@ -50,6 +50,7 @@ def build(ar: str, arp: str) -> str | None:
 
 
 def main() -> int:
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     rows = []
     for sname, ar in SULFONYL_AR.items():
         for bname, arp in BENZYL_AR.items():
@@ -64,7 +65,7 @@ def main() -> int:
     sc = scorer.score(lib.smiles.tolist())
     df = lib.merge(sc, on="smiles", how="left")
     df = df[df.valid]
-    gated = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+    gated = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
                (df.qed >= QED_MIN) & (df.mw >= MW_MIN) & (df.mw <= MW_MAX)].copy()
     novel = gated[gated.ad_tanimoto < 0.40]
     gated = gated.sort_values("pred_pchembl", ascending=False)

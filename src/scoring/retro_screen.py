@@ -19,26 +19,30 @@ CAND = ROOT / "results" / "phase2b" / "retro_screen_candidates.csv"
 OUT = ROOT / "results" / "phase2b" / "retro_screen_results.csv"
 
 _finder = None
+_init_error = None
 
 
 def _init():
-    global _finder
-    from aizynthfinder.aizynthfinder import AiZynthFinder
-    _finder = AiZynthFinder(configfile=CFG)
-    _finder.stock.select("zinc")
-    _finder.expansion_policy.select(["uspto", "ringbreaker"])
-    _finder.filter_policy.select("uspto")
+    global _finder, _init_error
+    try:
+        from aizynthfinder.aizynthfinder import AiZynthFinder
+        _finder = AiZynthFinder(configfile=CFG)
+        _finder.stock.select("zinc")
+        _finder.expansion_policy.select(["uspto", "ringbreaker"])
+        _finder.filter_policy.select("uspto")
+        _init_error = None
+    except Exception as exc:
+        # Let the worker report errors; Pool otherwise endlessly respawns a
+        # worker whose initializer raises (e.g. a missing model/configuration).
+        _init_error = f"{type(exc).__name__}: {exc}"
 
 
 def _check(smi):
-    try:
-        _finder.target_smiles = smi
-        _finder.tree_search()
-        _finder.build_routes()
-        st = _finder.extract_statistics()
-        return smi, (1 if st["is_solved"] else 0), st.get("number_of_steps", -1)
-    except Exception:
-        return smi, 0, -1
+    from retro_status import check_route
+    if _init_error is not None:
+        return {"smiles": smi, "status": "error", "solved": None,
+                "steps": None, "error": _init_error}
+    return check_route(_finder, smi)
 
 
 def main() -> int:
@@ -48,22 +52,23 @@ def main() -> int:
     n = len(smis)
     print(f"[screen] {n} candidates, {k} workers, 30 s cap", flush=True)
     t0 = time.time()
-    done = solved = 0
+    done = solved = errors = 0
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    if not smis or k < 1:
+        raise ValueError("Nonempty input and positive worker count required")
     with Pool(k, initializer=_init) as pool, open(OUT, "w", newline="") as fh:
-        wr = csv.writer(fh)
-        wr.writerow(["smiles", "solved", "steps"])
+        wr = csv.DictWriter(fh, fieldnames=['smiles', 'status', 'solved', 'steps', 'error'])
+        wr.writeheader()
         fh.flush()
-        for smi, sv, steps in pool.imap_unordered(_check, smis):
+        for result in pool.imap_unordered(_check, smis):
             done += 1
-            solved += sv
-            wr.writerow([smi, sv, steps])
+            solved += result['status'] == 'solved'
+            errors += result['status'] in ('error', 'timeout')
+            wr.writerow(result)
             fh.flush()
-            if sv or done % 10 == 0:
-                print(f"[{done}/{n}] solved_total={solved} "
-                      f"({'ROUTABLE' if sv else 'no'} steps={steps}) "
-                      f"{time.time()-t0:.0f}s", flush=True)
+            print(f"[{done}/{n}] {result['status']} solved={solved} errors={errors}", flush=True)
     print(f"[done] {solved}/{n} routable in {time.time()-t0:.0f}s -> {OUT}", flush=True)
-    return 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

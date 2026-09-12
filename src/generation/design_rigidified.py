@@ -49,6 +49,7 @@ def build(tmpl, s):
 
 
 def main() -> int:
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     rows = []
     for aname, tmpl in ANALOGS.items():
         for sname, s in SULF.items():
@@ -61,7 +62,7 @@ def main() -> int:
     sc = scorer.score(lib.smiles.tolist())
     df = lib.merge(sc, on="smiles", how="left")
     df = df[df.valid]
-    df = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) & (df.qed >= QED_MIN)]
+    df = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) & (df.qed >= QED_MIN)]
     df = df.sort_values(["pred_pchembl"], ascending=False)
     df.to_csv(ROOT / "results" / "phase2b" / "rigidified_analogs.csv", index=False)
 

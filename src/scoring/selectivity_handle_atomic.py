@@ -6,7 +6,7 @@ FKBP12 but ABSENT in FKBP12.6 are:
   Trp59 second indole ring : NE1, CE3, CZ2, CZ3, CH2   (Phe has only the first ring)
   Ile90 extra methyl       : CD1                        (Val lacks it)
 A lead heavy atom in contact with one of THOSE atoms exploits binding surface that
-FKBP12.6 physically cannot present -> the structural basis of FKBP12-over-12.6 selectivity.
+FKBP12.6 physically cannot present -> a hypothesis to test against FKBP12.6; contact counts do not establish selectivity.
 This needs no learned score and no mutant rebuild: it reads it straight off the FKBP12
 docked poses (results/selectivity/dock/), so it respects the project's no-unvalidated-
 selectivity-score rule.
@@ -42,6 +42,8 @@ def receptor_unique_atoms(receptor: Path = RECEPTOR) -> dict[str, np.ndarray]:
         if key in UNIQUE and atom in UNIQUE[key]:
             xyz = [float(line[30:38]), float(line[38:46]), float(line[46:54])]
             out["Trp59_indole2" if resn == "TRP" else "Ile90_CD1"].append(xyz)
+    if any(not v for v in out.values()):
+        raise ValueError("Missing expected FKBP12 handle atoms")
     return {k: np.array(v) for k, v in out.items()}
 
 
@@ -59,7 +61,9 @@ def main() -> int:
     out_csv = Path(sys.argv[3]) if len(sys.argv) > 3 else \
         ROOT / "results" / "selectivity" / "handle_atomic_contacts.csv"
     receptor = dock / "receptor.pdb"
-    handles = receptor_unique_atoms(receptor if receptor.exists() else RECEPTOR)
+    if not receptor.is_file():
+        raise FileNotFoundError(f"Matching receptor required in {dock}; no coordinate-frame fallback")
+    handles = receptor_unique_atoms(receptor)
     print("FKBP12-unique handle atoms: "
           f"Trp59 indole-2 {len(handles['Trp59_indole2'])}, Ile90 CD1 {len(handles['Ile90_CD1'])}", flush=True)
     rows = []

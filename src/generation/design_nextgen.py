@@ -51,6 +51,7 @@ def build(s, lk):
 
 
 def main() -> int:
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     rows = []
     for sn, s in SULF.items():
         for ln, lk in LINKERS.items():
@@ -64,7 +65,7 @@ def main() -> int:
     df = lib.merge(sc, on="smiles", how="left")
     df = df[df.valid]
     # hard gates
-    g = df[(df.ad_tanimoto >= 0.30) & (df.ad_tanimoto <= 0.65) & (df.qed >= QED_MIN) &
+    g = df[df.in_domain & (df.ad_tanimoto >= 0.30) & (df.ad_tanimoto <= 0.65) & (df.qed >= QED_MIN) &
            (df.binder_prob >= BP_MIN) & (df.mw >= 250) & (df.mw <= 500)].copy()
     # composite: potency, penalize logP over target, reward rigidity, reward novelty
     g["composite"] = (g.pred_pchembl

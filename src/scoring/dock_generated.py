@@ -4,8 +4,7 @@ The ligand-ML scorer cannot judge B's molecules (all out of applicability domain
 Tanimoto < 0.3 to known binders). So we validate them the right way: dock them
 into the FKBP12 pocket and compare the score distribution to known binders.
 Docking SCORE ranks weakly (enrichment 0.455) but a pose + a score in the range
-of real binders is genuine structural evidence the novel scaffold can occupy the
-pocket. Reuses the receptor/box from src/scoring/dock_benchmark.py.
+of known ligands is a pose hypothesis, not evidence of binding or efficacy. Reuses the receptor/box from src/scoring/dock_benchmark.py.
 
 Output: results/phase2b/diffsbdd_docked.csv
 """
@@ -13,13 +12,14 @@ from __future__ import annotations
 
 import re
 import subprocess
+from local_tools import executable, run_tool
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCK = Path("/usr/local/Caskroom/miniforge/base/envs/lumen-dock/bin")
-OBABEL, SMINA = str(DOCK / "obabel"), str(DOCK / "smina")
+OBABEL, SMINA = executable("obabel"), executable("smina")
 DOCKDIR = ROOT / "results" / "phase1" / "docking"
 RECEPTOR = DOCKDIR / "receptor.pdbqt"
 SRC_PDB = ROOT / "data" / "raw" / "structures" / "1FKF.pdb"
@@ -29,7 +29,7 @@ BOX = 24.0
 
 
 def sh(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+    return run_tool(cmd).returncode == 0
 
 
 def box_center():
@@ -37,6 +37,8 @@ def box_center():
     for l in SRC_PDB.read_text().splitlines():
         if l.startswith("HETATM") and l[17:20].strip() == "FK5":
             xs += float(l[30:38]); ys += float(l[38:46]); zs += float(l[46:54]); n += 1
+    if not n:
+        raise ValueError("No reference ligand atoms for docking box")
     return xs / n, ys / n, zs / n
 
 
@@ -70,7 +72,7 @@ def main() -> int:
     print(f"B dock score: min {ok.min():.2f}, median {ok.median():.2f}, max {ok.max():.2f}")
     print("reference: FK506 -10.3 ; known drug-like binders -6.7..-7.6")
     print(f"B molecules scoring <= -7.0 (binder-like): {(ok<=-7.0).sum()}/{len(ok)}")
-    return 0
+    return 0 if len(ok) == len(df) else 1
 
 
 if __name__ == "__main__":

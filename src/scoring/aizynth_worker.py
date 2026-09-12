@@ -8,10 +8,12 @@ algorithm in the `lumen` env can use real retrosynthesis as an in-loop gate
 Protocol (marker-prefixed so it is robust to library stdout noise):
   stdout `###READY`                     once the finder is initialised
   stdin  `<canonical_smiles>`           one query per line
-  stdout `###RES\t<smiles>\t<0|1>\t<steps>`   solved flag + best-route steps
-An empty stdin line / EOF shuts the worker down. Errors -> solved=0, steps=-1.
+  stdout `###RES\t<JSON>`              smiles, status, solved, steps, error
+An empty stdin line / EOF shuts the worker down. Responses are JSON with explicit status; errors have solved=null.
 """
 import sys
+import json
+from retro_status import check_route
 
 CFG = "results/synthesis/aizynth/config_fast.yml"
 
@@ -28,16 +30,8 @@ def main() -> int:
         smi = line.strip()
         if not smi:
             break
-        try:
-            finder.target_smiles = smi
-            finder.tree_search()
-            finder.build_routes()
-            st = finder.extract_statistics()
-            solved = 1 if st["is_solved"] else 0
-            steps = st.get("number_of_steps", -1)
-        except Exception:
-            solved, steps = 0, -1
-        print(f"###RES\t{smi}\t{solved}\t{steps}", flush=True)
+        result = check_route(finder, smi)
+        print("###RES\t" + json.dumps(result), flush=True)
     return 0
 
 

@@ -29,6 +29,7 @@ random.seed(42)
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "scoring"))
 from score_molecules import FKBP12Scorer  # noqa: E402
+from pipeline_io import read_candidate_pool
 from synth_feasibility import analyze  # noqa: E402
 
 PROC = ROOT / "data" / "processed"
@@ -47,7 +48,7 @@ def seed_smiles() -> list[str]:
               ROOT / "results" / "phase2b" / "gen600_developable.csv",
               ROOT / "results" / "phase2b" / "gen_pool_developable.csv"]:
         if p.exists():
-            s += pd.read_csv(p)["smiles"].tolist()
+            s += read_candidate_pool(p)["smiles"].tolist()
     out, seen = [], set()
     for smi in s:
         m = Chem.MolFromSmiles(smi)
@@ -67,7 +68,7 @@ def fragments(pop: list[str]) -> list:
                 frags |= set(BRICS.BRICSDecompose(m))
             except Exception:
                 pass
-    return [m for m in (Chem.MolFromSmiles(f) for f in frags) if m is not None]
+    return [m for m in (Chem.MolFromSmiles(f) for f in sorted(frags)) if m is not None]
 
 
 def anchor_donor_fragments() -> list:
@@ -85,7 +86,7 @@ def breed(pop: list[str], n: int) -> list[str]:
     frags = fragments(pop) + _ANCHOR_FRAGS
     if len(frags) < 2:
         return []
-    random.seed()
+    # Use the seeded run-level RNG; never reseed from system entropy.
     builder = BRICS.BRICSBuild(frags, onlyCompleteMols=True, scrambleReagents=True)
     kids, seen = [], set()
     import itertools
@@ -113,6 +114,9 @@ def synth_ok(smi: str) -> bool:
 
 
 def main() -> int:
+    random.seed(42)
+    BRICS.random.seed(42)
+    (ROOT / "results" / "phase2b").mkdir(parents=True, exist_ok=True)
     scorer = FKBP12Scorer()
     pop = seed_smiles()
     print(f"seeds: {len(pop)}")
@@ -120,7 +124,7 @@ def main() -> int:
     def evaluate(smis):
         df = scorer.score(smis)
         df = df[df.valid]
-        ok = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+        ok = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
                 (df.qed >= QED_MIN) & (df.mw >= 250) & (df.mw <= 500)].copy()
         if len(ok):
             ok = ok[ok.smiles.map(synth_ok)]   # the added synthesizability gate

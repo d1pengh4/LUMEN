@@ -33,8 +33,9 @@ RDLogger.DisableLog("rdApp.*")
 
 
 def analyze(smiles: str) -> dict:
-    m = Chem.MolFromSmiles(smiles)
-    if m is None:
+    m = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) and smiles.strip() else None
+    if (m is None or m.GetNumAtoms() == 0 or len(Chem.GetMolFrags(m)) != 1
+            or any(atom.GetAtomicNum() == 0 for atom in m.GetAtoms())):
         return {"smiles": smiles, "valid": False}
     ri = m.GetRingInfo()
     ring_sizes = [len(r) for r in ri.AtomRings()]
@@ -42,8 +43,8 @@ def analyze(smiles: str) -> dict:
     strained = any(s in (3, 4) for s in ring_sizes)
     try:
         n_stereo = len(FindMolChiralCenters(m, useLegacyImplementation=False, includeUnassigned=True))
-    except Exception:
-        n_stereo = 0
+    except Exception as exc:
+        raise ValueError("Stereocenter analysis failed; cannot assign synthesis proxy") from exc
     sa = sascorer.calculateScore(m)
     easy = (sa <= 3.5) and (n_stereo <= 2) and (not strained) and (max_ring <= 6)
     return {
@@ -63,13 +64,19 @@ def main() -> int:
     src, dst = sys.argv[1], sys.argv[2]
     df = pd.read_csv(src)
     col = "smiles" if "smiles" in df.columns else "canonical_smiles"
-    out = pd.DataFrame([analyze(s) for s in df[col]])
-    out = out[out.valid]
-    # carry CNNaffinity if present, to prioritize
-    if "cnnaffinity" in df.columns:
-        out = out.merge(df[[col, "cnnaffinity"]].rename(columns={col: "smiles"}),
-                        on="smiles", how="left")
-        out = out.sort_values("cnnaffinity", ascending=False)
+    # Preserve input row identity; canonicalization must not create many-to-many joins.
+    rows = []
+    for _, row in df.iterrows():
+        result = analyze(row[col])
+        if "cnnaffinity" in df:
+            result["cnnaffinity"] = row.cnnaffinity
+        rows.append(result)
+    out = pd.DataFrame(rows)
+    if out.empty or not out.valid.any():
+        raise ValueError("No valid molecules to profile")
+    out = out[out.valid].copy()
+    from pathlib import Path
+    Path(dst).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dst, index=False)
     print(f"analyzed {len(out)} molecules -> {dst}")
     print(f"  synthesizable_easy (SA<=3.5, <=2 stereo, no strained, ring<=6): {out.synthesizable_easy.sum()}")

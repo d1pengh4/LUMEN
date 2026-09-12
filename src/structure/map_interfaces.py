@@ -30,14 +30,14 @@ JOBS = [
 def interface_residues(pdb_id, fkbp_chain, partner_chains):
     s = PDBParser(QUIET=True).get_structure(pdb_id, STRUCT / f"{pdb_id}.pdb")[0]
     partner_atoms = [a for cid in partner_chains for a in s[cid].get_atoms()
-                     if a.get_parent().id[0] == " "]
+                     if a.get_parent().id[0] == " " and a.element not in ("H", "D")]
     ns = NeighborSearch(partner_atoms)
     hits = {}
     for res in s[fkbp_chain]:
         if res.id[0] != " ":
             continue
         for atom in res:
-            if ns.search(atom.coord, CUTOFF):
+            if atom.element not in ("H", "D") and ns.search(atom.coord, CUTOFF):
                 hits[res.id[1]] = res.resname
                 break
     return dict(sorted(hits.items()))

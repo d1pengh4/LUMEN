@@ -20,13 +20,16 @@ SMILES between the markers below are the deliverable to bring back and score
 locally with src/scoring/score_molecules.py.
 """
 import subprocess
+import argparse
+import tempfile
+import hashlib
+import json
 import sys
 import urllib.request
 from pathlib import Path
 
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-WORK = Path("/content/lumen") if Path("/content").exists() else Path.cwd() / "lumen_run"
-WORK.mkdir(parents=True, exist_ok=True)
+N = 100
+WORK = None
 
 
 def sh(cmd, check=True):
@@ -100,10 +103,13 @@ def generate(repo: Path, ckpt: Path, pocket: Path) -> list[Path]:
         r = sh(f'cd {repo} && PYTHONPATH={WORK}:$PYTHONPATH {sys.executable} generate_ligands.py {ckpt} '
                f'--pdbfile {pocket} --ref_ligand A:108 --outfile {out} '
                f'--n_samples {k} --sanitize', check=False)
-        if r.returncode == 0 and out.exists():
-            sdfs.append(out)
-        else:
-            print(f"[warn] batch at {done} failed (rc={r.returncode}); continuing", flush=True)
+        if r.returncode != 0 or not out.exists():
+            raise RuntimeError(f"Generation batch {done} failed; no complete pool emitted")
+        from rdkit import Chem
+        batch = list(Chem.SDMolSupplier(str(out)))
+        if len(batch) != k or any(m is None or not m.GetNumAtoms() for m in batch):
+            raise RuntimeError(f"Generation batch {done} incomplete or invalid")
+        sdfs.append(out)
         done += k
     return sdfs
 
@@ -121,8 +127,25 @@ def emit_smiles(sdfs: list[Path]):
 
 
 def main() -> int:
+    global N, WORK
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("n", nargs="?", type=int, default=100)
+    args = parser.parse_args()
+    if args.n < 1:
+        parser.error("n must be positive")
+    N = args.n
+    parent = Path("/content/lumen_runs")
+    parent.mkdir(parents=True, exist_ok=True)
+    WORK = Path(tempfile.mkdtemp(prefix="generation_", dir=parent))
     pocket = build_pocket()
     repo, ckpt = setup()
+    with ckpt.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                              check=True, capture_output=True, text=True).stdout.strip()
+    (WORK / "manifest.json").write_text(json.dumps(
+        {"requested": N, "diffsbdd_revision": revision, "checkpoint_sha256": digest,
+         "pocket_sha256": hashlib.sha256(pocket.read_bytes()).hexdigest()}, indent=2))
     sdfs = generate(repo, ckpt, pocket)
     emit_smiles(sdfs)
     return 0

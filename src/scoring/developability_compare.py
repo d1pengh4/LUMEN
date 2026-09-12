@@ -32,9 +32,8 @@ MOLS = {
     "aryl_CC (rigid)":  "O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](c2ccc(F)c(F)c2)C1",
     "aryloxy_O (rigid)":"O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](Oc2ccc(F)c(F)c2)C1",
     "4-CN (backup)":    "N#Cc1ccc(S(=O)(=O)N2CCC[C@@H](OCc3ccc(F)c(F)c3)C2)cc1",
-    "L1 (potent/hard)": "CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O",
-    "FK506 (drug)":     "CC1CCC2CC(C(=CC=CC=CC(CC(C(=O)C(C(C(=CC(C(=O)CC(OC(=O)C3CCCCN3C(=O)C(=O)C1(O2)O)C(C)CC4CCC(C(C4)OC)O)C)C)O)OC)C)C)C)OC",
-    "GPI-1046 (ref)":   "O=C(OCC1CCCN1C(=O)C(=O)C1CCCCC1)C1=CC=CN=C1",
+    "L2 (historical candidate)": "CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O",
+
 }
 LIMITS = "Lipinski MW<=500 logP<=5 HBD<=5 HBA<=10 ; Veber rotB<=10 TPSA<=140 ; lead-like MW<=350 logP<=3"
 
@@ -59,6 +58,7 @@ def profile(smi):
     }
 
 def main() -> int:
+    (Path(__file__).resolve().parents[2] / "results/phase2b").mkdir(parents=True, exist_ok=True)
     rows = []
     for name, smi in MOLS.items():
         p = profile(smi)
@@ -69,7 +69,7 @@ def main() -> int:
     print("Rules:", LIMITS, "\n")
     cols = ["MW","logP","HBD","HBA","TPSA","rotB","Fsp3","QED","SA","Lipinski/4","Veber","leadlike","PAINS","Brenk","NIH"]
     print(df[cols].to_string())
-    print("\nReading: compare our leads to FK506 (bulky macrolide) and GPI-1046 (small non-immuno).")
+    print("Reference-drug comparisons withheld: hand-entered identities require source verification.")
     return 0
 
 if __name__ == "__main__":

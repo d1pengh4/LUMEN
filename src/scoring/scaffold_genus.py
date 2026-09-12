@@ -48,8 +48,12 @@ def is_no_acetal(smi: str) -> bool:
 
 def main() -> int:
     cand = pd.read_csv(CAND)
-    retro = pd.read_csv(RETRO)[["smiles", "solved", "steps"]]
-    df = cand.merge(retro, on="smiles", how="left")
+    retro = pd.read_csv(RETRO)
+    if "status" not in retro:
+        retro["status"] = retro.solved.map({1: "solved", 0: "not_found"}).fillna("unknown")
+    retro = retro[["smiles", "solved", "steps", "status"]]
+    retro.loc[~retro.status.isin(["solved", "not_found"]), "solved"] = float("nan")
+    df = cand.merge(retro, on="smiles", how="left", validate="many_to_one")
     series = df[df.smiles.map(in_series)].copy()
     series["no_acetal"] = series.smiles.map(is_no_acetal)   # True = labile N,O-acetal
     series = series.sort_values(["solved", "pred_pchembl"], ascending=[False, False])
@@ -57,7 +61,8 @@ def main() -> int:
           f"(routable {int((series.solved == 1).sum())})", flush=True)
 
     cols = ["pred_pchembl", "binder_prob", "qed", "mw", "ad_tanimoto", "sa_score",
-            "solved", "steps", "no_acetal", "smiles"]
+            "solved", "steps", "status", "no_acetal", "smiles"]
+    P2B.mkdir(parents=True, exist_ok=True)
     series[cols].to_csv(P2B / "scaffold_genus.csv", index=False)
 
     print("\n=== N-(arylsulfonyl)-3-(arylmethoxy)-azacycle series ===")
@@ -83,16 +88,14 @@ def main() -> int:
     print(f"stable-ether members (beta):               {len(stable)} — "
           f"binder_prob {stable.binder_prob.min():.2f}-{stable.binder_prob.max():.2f}, "
           f"routable {int((stable.solved == 1).sum())}/{len(stable)}")
-    print("  -> the high-binder_prob members are ALL labile N,O-acetals AND all unroutable;")
-    print("     the ML classifier's confidence there is a stability/chemistry mirage.")
+    print("N,O-acetal is a structural liability flag, not measured instability.")
+    print("No route found within a search budget does not establish unsynthesizability.")
+    print(f"Unassessed or failed searches: {series.solved.isna().sum()}; excluded from negative labels.")
 
     # Markush: describe the R-group variation actually explored
     print("\n=== Markush core (variable positions) ===")
-    print("Core:  Ar-SO2-N(piperidin-1-yl) with a 3-(arylmethoxy) substituent  [all 6-membered]")
-    print("  R1 (sulfonyl aryl Ar): phenyl, tolyl (o/m/p-Me), 3,5-diCl-phenyl, 4-CN-phenyl ...")
-    print("  R2 (ether aryl Ar'):   3,4-difluorobenzyl (dominant), other fluoro patterns")
-    print("  ether position:        3- (beta, stable, routable) is the viable sub-series;")
-    print("                         2- (alpha) makes an N,O-acetal -> avoid (labile/unroutable)")
+    print("Matched motifs: ring N-sulfonyl and ring-C-O-CH2-aryl.")
+    print("These motif checks do not establish ring size, substitution position, or patent scope.")
     return 0
 
 

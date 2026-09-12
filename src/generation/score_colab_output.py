@@ -27,15 +27,8 @@ _FP = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
 
 
 def extract(log: Path) -> list[str]:
-    lines, on = [], False
-    for l in log.read_text().splitlines():
-        if "===LUMEN_SMILES_BEGIN===" in l:
-            on = True; continue
-        if "===LUMEN_SMILES_END===" in l:
-            break
-        if on and l.strip():
-            lines.append(l.strip())
-    return lines
+    from pipeline_io import parse_generation_log
+    return parse_generation_log(log)
 
 
 def main() -> int:

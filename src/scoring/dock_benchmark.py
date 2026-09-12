@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import re
 import subprocess
+from local_tools import executable, run_tool
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCK_BIN = Path("/usr/local/Caskroom/miniforge/base/envs/lumen-dock/bin")
-OBABEL, SMINA = str(DOCK_BIN / "obabel"), str(DOCK_BIN / "smina")
+OBABEL, SMINA = executable("obabel"), executable("smina")
 SRC_PDB = ROOT / "data" / "raw" / "structures" / "1FKF.pdb"
 WORK = ROOT / "results" / "phase1" / "docking"
 N_ANCHORS = 6
@@ -25,7 +26,7 @@ BOX = 24.0  # Angstrom (FK506 is large)
 
 
 def sh(cmd: list[str]) -> str:
-    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    return run_tool(cmd).stdout
 
 
 def prep_receptor() -> Path:
@@ -42,6 +43,8 @@ def box_center() -> tuple[float, float, float]:
     for l in SRC_PDB.read_text().splitlines():
         if l.startswith("HETATM") and l[17:20].strip() == "FK5":
             xs += float(l[30:38]); ys += float(l[38:46]); zs += float(l[46:54]); n += 1
+    if not n:
+        raise ValueError("No reference ligand atoms for docking box")
     return xs / n, ys / n, zs / n
 
 
@@ -107,7 +110,7 @@ def main() -> int:
     print(f"\nWrote {out_csv}")
     ok = df.dock_score.dropna()
     print(f"Docked {len(ok)}/{len(df)}; mean score {ok.mean():.2f} kcal/mol")
-    return 0
+    return 0 if len(ok) == len(df) else 1
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ GATE (scaled generation pool) — STRENGTHENED (2026-07-01, user: raise the bar)
   G4 PAINS fraction      < 5%
 PASS requires all four. Potency/affinity is deliberately NOT a gate here: the
 scorer's affinity estimate is unreliable for out-of-domain novel molecules, so
-efficacy is verified later by physics (MM-GBSA/docking), not by a weak filter.
+later structural calculations are additional proxies; efficacy requires experiments.
 On PASS, writes a high-quality developable shortlist for downstream MM-GBSA.
 On FAIL, the step is fixed/redesigned before advancing.
 
@@ -45,18 +45,15 @@ _PAINS = FilterCatalog(
 
 
 def parse_smiles(log: Path) -> list[str]:
-    on, out = False, []
-    for l in log.read_text().splitlines():
-        if "===LUMEN_SMILES_BEGIN===" in l:
-            on = True; continue
-        if "===LUMEN_SMILES_END===" in l:
-            break
-        if on and l.strip():
-            out.append(l.strip())
-    return out
+    from pipeline_io import parse_generation_log
+    return parse_generation_log(log)
 
 
 def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    from pipeline_io import record_gate
+    shortlist = OUT / "gen_pool_developable.csv"
+    record_gate(shortlist, False)
     log = Path(sys.argv[1])
     raw = parse_smiles(log)
     smis = list(dict.fromkeys(Chem.MolToSmiles(m) for s in raw if (m := Chem.MolFromSmiles(s))))
@@ -66,6 +63,8 @@ def main() -> int:
 
     scored = FKBP12Scorer().score(smis)
     scored = scored[scored.valid].copy()
+    if scored.empty:
+        raise ValueError("No scoreable molecules in generation output")
     mols = [Chem.MolFromSmiles(s) for s in scored.smiles]
     scored["sa_score"] = [round(sascorer.calculateScore(m), 2) for m in mols]
     scored["logp"] = [round(Crippen.MolLogP(m), 2) for m in mols]
@@ -92,7 +91,7 @@ def main() -> int:
     g4 = float(scored.pains.mean())
 
     dev = scored[scored.developable].sort_values(["binder_prob", "pred_pchembl"], ascending=False)
-    dev.to_csv(OUT / "gen_pool_developable.csv", index=False)
+
 
     checks = [
         ("G1 scaffold diversity > 70%", g1 > 0.70, f"{g1*100:.0f}%"),
@@ -105,7 +104,10 @@ def main() -> int:
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}  = {val}")
     verdict = all(ok for _, ok, _ in checks)
     print(f"\n  GATE: {'PASS -> advance to MM-GBSA' if verdict else 'FAIL -> fix before advancing'}")
-    print(f"  developable shortlist: {g3} -> results/phase2b/gen_pool_developable.csv")
+    destination = "gen_pool_developable.csv" if verdict else "gen_pool_rejected.csv"
+    dev.to_csv(OUT / destination, index=False)
+    record_gate(shortlist, verdict)
+    print(f"  {g3} molecules -> {OUT / destination}")
     return 0 if verdict else 2
 
 

@@ -19,6 +19,7 @@ Output: data/processed/fkbp_offtargets.csv, models/fkbp5/4_rf_regressor.joblib
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import joblib
 import numpy as np
@@ -53,21 +54,22 @@ def collect(tid: str) -> pd.DataFrame:
     rows, url, params = [], f"{BASE}/activity.json", {
         "target_chembl_id": tid, "pchembl_value__isnull": "false", "limit": 1000}
     while True:
-        d = requests.get(url, params=params, timeout=60).json()
+        response = requests.get(url, params=params, timeout=60)
+        response.raise_for_status()
+        d = response.json()
         rows += d["activities"]
         nxt = d["page_meta"]["next"]
         if not nxt:
             break
         url, params = "https://www.ebi.ac.uk" + nxt, None
-    recs = []
-    for a in rows:
-        smi, p = a.get("canonical_smiles"), a.get("pchembl_value")
-        if smi and p is not None and a.get("standard_type") in KEEP and Chem.MolFromSmiles(smi):
-            recs.append({"name": a["molecule_chembl_id"],
-                         "smiles": Chem.MolToSmiles(Chem.MolFromSmiles(smi)),
-                         "pchembl": float(p)})
-    return (pd.DataFrame(recs).sort_values("pchembl", ascending=False)
-            .drop_duplicates("name").reset_index(drop=True))
+    sys.path.insert(0, str(ROOT / "src/data"))
+    from collect_chembl_ligands import clean_activities, aggregate_ligands
+    activities = clean_activities(rows)
+    if activities.empty:
+        return pd.DataFrame(columns=["name", "smiles", "pchembl", "standard_type"])
+    return aggregate_ligands(activities).rename(columns={
+        "molecule_chembl_id": "name", "canonical_smiles": "smiles",
+        "pchembl_value": "pchembl"})
 
 
 def reg():
@@ -75,22 +77,29 @@ def reg():
 
 
 def selectivity_eval(name: str, df12: pd.DataFrame, dfoff: pd.DataFrame):
-    matched = df12.merge(dfoff, on="name", suffixes=("_12", "_off"))
+    # Pair by chemical identity and the same direct endpoint. An EC50-Ki
+    # difference is not a quantitative binding-selectivity measurement.
+    df12 = df12[df12.standard_type.isin(["Ki", "Kd"])].copy()
+    dfoff = dfoff[dfoff.standard_type.isin(["Ki", "Kd"])].copy()
+    matched = df12.merge(dfoff, on=["smiles", "standard_type"], suffixes=("_12", "_off"))
     print(f"\n=== {name}: {len(dfoff)} ligands, {len(matched)} matched pairs ===")
     if len(matched) < 15:
         d = matched.pchembl_12 - matched.pchembl_off
         print(f"  too few for a model. Empirical ΔpChEMBL (FKBP12 - {name}): "
               f"mean {d.mean():+.2f}, std {d.std():.2f}, |Δ|>1: {(d.abs()>1).mean()*100:.0f}%")
-        print(f"  -> ligands barely discriminate (high homology); use EXPERIMENTAL counter-screen.")
+        print("  Insufficient matched data for a selectivity conclusion; assay context also matters.")
         return None
     # leakage-free: train off-target & FKBP12 regressors WITHOUT matched pairs
-    mids = set(matched.name)
-    tr_off = dfoff[~dfoff.name.isin(mids)]
-    tr_12 = df12[~df12.name.isin(mids)]
+    mids = set(matched.smiles)
+    tr_off = dfoff[~dfoff.smiles.isin(mids)]
+    tr_12 = df12[~df12.smiles.isin(mids)]
+    if len(tr_off) < 15 or len(tr_12) < 15:
+        print("Insufficient held-out training data; no model fitted")
+        return None
     r_off, r_12 = reg(), reg()
     r_off.fit(X_of(tr_off.smiles), tr_off.pchembl.values)
     r_12.fit(X_of(tr_12.smiles), tr_12.pchembl.values)
-    Xm = X_of(matched.smiles_12)
+    Xm = X_of(matched.smiles)
     pred_delta = r_12.predict(Xm) - r_off.predict(Xm)
     meas_delta = (matched.pchembl_12 - matched.pchembl_off).values
     rho = spearmanr(meas_delta, pred_delta).correlation
@@ -107,7 +116,7 @@ def main() -> int:
     MODELS.mkdir(exist_ok=True)
     df12 = pd.read_csv(PROC / "fkbp12_ligands.csv").rename(
         columns={"molecule_chembl_id": "name", "canonical_smiles": "smiles",
-                 "pchembl_value": "pchembl"})[["name", "smiles", "pchembl"]]
+                 "pchembl_value": "pchembl"})[["name", "smiles", "pchembl", "standard_type"]]
     alloff = []
     for name, tid in OFF.items():
         dfoff = collect(tid)
@@ -116,7 +125,7 @@ def main() -> int:
         selectivity_eval(name, df12, dfoff)
     pd.concat(alloff, ignore_index=True).to_csv(PROC / "fkbp_offtargets.csv", index=False)
     print(f"\nWrote {PROC / 'fkbp_offtargets.csv'}")
-    print("Calcineurin selectivity = structural (40s-loop avoidance), not ML. See dossier §5.1.")
+    print("No calcineurin selectivity prediction: geometry is a hypothesis requiring counter-screens.")
     return 0
 
 

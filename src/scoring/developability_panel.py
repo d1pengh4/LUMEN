@@ -39,8 +39,9 @@ PAINS = _pains_catalog()
 
 
 def profile(smiles: str) -> dict:
-    m = Chem.MolFromSmiles(smiles)
-    if m is None:
+    m = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) and smiles.strip() else None
+    if (m is None or m.GetNumAtoms() == 0 or len(Chem.GetMolFrags(m)) != 1
+            or any(atom.GetAtomicNum() == 0 for atom in m.GetAtoms())):
         return {"smiles": smiles, "valid": False}
     mw = Descriptors.MolWt(m)
     logp = Crippen.MolLogP(m)
@@ -72,10 +73,14 @@ def main() -> int:
     df = pd.read_csv(src)
     col = "smiles" if "smiles" in df.columns else "canonical_smiles"
     out = pd.DataFrame([profile(s) for s in df[col]])
-    out = out[out.valid]
+    if out.empty or not out.valid.any():
+        raise ValueError("No valid molecules to profile")
+    out = out[out.valid].copy()
     # developability flag: synthesizable + drug-like + clean
     out["developable"] = (out.sa_score <= 4.5) & (out.qed >= 0.5) & \
                          out.lipinski_pass & out.veber_pass & (~out.pains_alert)
+    from pathlib import Path
+    Path(dst).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(dst, index=False)
     print(f"profiled {len(out)} molecules -> {dst}")
     print(f"  developable (SA<=4.5, QED>=0.5, Lipinski+Veber, no PAINS): {out.developable.sum()}")

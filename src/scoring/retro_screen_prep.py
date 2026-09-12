@@ -21,6 +21,7 @@ RDLogger.DisableLog("rdApp.*")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "scoring"))
 from score_molecules import FKBP12Scorer  # noqa: E402
+from pipeline_io import read_candidate_pool
 from synth_feasibility import analyze  # noqa: E402
 
 P2B = ROOT / "results" / "phase2b"
@@ -38,8 +39,8 @@ def main() -> int:
         p = P2B / f
         if not p.exists():
             continue
-        d = pd.read_csv(p)
-        col = "smiles" if "smiles" in d.columns else d.columns[0]
+        d = read_candidate_pool(p)
+        col = "smiles" if "smiles" in d.columns else "canonical_smiles"
         for s in d[col].dropna():
             m = Chem.MolFromSmiles(str(s))
             if m:
@@ -49,7 +50,7 @@ def main() -> int:
     scorer = FKBP12Scorer()
     df = scorer.score(sorted(smis))
     df = df[df.valid]
-    gated = df[(df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
+    gated = df[df.in_domain & (df.ad_tanimoto >= AD_MIN) & (df.ad_tanimoto <= AD_MAX) &
                (df.qed >= QED_MIN) & (df.mw >= MW_MIN) & (df.mw <= MW_MAX)].copy()
     gated["sa_score"] = gated.smiles.map(lambda s: analyze(s).get("sa_score", 99))
     gated = gated.sort_values("sa_score")   # routability prior: easiest first

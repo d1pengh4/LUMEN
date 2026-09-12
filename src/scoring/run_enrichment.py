@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+from local_tools import executable, run_tool
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCK = Path("/usr/local/Caskroom/miniforge/base/envs/lumen-dock/bin")
-OBABEL, SMINA = str(DOCK / "obabel"), str(DOCK / "smina")
+OBABEL, SMINA = executable("obabel"), executable("smina")
 WORK = ROOT / "results" / "phase1" / "docking"
 LIGDIR = WORK / "enrichment_ligs"
 SRC_PDB = ROOT / "data" / "raw" / "structures" / "1FKF.pdb"
@@ -24,7 +25,7 @@ BOX = 24.0
 
 
 def sh(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+    return run_tool(cmd).returncode == 0
 
 
 def box_center():
@@ -32,6 +33,8 @@ def box_center():
     for l in SRC_PDB.read_text().splitlines():
         if l.startswith("HETATM") and l[17:20].strip() == "FK5":
             xs += float(l[30:38]); ys += float(l[38:46]); zs += float(l[46:54]); n += 1
+    if not n:
+        raise ValueError("No reference ligand atoms for docking box")
     return xs / n, ys / n, zs / n
 
 
@@ -54,6 +57,8 @@ def roc_auc(labels, scores):
     # higher 'goodness' = more negative score -> use -score
     g = -np.asarray(scores)
     y = np.asarray(labels)
+    if len(y) != len(g) or not np.isfinite(g).all() or set(y) != {0, 1}:
+        raise ValueError("AUC requires finite paired scores and both binary classes")
     pos, neg = g[y == 1], g[y == 0]
     # Mann-Whitney U / (n_pos*n_neg)
     wins = sum((p > neg).sum() + 0.5 * (p == neg).sum() for p in pos)
@@ -77,9 +82,11 @@ def main():
         scores.append(s)
         print(f"[{i+1}/{len(df)}] {row['name']} label={row['label']} score={s}")
     df["dock_score"] = scores
-    df = df.dropna(subset=["dock_score"])
+    incomplete = df.dock_score.isna().any()
     df.to_csv(WORK / "enrichment_results.csv", index=False)
 
+    if incomplete:
+        raise RuntimeError("Incomplete enrichment run; metrics withheld")
     auc = roc_auc(df.label.values, df.dock_score.values)
     print("\n================ ENRICHMENT ================")
     print(f"docked: {len(df)} ({(df.label==1).sum()} actives, {(df.label==0).sum()} decoys)")
@@ -91,4 +98,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

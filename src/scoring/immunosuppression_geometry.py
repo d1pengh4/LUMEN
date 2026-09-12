@@ -47,6 +47,8 @@ def superpose_transform(mobile_chain, ref_ca: dict):
     """Return (rot, tran) mapping mobile FKBP12 CA frame onto the 1TCO chain-C frame."""
     mob = ca_map(mobile_chain)
     common = sorted(set(mob) & set(ref_ca))
+    if len(common) < 3:
+        raise ValueError("Insufficient matching CA atoms for structural alignment")
     fixed = [ref_ca[i] for i in common]
     moving = [mob[i] for i in common]
     sup = Superimposer()

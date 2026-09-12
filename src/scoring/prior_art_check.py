@@ -33,6 +33,7 @@ def fp(smi):
 
 
 def main() -> int:
+    print("Dataset similarity screen only; not an exhaustive prior-art or patentability assessment.")
     known = pd.read_csv(KNOWN)
     known_mols = [(r.molecule_chembl_id, r.canonical_smiles, Chem.MolFromSmiles(r.canonical_smiles))
                   for r in known.itertuples() if Chem.MolFromSmiles(r.canonical_smiles)]
@@ -64,7 +65,7 @@ def main() -> int:
     print(f"\ngenus nearest-known-neighbour Tanimoto: "
           f"min {nn.max_tanimoto_to_known.min():.3f}, max {nn.max_tanimoto_to_known.max():.3f}, "
           f"median {nn.max_tanimoto_to_known.median():.3f}")
-    print("(ECFP4; <0.4 conventionally 'distinct scaffold', <0.3 clearly novel)\n")
+    print("(ECFP4; <0.4 conventionally 'distinct scaffold', <0.3 low similarity within this dataset)\n")
     print(nn[["max_tanimoto_to_known", "pred_pchembl", "binder_prob", "solved",
               "nearest_known_id", "smiles"]].to_string(index=False))
     return 0
