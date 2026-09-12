@@ -16,12 +16,16 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors). Success = a routable
   cap at CNNaffinity ≥7.0 — the first makeable-AND-potent candidate. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Blocker:** colab-cli OAuth expired (last attempt ended `repair_required`,
-  `checkpointed_gpu_v1/supervision/state.json`). Needs interactive user re-auth,
-  then user GPU go — MEGAPLAN Phase 1 has the exact launch command.
-- **Nothing running.** No active GPU sessions or local supervisors.
+- **Cycle-4 supervisor LIVE (2026-09-13, detached):** launched per MEGAPLAN
+  Phase 1; status `retry_wait` — T4 quota held by foreign session `dv_l6`
+  (another project's active audio-gen job; do NOT touch it). Supervisor now
+  treats 412/TooManyAssignments as transient and auto-retries (backoff ≤300s)
+  until the slot frees, then runs smoke→controls→candidates→export→release.
+  Monitor `checkpointed_gpu_v1/supervision/state.json`. To start sooner, the
+  user may stop `dv_l6` themselves (`colab stop -s dv_l6`) — their call only.
 - **Repo:** September backlog committed as work units C1–C6 (2026-09-13);
   `attic/` (gitignored) holds local session dumps and the older IP_DOSSIER dup.
+  49 tests pass; supervisor 412-retry fix committed (8081393).
 
 ## Current objective
 
