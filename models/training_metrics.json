@@ -1,0 +1,9 @@
+{
+  "training_id": "1884b7208574443e981408f66155479d",
+  "source_sha256": "9b5ff1e2e428cfb7bfb24262a7247129525a106ddb5586cd431948ae7c9710c5",
+  "scaffold_spearman": 0.7490744071203045,
+  "scaffold_r2": 0.5701393497895584,
+  "scaffold_mae": 0.6738714338593801,
+  "reference_count": 512,
+  "mixed_endpoints_allowed": false
+}

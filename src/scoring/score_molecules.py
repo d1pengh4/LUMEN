@@ -7,14 +7,15 @@ For each molecule returns:
                   (it scores FKBP5 ligands ~0.79). Use for triage vs random
                   molecules, not as a selectivity signal. (verification 2026-06-28)
   pred_pchembl  : predicted FKBP12 potency (pChEMBL)          [regressor]
-  ad_tanimoto   : max ECFP4 Tanimoto to FKBP12 training actives (applicability domain)
-  in_domain     : ad_tanimoto >= AD_THRESHOLD (else predictions are unreliable)
+  ad_tanimoto   : max ECFP4 Tanimoto to known ligands at training time (novelty)
+  binder_ad_tanimoto, potency_ad_tanimoto: similarity to each model's references
+  in_domain     : BOTH model-specific similarities >= AD_THRESHOLD
   qed, mw       : RDKit drug-likeness
 
 Deliberately does NOT emit a selectivity score: the selectivity panel showed
 ligand-based selectivity is not predictable here (see selectivity-panel log).
-Selectivity is enforced structurally (calcineurin 40s loop) + experimentally
-(FKBP12.6 counter-screen).
+Structural geometry supplies selectivity hypotheses; experimental counter-screens
+are required to establish selectivity.
 
 CLI: python score_molecules.py <smiles.csv|->  (column 'smiles')  > scored.csv
 """
@@ -32,7 +33,6 @@ from rdkit.Chem import Descriptors, QED, rdFingerprintGenerator
 RDLogger.DisableLog("rdApp.*")
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "models"
-PROC = ROOT / "data" / "processed"
 AD_THRESHOLD = 0.30  # below this, model is extrapolating -> untrusted
 _FP = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
 
@@ -42,32 +42,60 @@ def _bitvect(mol):
 
 
 class FKBP12Scorer:
-    def __init__(self):
-        self.clf = joblib.load(MODELS / "fkbp12_rf_classifier.joblib")
-        self.reg = joblib.load(MODELS / "fkbp12_rf_regressor.joblib")
-        acts = pd.read_csv(PROC / "fkbp12_ligands.csv").canonical_smiles
-        self.ref_fps = [_bitvect(m) for s in acts if (m := Chem.MolFromSmiles(s))]
+    def __init__(self, models_dir: Path = MODELS):
+        self.clf = joblib.load(models_dir / "fkbp12_rf_classifier.joblib")
+        self.reg = joblib.load(models_dir / "fkbp12_rf_regressor.joblib")
+        cm = getattr(self.clf, "lumen_metadata_", {})
+        rm = getattr(self.reg, "lumen_metadata_", {})
+        if (cm.get("schema_version") != 1 or rm.get("schema_version") != 1
+                or not cm.get("training_id")
+                or cm["training_id"] != rm.get("training_id")
+                or not cm.get("source_sha256")
+                or cm.get("source_sha256") != rm.get("source_sha256")):
+            raise ValueError("Missing or mismatched model provenance. Retrain the pair with "
+                             "src/scoring/train_affinity_model.py.")
+        self.ref_fps = self._references(rm.get("known_smiles", []))
+        self.binder_fps = self._references(cm.get("reference_smiles", []))
+        self.potency_fps = self._references(rm.get("reference_smiles", []))
+
+    @staticmethod
+    def _references(smiles):
+        mols = [Chem.MolFromSmiles(s) for s in smiles]
+        if not mols or any(m is None for m in mols):
+            raise ValueError("Model has empty or invalid applicability-domain references.")
+        return [_bitvect(m) for m in mols]
 
     def score(self, smiles: list[str]) -> pd.DataFrame:
         out = []
         for s in smiles:
-            mol = Chem.MolFromSmiles(s)
-            if mol is None:
+            mol = Chem.MolFromSmiles(s) if isinstance(s, str) and s.strip() else None
+            if (mol is None or not mol.GetNumAtoms()
+                    or len(Chem.GetMolFrags(mol)) != 1
+                    or any(a.GetAtomicNum() == 0 for a in mol.GetAtoms())):
                 out.append({"smiles": s, "valid": False})
                 continue
             bv = _bitvect(mol)
             x = np.array(bv).reshape(1, -1)
             ad = max(DataStructs.BulkTanimotoSimilarity(bv, self.ref_fps))
+            binder_ad = max(DataStructs.BulkTanimotoSimilarity(bv, self.binder_fps))
+            potency_ad = max(DataStructs.BulkTanimotoSimilarity(bv, self.potency_fps))
             out.append({
                 "smiles": Chem.MolToSmiles(mol), "valid": True,
                 "binder_prob": round(float(self.clf.predict_proba(x)[0, 1]), 3),
                 "pred_pchembl": round(float(self.reg.predict(x)[0]), 2),
                 "ad_tanimoto": round(float(ad), 3),
-                "in_domain": bool(ad >= AD_THRESHOLD),
+                "binder_ad_tanimoto": round(float(binder_ad), 3),
+                "potency_ad_tanimoto": round(float(potency_ad), 3),
+                "in_domain": bool(min(binder_ad, potency_ad) >= AD_THRESHOLD),
                 "qed": round(QED.qed(mol), 3),
                 "mw": round(Descriptors.MolWt(mol), 1),
             })
-        return pd.DataFrame(out)
+        columns = ["smiles", "valid", "binder_prob", "pred_pchembl", "ad_tanimoto",
+                   "binder_ad_tanimoto", "potency_ad_tanimoto", "in_domain", "qed", "mw"]
+        result = pd.DataFrame(out, columns=columns)
+        for field in ("valid", "in_domain"):
+            result[field] = pd.Series([bool(row.get(field, False)) for row in out], dtype=bool)
+        return result
 
 
 def main() -> int:

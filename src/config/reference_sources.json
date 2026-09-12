@@ -1,0 +1,40 @@
+{
+  "scope": "Reference identity and evidence registry; not a scored ligand library",
+  "reviewed_on": "2026-09-10",
+  "references": [
+    {
+      "name": "FK506",
+      "role": "FKBP12-binding and calcineurin-recruiting reference",
+      "structure_source": "https://www.rcsb.org/structure/1FKF",
+      "ccd_id": "FK5",
+      "isomeric_smiles": null,
+      "identity_status": "deposited_complex_identified; machine-readable stereochemistry audit pending"
+    },
+    {
+      "name": "FKVP",
+      "role": "experimental BMP/NFAT separation reference in published assays",
+      "primary_sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6746090/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7008977/"
+      ],
+      "isomeric_smiles": null,
+      "identity_status": "paper identity verified; exact machine-readable structure pending",
+      "scope_limit": "Published cellular/wound-healing evidence is not proof of PAH efficacy for generated analogs"
+    },
+    {
+      "name": "oxtFK",
+      "role": "calcineurin-sparing BMP reference reported in AKI research",
+      "primary_source": "https://doi.org/10.1016/j.chembiol.2021.04.001",
+      "isomeric_smiles": null,
+      "identity_status": "paper identified; exact structure-to-compound-number mapping pending",
+      "related_series_complexes": [
+        {"pdb_id": "6YF0", "paper_compound": "9", "ccd_id": "818"},
+        {"pdb_id": "6YF1", "paper_compound": "8", "ccd_id": "OP8"},
+        {"pdb_id": "6YF2", "paper_compound": "6", "ccd_id": "OP5"},
+        {"pdb_id": "6YF3", "paper_compound": "10", "ccd_id": "OOZ"}
+      ],
+      "scope_limit": "Do not label every related deposited compound as oxtFK or transfer AKI results to PAH"
+    }
+  ],
+  "generation_gate": "Do not generate named-reference analogs until stereochemical identity and applicability are verified; macrocycle and small-molecule tracks remain separate"
+}

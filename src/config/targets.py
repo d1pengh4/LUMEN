@@ -1,17 +1,7 @@
-"""Target configuration layer — turns LUMEN from a single-target project into a
-target-agnostic design engine.
+"""FKBP12 reference configuration.
 
-The scoring/generation/MD scripts historically hardcoded the FKBP12 specifics (PDB codes,
-the autobox ligand, the ChEMBL target, pocket/off-target/on-target structures, selectivity
-handles). This module captures all of that in one declarative `Target`, so the same gated
-pipeline can be pointed at a new target by adding one entry here — the concrete
-demonstration that LUMEN is a platform, not a one-off.
-
-Usage:
-    from config.targets import TARGETS
-    t = TARGETS["FKBP12"]
-    t.rcsb_url(t.pocket_pdb)          # -> download URL for the pocket structure
-    t.autobox_ligand                  # -> ligand resname to autobox GNINA/docking on
+The registry documents target assumptions. Legacy standalone workflows still carry
+explicit FKBP12 constants; adding a registry entry does not retarget those workflows.
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -31,6 +21,7 @@ class Target:
     off_target_chains: tuple[str, ...] = ()
     avoid_residues: tuple[int, ...] = ()          # surface to avoid (selectivity/safety)
     selectivity_handles: dict = field(default_factory=dict)  # {label: (resn, resi, {atoms})}
+    benchmark_complexes: tuple[str, ...] = ()  # affinity/safety calibration structures
     notes: str = ""
 
     def rcsb_url(self, pdb: str) -> str:
@@ -55,14 +46,15 @@ TARGETS: dict[str, Target] = {
             "Trp59_indole2": ("TRP", 59, {"NE1", "CE3", "CZ2", "CZ3", "CH2"}),
             "Ile90_CD1":     ("ILE", 90, {"CD1"}),
         },
+        # 2FKE's title/citation identify L-685,818, but its deposited ligand uses the
+        # same FK5 component/formula as 1FKF. Use its protein/pose context only until
+        # the C18-OH/C21-ethyl chemistry is rebuilt and independently validated.
+        benchmark_complexes=("1FKF", "1F40", "2FKE"),
         notes="Non-immunosuppressive BMP-axis activator for PAH. Pocket is shallow "
               "(druggability 0.517). Selectivity vs FKBP12.6 (Trp59->Phe, Ile90->Val) is "
               "structural, not ML-predictable. Adopted ranker: GNINA (ROC-AUC 0.799).",
     ),
-    # To add a target: copy the block above, fill the fields, and the gated pipeline
-    # (structure fetch -> pocket -> ligand collection -> scoring -> gates) applies as-is.
-    # e.g. an ALK2 (ACVR1) program would set pocket_pdb / autobox_ligand / chembl_id and
-    # reuse the same engine — the platform claim, made concrete.
+    # New targets require explicit workflow integration and independent benchmarks.
 }
 
 

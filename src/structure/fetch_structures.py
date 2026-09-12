@@ -9,6 +9,7 @@ Each structure anchors a specific design objective:
 from __future__ import annotations
 
 import json
+import hashlib
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ STRUCTURES = {
     "1TCO": ("off_target_interface", "FKBP12 + FK506 + calcineurin; OFF-target interface to AVOID (immunosuppression)"),
     "2PPN": ("apo", "Apo FKBP12, high resolution; ligand-free reference"),
     "1F40": ("nonimmuno_template", "FKBP12 + GPI-1046; a non-immunosuppressive (calcineurin-sparing) FKBP12 ligand that activates BMP signaling - scaffold template"),
+    "2FKE": ("nonimmuno_benchmark", "FKBP12 + L-685,818 (Q-2361) study; PDB ligand is annotated FK5 and must not be treated as a chemically independent ligand without correction"),
 }
 
 PDB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
@@ -44,11 +46,13 @@ def main() -> int:
         except requests.HTTPError as e:
             print(f"[FAIL] {pdb_id}: {e}", file=sys.stderr)
             return 1
-        out.write_bytes(data)
         n_atoms = sum(1 for line in data.splitlines() if line.startswith((b"ATOM", b"HETATM")))
+        if n_atoms == 0:
+            raise ValueError(f"Downloaded {pdb_id} has no coordinate records")
+        out.write_bytes(data)
         print(f"[OK]   {pdb_id}  {role:22s} {len(data):>8d} B  {n_atoms:>5d} atom-records")
         manifest.append({"pdb_id": pdb_id, "role": role, "description": desc,
-                         "file": str(out.relative_to(RAW.parents[1])), "atom_records": n_atoms})
+                         "file": str(out.relative_to(RAW.parents[1])), "atom_records": n_atoms, "sha256": hashlib.sha256(data).hexdigest()})
 
     (RAW / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print(f"\nWrote {len(manifest)} structures + manifest to {RAW}")
