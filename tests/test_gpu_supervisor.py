@@ -39,6 +39,30 @@ class SupervisorTests(unittest.TestCase):
             self.assertEqual(state['status'], 'complete')
             self.assertTrue(state['session_released'])
 
+    def test_quota_contention_retries_until_slot_frees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            responses = [(0, 'No active sessions'),
+                         (1, 'TooManyAssignmentsError: Precondition Failed'),
+                         (0, 'No active sessions'), (0, 'READY'), (0, 'environment'),
+                         (0, 'No active sessions')]
+            with patch.object(supervisor, 'load_plan', return_value={'plan_id': 'test'}), \
+                 patch.object(supervisor, 'cached', return_value=({}, {'rdkit_version': '2026.03.6'})), \
+                 patch.object(supervisor, 'next_batch', side_effect=[({'key': 'controls_015'}, 'pending'),
+                                                                    ({'key': 'controls_015'}, 'pending'),
+                                                                    (None, 'scores_complete')]), \
+                 patch.object(supervisor, 'shell_cli', side_effect=responses) as cli, \
+                 patch.object(supervisor.time, 'sleep') as sleep, \
+                 patch.object(supervisor.subprocess, 'run', return_value=Mock(returncode=0)), \
+                 patch.object(supervisor, 'export_evidence', return_value={'plan_id': 'test'}) as export:
+                supervisor.supervise(self.args(root))
+                self.assertEqual(sleep.call_count, 6)
+                self.assertEqual(sum(call.args[0] == 'new' for call in cli.call_args_list), 2)
+                export.assert_called_once()
+            state = json.loads((root / 'supervision/state.json').read_text())
+            self.assertEqual(state['status'], 'complete')
+            self.assertTrue(state['session_released'])
+
     def test_permission_failure_is_not_retried_as_capacity_shortage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
