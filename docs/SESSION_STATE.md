@@ -16,16 +16,18 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors). Success = a routable
   cap at CNNaffinity ≥7.0 — the first makeable-AND-potent candidate. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Cycle-4 supervisor LIVE (2026-09-13, detached):** launched per MEGAPLAN
-  Phase 1; status `retry_wait` — T4 quota held by foreign session `dv_l6`
-  (another project's active audio-gen job; do NOT touch it). Supervisor now
-  treats 412/TooManyAssignments as transient and auto-retries (backoff ≤300s)
-  until the slot frees, then runs smoke→controls→candidates→export→release.
-  Monitor `checkpointed_gpu_v1/supervision/state.json`. To start sooner, the
-  user may stop `dv_l6` themselves (`colab stop -s dv_l6`) — their call only.
+- **Cycle-4 supervisor LIVE (2026-09-13, detached):** waiting for the T4
+  quota held by foreign session `dv_l6` (another project's active audio-gen
+  job; do NOT touch it). Supervisor now treats 412/TooManyAssignments as
+  transient (retry forever, backoff ≤300s) and a transient unnamed `[?]`
+  assignment as wait-and-resolve (persistent ≥12 sightings still stops for
+  inspection). When the slot frees it runs smoke→controls→candidates→export
+  →release automatically. Monitor `checkpointed_gpu_v1/supervision/state.json`.
+  To start sooner, the user may stop `dv_l6` (`colab stop -s dv_l6`) —
+  their call only; it belongs to their other project.
 - **Repo:** September backlog committed as work units C1–C6 (2026-09-13);
   `attic/` (gitignored) holds local session dumps and the older IP_DOSSIER dup.
-  49 tests pass; supervisor 412-retry fix committed (8081393).
+  51 tests pass; supervisor 412-retry + bounded-[?] fixes committed.
 
 ## Current objective
 
