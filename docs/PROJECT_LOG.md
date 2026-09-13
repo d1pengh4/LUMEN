@@ -452,3 +452,25 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   this cycle. Note D90b vs D04 differ only in the benzylamine cap (difluoropyridyl
   vs chlorofluorobenzyl), so the cap building-block routability is the lever.
 - Details: `research-log/2026-09-12-progress-report.md`, `-post-gpu-review-plan.md`.
+
+## MEGAPLAN — PHASE 0 COMPLETE; CYCLE-4 SUPERVISOR LIVE, T4-WAIT (2026-09-13)
+- `docs/MEGAPLAN.md` written (user-approved: full-program scope, Phase 0 cleanup
+  included, doc under docs/). Phase 0 executed end-to-end: 93 uncommitted items
+  → 8 work-unit commits (.gitignore, C1 governance, C2 data/model integrity,
+  C3 codebase hardening, C4 cycle-3 campaign, C5 GPU infra, C6 cycle-4 redesign,
+  SESSION_STATE compression). Safety snapshot branch verified then deleted.
+- Session dumps (`co.md`, `codex-session-*.md`, `codexhavetoreadthis.txt`,
+  `IP_DOSSIER 2.md` — verified strictly older) moved to gitignored `attic/`.
+  SESSION_STATE compressed to one screen; history archived verbatim.
+- Phase 1 launch attempts — all failure modes fixed, no scientific output yet:
+  colab-cli auth already valid; 412 quota contention (foreign session `dv_l6`,
+  never touched) and transient `[?]` assignments now retried with backoff;
+  two nohup supervisor deaths traced to **machine reboots** → supervisor now
+  managed by launchd (`ai.lumen.cycle4-supervisor` + `run_supervisor_guard.sh`
+  PATH fix). Remaining blocker: `assign` returns **503** with zero sessions on
+  the account — Google-side T4 supply exhaustion (115+ attempts, ≤300 s backoff).
+- **Verified at close:** state `retry_wait`, verified_batches = 0,
+  next_batch = smoke_000; plan hashes unchanged; **51 tests PASS**;
+  `git status` clean. No GPU compute yet — no cycle-4 evidence claimed.
+- Detail + next-session entry point:
+  `research-log/2026-09-13-megaplan-phase0-phase1.md`.

@@ -11,26 +11,24 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   CNNaffinity ≥7.0 (`D90b7bb152662` 7.104) and it is route not_found; the 4
   route-solved candidates cap at ~6.79 → **LIMITED** outcome. Evidence:
   `results/design/2026-09-09-cycle3/post_gpu_review/`.
-- **Cycle-4 prepared, awaiting GPU:** 17/17 routable cap-representatives frozen
-  in `results/design/2026-09-12-cycle4/checkpointed_gpu_v1/plan.json` (18 batches:
-  smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors). Success = a routable
-  cap at CNNaffinity ≥7.0 — the first makeable-AND-potent candidate. See
+- **Cycle-4 prepared, in flight (waiting):** 17/17 routable cap-representatives
+  frozen in `results/design/2026-09-12-cycle4/checkpointed_gpu_v1/plan.json`
+  (18 batches: smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors).
+  Success = a routable cap at CNNaffinity ≥7.0. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Cycle-4 supervisor LIVE via launchd (2026-09-13):** two nohup supervisor
-  deaths were machine reboots, not code failures. Now managed by
-  `~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist` (RunAtLoad +
-  KeepAlive-on-failure) → `results/design/2026-09-12-cycle4/
-  run_supervisor_guard.sh`, which adds launchd-missing PATH and exits
-  cleanly on `complete`/`repair_required` so launchd never loops.
-  Stop it: `launchctl bootout gui/$(id -u)/ai.lumen.cycle4-supervisor`.
-- **Blocker = Google-side T4 capacity** — `dv_l6` ended, zero sessions on
-  the account, yet `assign` still returns 503 Service Unavailable (113+
-  attempts). Pure supply wait; the agent allocates automatically the
-  moment capacity returns, then runs smoke→controls→candidates→export
-  →release. Monitor `checkpointed_gpu_v1/supervision/state.json`.
-- **Repo:** September backlog committed as work units C1–C6 (2026-09-13);
-  `attic/` (gitignored) holds local session dumps and the older IP_DOSSIER dup.
-  51 tests pass; supervisor 412-retry + bounded-[?] fixes committed.
+- **Supervisor managed by launchd (survives reboot):**
+  `~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist` → guard script
+  `results/design/2026-09-12-cycle4/run_supervisor_guard.sh`. Currently
+  `retry_wait` on Google-side 503 T4 capacity (115+ attempts; no sessions on
+  the account — pure supply wait). Auto-runs the full campaign when a T4
+  frees. Stop: `launchctl bootout gui/$(id -u)/ai.lumen.cycle4-supervisor`.
+- **Session closed 2026-09-13; next session start here:** read
+  `checkpointed_gpu_v1/supervision/state.json` → `complete` → run
+  `review_completed_campaign.py` (MEGAPLAN 1.5); `running_batches` → monitor;
+  `repair_required` → read last_error first. Detail:
+  `research-log/2026-09-13-megaplan-phase0-phase1.md`.
+- **Repo:** all work committed (Phase-0 split + supervisor fixes, 2026-09-13);
+  `attic/` (gitignored) holds local session dumps; 51 tests pass.
 
 ## Current objective
 
@@ -50,13 +48,15 @@ cycle-4 control-first GNINA gate once the user re-authorizes colab-cli and GPU.
 - Pending gates (unchanged): replicated MD, BMP/calcineurin/FKBP12.6 biology,
   full ADMET. Missing evidence stays "unknown", never a favorable score.
 
-## Resume procedure (when GPU authorized)
+## Resume procedure
+
+The supervisor is launchd-managed — it should already be running
+(`launchctl list | grep lumen`). If the process is dead but the plan is
+unfinished (state.json not `complete`/`repair_required`):
 
 ```bash
-# 1. user: interactive colab-cli re-auth; verify with `colab sessions`
-# 2. confirm no live supervisor/session; inspect supervision/state.json
-# 3. launch detached supervisor (allocates T4, retries transient failures,
-#    verifies each batch, exports evidence, releases session):
+launchctl kickstart gui/$(id -u)/ai.lumen.cycle4-supervisor
+# or manual equivalent:
 nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
   scripts/supervise_checkpointed_gpu.py \
   --plan results/design/2026-09-12-cycle4/checkpointed_gpu_v1 \
@@ -64,10 +64,12 @@ nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
   --output results/design/2026-09-12-cycle4/gpu_evidence_checkpointed \
   --session lumen-cycle4-validation \
   >> results/design/2026-09-12-cycle4/supervisor_run.log 2>&1 &
-# 4. monitor supervision/state.json; on completion run
-#    scripts/review_completed_campaign.py (see MEGAPLAN Phase 1.5)
 ```
 
-Do not start a second supervisor; do not stop the VM while batches verify.
-Transient 503/transport failures retry automatically; `repair_required` means
-inspect preserved logs first. The old `colabx.sh` manual procedure is archived.
+On `complete`: `python scripts/review_completed_campaign.py
+results/design/2026-09-12-cycle4 --export
+results/design/2026-09-12-cycle4/gpu_evidence_checkpointed --output
+results/design/2026-09-12-cycle4/post_gpu_review` (MEGAPLAN Phase 1.5).
+
+Do not run two supervisors (the plan lock prevents it); do not stop the VM
+while batches verify. `repair_required` means inspect preserved logs first.
