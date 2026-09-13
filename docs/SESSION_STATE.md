@@ -16,16 +16,18 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors). Success = a routable
   cap at CNNaffinity ≥7.0 — the first makeable-AND-potent candidate. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Cycle-4 supervisor LIVE (2026-09-13, detached):** waiting on Colab-side
-  T4 capacity — `dv_l6` (foreign audio-gen job) has ended and no sessions
-  remain, but `assign` now returns 503 Service Unavailable (Google T4
-  supply exhausted, not our quota). Supervisor retries indefinitely
-  (backoff ≤300s); 412/TooManyAssignments and transient `[?]` sightings
-  are handled. When capacity returns it runs smoke→controls→candidates
-  →export→release automatically. Monitor
-  `checkpointed_gpu_v1/supervision/state.json`; if the process dies
-  (machine sleep/restart), relaunch with the command in "Resume
-  procedure" — verified state is durable and resumable.
+- **Cycle-4 supervisor LIVE via launchd (2026-09-13):** two nohup supervisor
+  deaths were machine reboots, not code failures. Now managed by
+  `~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist` (RunAtLoad +
+  KeepAlive-on-failure) → `results/design/2026-09-12-cycle4/
+  run_supervisor_guard.sh`, which adds launchd-missing PATH and exits
+  cleanly on `complete`/`repair_required` so launchd never loops.
+  Stop it: `launchctl bootout gui/$(id -u)/ai.lumen.cycle4-supervisor`.
+- **Blocker = Google-side T4 capacity** — `dv_l6` ended, zero sessions on
+  the account, yet `assign` still returns 503 Service Unavailable (113+
+  attempts). Pure supply wait; the agent allocates automatically the
+  moment capacity returns, then runs smoke→controls→candidates→export
+  →release. Monitor `checkpointed_gpu_v1/supervision/state.json`.
 - **Repo:** September backlog committed as work units C1–C6 (2026-09-13);
   `attic/` (gitignored) holds local session dumps and the older IP_DOSSIER dup.
   51 tests pass; supervisor 412-retry + bounded-[?] fixes committed.
