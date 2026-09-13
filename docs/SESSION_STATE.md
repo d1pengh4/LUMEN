@@ -16,22 +16,22 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   (18 batches: smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors).
   Success = a routable cap at CNNaffinity ≥7.0. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Supervisor STOPPED at session close (2026-09-13, user request):**
-  `launchctl bootout` done; no processes, no Colab sessions, state preserved
-  at `retry_wait` / verified_batches 0 / next_batch smoke_000 — fully
-  resumable. To restart next session:
-  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`
-  (plist kept on disk; RunAtLoad relaunches the guard). Equivalent manual
-  nohup command in "Resume procedure" below.
-- **Blocker when stopped = Google-side T4 capacity** — `assign` returned 503
-  with zero sessions on the account (115+ attempts). On restart the
-  supervisor resumes the same frozen plan automatically.
-- **Session closed 2026-09-13; next session start here:** relaunch the
-  supervisor (above), then read
+- **Supervisor STOPPED again 2026-09-13 (user request).** `launchctl bootout`
+  done; no process, no LUMEN session ever allocated. Reason: user switched
+  colab-cli to a NEW Google account whose T4 slot is occupied by a foreign
+  session (`dv_l7`, other-project training); supervisor will be relaunched
+  when the user reports that training finished. State preserved at
+  `retry_wait` / verified_batches 0 / next_batch smoke_000 — fully resumable.
+- **New account verified working** — `~/.config/colab-cli/token.json`
+  regenerated 2026-09-13 22:37 KST; old token kept as
+  `token.json.relogin-backup`. A mid-swap `repair_required` (auth gap) was
+  cleared manually; cause recorded in state.json `note`.
+- **Resume = user says training done →** `launchctl bootstrap gui/$(id -u)
+  ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`. Then read
   `checkpointed_gpu_v1/supervision/state.json` → `complete` → run
   `review_completed_campaign.py` (MEGAPLAN 1.5); `running_batches` → monitor;
-  `repair_required` → read last_error first. Detail:
-  `research-log/2026-09-13-megaplan-phase0-phase1.md`.
+  `repair_required` → read last_error first. Never touch foreign sessions
+  (`dv_l7`, `d2533d`).
 - **Repo:** all work committed (Phase-0 split + supervisor fixes, 2026-09-13);
   `attic/` (gitignored) holds local session dumps; 51 tests pass.
 
@@ -55,8 +55,9 @@ cycle-4 control-first GNINA gate once the user re-authorizes colab-cli and GPU.
 
 ## Resume procedure
 
-The supervisor is intentionally STOPPED (user request, 2026-09-13). To
-relaunch — either re-enable the launchd job or run manually:
+The supervisor is intentionally STOPPED (user request, 2026-09-13 — waiting
+for foreign T4 training `dv_l7` on the new account to finish). To relaunch
+once the slot frees — either re-enable the launchd job or run manually:
 
 ```bash
 launchctl bootstrap gui/$(id -u) \
