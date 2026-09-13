@@ -64,12 +64,19 @@ Observed failure sequence and fixes:
 ## Verified snapshot at session close
 
 - state.json: `retry_wait`, verified_batches 0, next_batch smoke_000.
-- launchd job loaded; supervisor process alive (auto-restarts on failure).
+- **Supervisor intentionally stopped** (user request): `launchctl bootout`
+  completed, zero processes, zero Colab sessions. The plist
+  (`~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`) is kept on
+  disk but unloaded; re-enable with
+  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`.
 - `python -m unittest discover -s tests` = **51 PASS**; `git status` clean.
 - Plan integrity unchanged (hashes re-verified before launch).
 
 ## Next session entry point
 
+0. Relaunch the supervisor (launchd bootstrap above, or the nohup command in
+   SESSION_STATE "Resume procedure") — the frozen plan resumes from
+   `state.json` automatically.
 1. `cat results/design/2026-09-12-cycle4/checkpointed_gpu_v1/supervision/state.json`
    - `running_batches`/`verified_batches` climbing → monitor to 18/18.
    - `complete` → run `scripts/review_completed_campaign.py` (MEGAPLAN 1.5).

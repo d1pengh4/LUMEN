@@ -16,13 +16,18 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   (18 batches: smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors).
   Success = a routable cap at CNNaffinity ≥7.0. See
   `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Supervisor managed by launchd (survives reboot):**
-  `~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist` → guard script
-  `results/design/2026-09-12-cycle4/run_supervisor_guard.sh`. Currently
-  `retry_wait` on Google-side 503 T4 capacity (115+ attempts; no sessions on
-  the account — pure supply wait). Auto-runs the full campaign when a T4
-  frees. Stop: `launchctl bootout gui/$(id -u)/ai.lumen.cycle4-supervisor`.
-- **Session closed 2026-09-13; next session start here:** read
+- **Supervisor STOPPED at session close (2026-09-13, user request):**
+  `launchctl bootout` done; no processes, no Colab sessions, state preserved
+  at `retry_wait` / verified_batches 0 / next_batch smoke_000 — fully
+  resumable. To restart next session:
+  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`
+  (plist kept on disk; RunAtLoad relaunches the guard). Equivalent manual
+  nohup command in "Resume procedure" below.
+- **Blocker when stopped = Google-side T4 capacity** — `assign` returned 503
+  with zero sessions on the account (115+ attempts). On restart the
+  supervisor resumes the same frozen plan automatically.
+- **Session closed 2026-09-13; next session start here:** relaunch the
+  supervisor (above), then read
   `checkpointed_gpu_v1/supervision/state.json` → `complete` → run
   `review_completed_campaign.py` (MEGAPLAN 1.5); `running_batches` → monitor;
   `repair_required` → read last_error first. Detail:
@@ -50,12 +55,12 @@ cycle-4 control-first GNINA gate once the user re-authorizes colab-cli and GPU.
 
 ## Resume procedure
 
-The supervisor is launchd-managed — it should already be running
-(`launchctl list | grep lumen`). If the process is dead but the plan is
-unfinished (state.json not `complete`/`repair_required`):
+The supervisor is intentionally STOPPED (user request, 2026-09-13). To
+relaunch — either re-enable the launchd job or run manually:
 
 ```bash
-launchctl kickstart gui/$(id -u)/ai.lumen.cycle4-supervisor
+launchctl bootstrap gui/$(id -u) \
+  ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist
 # or manual equivalent:
 nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
   scripts/supervise_checkpointed_gpu.py \
