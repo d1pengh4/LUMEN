@@ -115,6 +115,12 @@ def main() -> int:
     # benchmarks
     add("FK506",    RAW / "1FKF.pdb", "A", lambda s: ligand_coords_from_pdb(s, "FK5"))
     add("GPI-1046", RAW / "1F40.pdb", "A", lambda s: ligand_coords_from_pdb(s, "GPI"))
+    # optional: <dock_dir> <lead1,lead2,...> <out.csv> to score arbitrary poses
+    import sys
+    extra_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    extra_leads = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+    extra_out = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+
     # leads (same FKBP12 receptor, different docked SDF ligand)
     for lead in ("L1", "L2", "L3"):
         add(lead, DOCK / "receptor.pdb", "A",
@@ -126,12 +132,19 @@ def main() -> int:
             if (ROUT / f"{r}_dock.sdf").exists():
                 add(r, ROUT / "receptor.pdb", "A",
                     lambda s, rr=r: ligand_coords_from_sdf(ROUT / f"{rr}_dock.sdf"))
+    if extra_dir is not None:
+        for lead in extra_leads:
+            sdf = extra_dir / f"{lead}_dock.sdf"
+            if sdf.exists():
+                add(lead, extra_dir / "receptor.pdb", "A",
+                    lambda s, l=lead, p=sdf: ligand_coords_from_sdf(p))
 
     import pandas as pd
     df = pd.DataFrame(rows)[["ligand", "min_dist_calcineurin",
                              "atoms_within_6A_calcineurin", "frac_atoms_engaging",
                              "n_heavy", "min_dist_40s_loop", "align_rms", "align_n"]]
-    out = ROOT / "results" / "selectivity" / "immunosuppression_geometry.csv"
+    out = extra_out if extra_out is not None else \
+        ROOT / "results" / "selectivity" / "immunosuppression_geometry.csv"
     df.to_csv(out, index=False)
     print(f"\n[done] -> {out}\n")
     print(df.to_string(index=False))
