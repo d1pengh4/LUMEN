@@ -102,3 +102,15 @@ inside this chemotype, routability is saturated — the trade-off lever is
 exhausted, so any further affinity push must come from the cap/GNINA direction,
 not from finding a "more makeable" member. A bounded future cycle needs no new
 retro work in this space.
+
+## Addendum 2 — 2FKE ligand identity resolved (proven, not suspected)
+Documented caveat ("2FKE says L-685,818 but deposits FK5") is now verified
+quantitatively: the deposited ligand in `data/raw/structures/2FKE.pdb` shares
+all 57 atom names and composition (C44H69NO12) with 1FKF's FK506, and the two
+bound conformations align at **0.11 Å** Kabsch RMSD. The deposited ligand IS
+FK506; the title's L-685,818 (C18-OH/C21-ethyl analog, ≥58 atoms) is not what
+was deposited. Consequence unchanged but now proven: 2FKE cannot serve as a
+chemically-independent non-immunosuppressive benchmark until an actual
+L-685,818 ligand is rebuilt in that pocket (C18-OH + C21-ethyl edits on FK5)
+and identity-checked. Until then 1F40/GPI-1046 remains the only
+non-immuno crystal benchmark.
