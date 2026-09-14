@@ -64,3 +64,14 @@ The cycle-4 series is locally clean on every checkable axis: routable (with a
 coherent, precedent-backed route), developable, in-domain, Trp59-engaging, and
 structurally non-immunosuppressive. The ONLY open question is the one the GPU
 campaign answers: does any cap reach CNNaffinity ≥7.0.
+
+## Addendum — full enumerated-space routability screen (same evening)
+`scripts/retro_screen_space.py` screened the 119 unscreened in-domain variants
+of the cycle-4 enumeration (4 acyl × 2 ring × 17 caps, minus the 17 frozen
+queue members) → `results/design/2026-09-12-cycle4/retrosynthesis_space/`.
+**119/119 solved; combined with the queue, 136/136 of the enumerated ketoamide
+space is AiZynth-routable** (1–6 steps, all leaves in stock). Interpretation:
+inside this chemotype, routability is saturated — the trade-off lever is
+exhausted, so any further affinity push must come from the cap/GNINA direction,
+not from finding a "more makeable" member. A bounded future cycle needs no new
+retro work in this space.
