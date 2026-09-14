@@ -25,6 +25,7 @@ STRUCTURES = {
     "2PPN": ("apo", "Apo FKBP12, high resolution; ligand-free reference"),
     "1F40": ("nonimmuno_template", "FKBP12 + GPI-1046; a non-immunosuppressive (calcineurin-sparing) FKBP12 ligand that activates BMP signaling - scaffold template"),
     "2FKE": ("nonimmuno_benchmark", "FKBP12 + L-685,818 (Q-2361) study; PDB ligand is annotated FK5 and must not be treated as a chemically independent ligand without correction"),
+    "1C9H": ("off_paralog", "FKBP12.6 (P68106) + rapamycin; the counter-screen paralog pocket (Trp59->Phe, Ile90->Val vs FKBP12)"),
 }
 
 PDB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
