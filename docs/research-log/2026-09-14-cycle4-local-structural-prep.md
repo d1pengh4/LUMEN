@@ -87,6 +87,11 @@ between paralogs. Outputs: `results/selectivity/dock_fkbp126/` poses +
   receptor, so drift ≠ non-binding: this is a **counter-screen priority
   ranker** (retained-pose = higher paralog risk to test first), not a
   selectivity claim. The experimental FKBP12.6 counter-screen stays mandatory.
+- **Pocket retention check:** even the drifters re-dock INSIDE the paralog
+  pocket (pose-centroid distance to pocket centre 3.2-4.1 A, vs 1.3-2.9 A in
+  FKBP12) — they reorient within the pocket, not off it. So no candidate is
+  structurally excluded from FKBP12.6; the split only ranks counter-screen
+  priority.
 - Structural alerts folded into `evidence_local_cycle4.csv`: all 17 carry the
   `diketo_group` BRENK flag — that IS the α-ketoamide warhead (FK506 itself is
   one), expected and inherent; 3 ortho-halo pyridyl caps add `2-halo_pyridine`
