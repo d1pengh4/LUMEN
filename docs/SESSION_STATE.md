@@ -11,34 +11,29 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   CNNaffinity ≥7.0 (`D90b7bb152662` 7.104) and it is route not_found; the 4
   route-solved candidates cap at ~6.79 → **LIMITED** outcome. Evidence:
   `results/design/2026-09-09-cycle3/post_gpu_review/`.
-- **Cycle-4 prepared, in flight (waiting):** 17/17 routable cap-representatives
-  frozen in `results/design/2026-09-12-cycle4/checkpointed_gpu_v1/plan.json`
-  (18 batches: smoke 3 + 60 controls + 17 candidates + 4 cycle-3 anchors).
-  Success = a routable cap at CNNaffinity ≥7.0. See
-  `research-log/2026-09-12-cycle4-tradeoff-redesign.md`.
-- **Supervisor STOPPED again 2026-09-13 (user request).** `launchctl bootout`
-  done; no process, no LUMEN session ever allocated. Reason: user switched
-  colab-cli to a NEW Google account whose T4 slot is occupied by a foreign
-  session (`dv_l7`, other-project training); supervisor will be relaunched
-  when the user reports that training finished. State preserved at
-  `retry_wait` / verified_batches 0 / next_batch smoke_000 — fully resumable.
-- **New account verified working** — `~/.config/colab-cli/token.json`
-  regenerated 2026-09-13 22:37 KST; old token kept as
-  `token.json.relogin-backup`. A mid-swap `repair_required` (auth gap) was
-  cleared manually; cause recorded in state.json `note`.
-- **Resume = user says training done →** `launchctl bootstrap gui/$(id -u)
-  ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist`. Then read
-  `checkpointed_gpu_v1/supervision/state.json` → `complete` → run
-  `review_completed_campaign.py` (MEGAPLAN 1.5); `running_batches` → monitor;
-  `repair_required` → read last_error first. Never touch foreign sessions
-  (`dv_l7`, `d2533d`).
-- **Repo:** all work committed (Phase-0 split + supervisor fixes, 2026-09-13);
-  `attic/` (gitignored) holds local session dumps; 51 tests pass.
+- **Cycle-4 GPU campaign RUNNING on eurochoic (Pro) account.** 2026-09-14 the
+  campaign allocated a T4, verified 10/18 batches (smoke + controls_000–040
+  = 45/60 controls), then the runtime was reclaimed mid-run (proxy DNS
+  failure → repair_required, checkpoints intact). Supervisor relaunched and
+  resumed correctly at `controls_045`; currently `retry_wait` on Google T4
+  capacity (assign 503s, auto-backoff, no foreign sessions on the account).
+  Remaining: 3 control batches + 5 candidate batches (17 cycle-4 caps + 4
+  cycle-3 anchors). Success = a routable cap at CNNaffinity ≥7.0.
+- **Cycle-4 local evidence COMPLETE (2026-09-14):** all 17 candidates docked
+  locally (smina), Trp59-contacting, farther from calcineurin than GPI-1046,
+  17/17 synthesizable_easy, 136/136 of the enumerated ketoamide space
+  AiZynth-routable, plus a NEW FKBP12.6 counter-dock (1C9H) — FK506 control
+  retains pose (0.78 Å); 6 candidates retain, 14 drift. Also proven: 2FKE's
+  deposited ligand IS FK506 (0.11 Å to 1FKF), not L-685,818. Detail:
+  `research-log/2026-09-14-cycle4-local-structural-prep.md`.
+- **Repo:** all work committed; tests 51 PASS. Devin trailer stripped from the
+  last 20 commits at user request (backup branch `backup/pre-devin-strip`).
 
 ## Current objective
 
 Evidence-driven analog design under validated evaluation. Next executable step:
-cycle-4 control-first GNINA gate once the user re-authorizes colab-cli and GPU.
+finish the running cycle-4 control-first GNINA gate once a T4 allocates
+(supervisor already live; nothing needed but supply).
 
 ## Completed baseline (condensed)
 
@@ -55,14 +50,10 @@ cycle-4 control-first GNINA gate once the user re-authorizes colab-cli and GPU.
 
 ## Resume procedure
 
-The supervisor is intentionally STOPPED (user request, 2026-09-13 — waiting
-for foreign T4 training `dv_l7` on the new account to finish). To relaunch
-once the slot frees — either re-enable the launchd job or run manually:
+The supervisor is RUNNING (relaunched 2026-09-14 ~23:29 KST under the real
+HOME = eurochoic account; launchd job stays booted out). If it dies, relaunch:
 
 ```bash
-launchctl bootstrap gui/$(id -u) \
-  ~/Library/LaunchAgents/ai.lumen.cycle4-supervisor.plist
-# or manual equivalent:
 nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
   scripts/supervise_checkpointed_gpu.py \
   --plan results/design/2026-09-12-cycle4/checkpointed_gpu_v1 \
