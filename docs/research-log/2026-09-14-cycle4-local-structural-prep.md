@@ -65,6 +65,33 @@ coherent, precedent-backed route), developable, in-domain, Trp59-engaging, and
 structurally non-immunosuppressive. The ONLY open question is the one the GPU
 campaign answers: does any cap reach CNNaffinity ≥7.0.
 
+## FKBP12.6 counter-dock — paralog pose-drift analysis (new analysis)
+The selectivity paralog made structural: `src/scoring/dock_fkbp126.py` builds a
+FKBP12.6 receptor from **1C9H** (FKBP12.6+rapamycin, 2.0 Å X-ray; residue
+numbering verified — Phe59/Val90 where FKBP12 has Trp59/Ile90) and docks the
+17 candidates + FK506 + L1–L3. `src/scoring/paralog_pose_drift.py` superposes
+the receptors on CA (RMS 0.79 Å / 107 CA) and measures per-molecule pose RMSD
+between paralogs. Outputs: `results/selectivity/dock_fkbp126/` poses +
+`dock_scores_fkbp126.csv`, `paralog_pose_drift.csv`.
+
+- **Control validates the method:** FK506 (known non-discriminating binder)
+  retains essentially the same pose across paralogs — pose RMSD **0.78 Å**,
+  dock −10.0. A same-pose binder is measured as same-pose.
+- **Candidates split:** 6 retain pose in FKBP12.6 (RMSD 1.12–1.84:
+  py_5CN_2, py_6CN_3, py2, bz_4CF3, py_2F_3, py_6Cl_3); 14 drift (4.37–6.87 Å,
+  incl. all of L1–L3). Drifters' FKBP12 poses are NOT retained in the paralog —
+  consistent with reliance on the Trp59-indole surface FKBP12.6 lacks.
+- **Hard caveat:** every candidate still DOCKS into FKBP12.6 (scores −8.2 to
+  −8.9, nominally *better* than FKBP12's −7.7 to −8.6 — the smaller Phe/Val
+  pocket is roomier). Dock scores cannot rank affinity even within one
+  receptor, so drift ≠ non-binding: this is a **counter-screen priority
+  ranker** (retained-pose = higher paralog risk to test first), not a
+  selectivity claim. The experimental FKBP12.6 counter-screen stays mandatory.
+- Structural alerts folded into `evidence_local_cycle4.csv`: all 17 carry the
+  `diketo_group` BRENK flag — that IS the α-ketoamide warhead (FK506 itself is
+  one), expected and inherent; 3 ortho-halo pyridyl caps add `2-halo_pyridine`
+  (SNAr-reactivity flag, mild disfavour): py_6F_3, py_2F_3, py_6Cl_3.
+
 ## Addendum — full enumerated-space routability screen (same evening)
 `scripts/retro_screen_space.py` screened the 119 unscreened in-domain variants
 of the cycle-4 enumeration (4 acyl × 2 ring × 17 caps, minus the 17 frozen
