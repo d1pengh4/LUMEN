@@ -1,6 +1,6 @@
 # LUMEN Roadmap — SINGLE SOURCE OF TRUTH (v3, consolidated)
 
-Last updated: 2026-09-12. Supersedes the v2 (2026-07-02) plan preserved in git history.
+Last updated: 2026-09-15. Supersedes the v2 (2026-07-02) plan preserved in git history.
 
 This is the **one authoritative roadmap**. It reconciles the three earlier planning
 documents into three explicit layers and corrects stale status claims. The other
@@ -33,31 +33,24 @@ once wet-lab data exists (Layer 3) — no computational result substitutes for t
 
 ---
 
-## YOU ARE HERE (2026-09-10, honest)
+## YOU ARE HERE (2026-09-15)
 
-- **Active batch:** cycle-3, **19 candidate hypotheses** (`results/design/2026-09-09-cycle3/`),
-  generated + locally filtered under the Layer-2 discipline. Plus historical leads
-  L1–L3 (July) and the R2 genus (August), carried as earlier, less-strictly-framed
-  hypotheses — **not** stronger evidence for new candidates.
-- **Full-project passes = 0.** Nothing has cleared the honest bar (matched-control
-  docking + replicated MD + biology are all still pending). The July "STOP criterion
-  nearly met (2/3 at GNINA ≥7.0)" framing is **superseded**: a local strict-filter
-  pass is not a full-project pass (per `DEVELOPMENT_STRATEGY.md`).
-- **Historical scorer evidence:** smina redock 0.81 Å and enrichment ROC-AUC
-  0.455; GNINA enrichment AUC 0.799 on an earlier benchmark. These results do not
-  validate the current protocol or quantitative affinity ranking within new analogs.
-  AUC is a pairwise discrimination metric, not a candidate success probability.
-  The tested selectivity models were inadequate; this does not establish that all
-  ML selectivity prediction is impossible. Structural alerts do not prove selectivity.
-- **GPU gate COMPLETE (2026-09-12):** controls AUC 0.76875 PASS; 19 candidates
-  docked on the checkpointed protocol, T4 released. **Only 1/19 clears CNNaffinity
-  ≥7.0 (`D90b7bb152662` 7.104) and it is route not_found (unmakeable); the 4
-  route-solved candidates cap at ~6.79.** full_project_passes = 0 → **LIMITED**
-  outcome. DECISION GATE (user): targeted cycle-4 redesign of the affinity↔synth
-  trade-off. Evidence: `post_gpu_review/candidate_review.csv`.
-- **Retrosynthesis (updated 2026-09-11):** 19/19 searched: **4 solved, 15 not_found**.
-  Each solved candidate has one audited stock-complete four-reaction proposal.
-  Actual synthesis and current starting-material availability remain unverified.
+- **Full-project passes = 0.** Cycle-3/4 checkpoints are complete (19/19 and
+  18/18). Route proposals: 4/19 and 17/17. No strict candidate has both
+  CNNaffinity≥7.0 and an audited route proposal. Replicated MD and biology remain
+  pending. Historical short MD observations do not satisfy the current gate.
+- Cycle-4 best score 6.860 (non-strict); best strict 6.788, with no improvement
+  over the identical cycle-3 structure. Across the two campaigns there are
+  36 candidate records but 33 unique isomeric structures.
+- **Evaluation priority:** existing control AUC=0.76875 remains PASS, but MW-only
+  AUC=0.82875 on the same controls reveals a property-biased benchmark. Neither
+  result validates quantitative affinity ranking within new analogs.
+- A separate score-blind property-matched benchmark is underway under the
+  [frozen plan](research-log/2026-09-15-benchmark-v2-plan.md). The user authorized
+  efficient GPU use. Composition must pass before allocation; historical gates
+  are not changed. See SESSION_STATE for the actual job state.
+- Route `not_found` means search exhaustion under its settings, not synthetic
+  impossibility. Structural alerts and pose drift do not establish selectivity.
 
 ---
 
@@ -88,13 +81,13 @@ control gate; MD selection requires accepted docking evidence. Independent route
 search and data/code audits may proceed while docking is pending. Record each
 numeric/artifact gate in `docs/research-log/YYYY-MM-DD-*.md`.
 
-| Gate | What | Status (2026-09-10) |
+| Gate | What | Status (2026-09-15) |
 |---|---|---|
 | **G1** | Scale generation + GNINA rescore | DONE (historical); cycle-3 supersedes the batch |
 | **G2** | Multi-objective / GA optimization under AD + developability gates | DONE (historical rounds); cycle-3 is the current batch |
-| **G-val** | **Matched-control docking gate** (60 controls → AUC ≥0.70) then candidate GNINA | ✅ COMPLETE 2026-09-12: controls AUC 0.76875 PASS; 19 candidates docked → **1/19 ≥7.0 (D90b, unmakeable); 0 makeable ≥7.0** |
+| **G-val** | **Matched-control docking gate** (60 controls → AUC ≥0.70) then candidate GNINA | COMPLETE cycle-3/4: AUC 0.76875 PASS within the biased benchmark; **0 strict ≥7.0 with a route proposal**; additional benchmark evaluation underway |
 | **G3** | MD pose-stability (OpenMM), matched + **replicated** on GNINA survivors | PENDING (needs G-val survivors) |
-| **G4** | Synthetic accessibility + retrosynthesis (AiZynthFinder) | SEARCH COMPLETE — 19/19; 4 audited proposals, 15 not_found; chemistry review pending |
+| **G4** | Synthetic accessibility + retrosynthesis (AiZynthFinder) | SEARCH COMPLETE — cycle-3 4/19 proposals, cycle-4 17/17; chemistry review pending |
 | **G5** | AlphaFold3 of FKBP12–ALK complex (supporting, no gate) | PENDING (free, interactive) |
 | **G6** | MM-GBSA cross-check (optional) | PENDING (optional) |
 | **G7** | Selectivity assessment; consider paired-target RBFE only for suitable congeneric series | PENDING — requires a validated protocol, reference anchors and a compute estimate; experimental counter-screen remains necessary |
@@ -140,25 +133,18 @@ a real asset.
 
 ---
 
-## IMMEDIATE CRITICAL PATH (next-session ordering)
+## IMMEDIATE CRITICAL PATH
 
-GPU is authorized and active; finish candidate scoring after the passed control gate.
-
-1. **G4 search completed 2026-09-11** using:
-   `conda run -n aizynth python scripts/retro_screen_resume.py results/design/2026-09-09-cycle3`
-   → audit `retrosynthesis_resume/` → write `evidence_routes_v2.csv`, preserving v1.
-   Completed searches, including not_found/error, remain distinct from synthesis proof.
-2. **G-val (authorized, running):** finish the fixed-seed protocol
-   (20 active + 40 presumed-decoy controls → AUC gate → candidates).
-   Durable per-batch downloads and attempt isolation are now implemented and locally
-   tested. Use `run_checkpointed_colab.py`; the 3,000-second deadline is
-   per batch of at most five molecules. Real transport, smoke and all controls have
-   now passed; preserve verified checkpoints while candidate batches finish.
-   Exact bitwise reproduction across runtimes
-   is not guaranteed by a fixed seed. No candidate work was lost.
-3. **evidence_v2 + next-gate decision:** record success, control failure or execution
-   failure. Rank candidates only after a passed control gate and complete valid outputs.
-4. **G3 MD** on the GNINA survivors (matched + replicated), then G5/G7 as resourced.
+1. Complete the property-balance stress test under the frozen benchmark-v2 plan.
+   Preserve the original AUC gate and report performance versus descriptor-only
+   baselines; no candidate advancement from presumed-decoy separation alone.
+2. Review whether within-series potency ranking is supported. Existing active-only
+   Spearman is 0.280 (20 selected direct-binding records), not an independent test.
+3. Decide a bounded next design hypothesis or LIMITED methodology reporting from
+   the evidence. Do not restart the completed cycle-4 supervisor or blindly launch
+   another cap enumeration. Model scores do not replace BMP/selectivity evidence.
+4. Candidates must satisfy applicable docking gates before matched replicated MD;
+   actual synthesis and biological validation remain distinct downstream gates.
 
 ---
 

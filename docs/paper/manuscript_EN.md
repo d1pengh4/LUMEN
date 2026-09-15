@@ -1,5 +1,15 @@
 # What de novo design can and cannot deliver on a hard target: an honest, reproducible pipeline for non-immunosuppressive FKBP12 ligands against pulmonary arterial hypertension
 
+> **Evidence update — 2026-09-15:** the numerical narrative below largely describes
+> historical campaigns and is awaiting full integration of cycle-3/4 and benchmark-v2.
+> Current full-project passes are zero. Cycle-3/4 comprise 36 candidate records but
+> 33 unique structures, with no strict CNNaffinity≥7.0 candidate carrying a route
+> proposal. On the original 60 controls, MW-only AUC=0.82875 exceeds GNINA=0.76875;
+> this limits the ranking claims supported by enrichment alone. Route not_found
+> does not establish synthetic impossibility; historical 1 ns MD does not satisfy
+> the current replicated MD gate. See the [audit](../research-log/2026-09-15-project-deep-analysis.md)
+> and [prospective benchmark plan](../research-log/2026-09-15-benchmark-v2-plan.md).
+
 **Author:** Yulho Choi¹*
 **Affiliation:** ¹Independent Researcher
 **\*Correspondence:** eurochoic@gmail.com

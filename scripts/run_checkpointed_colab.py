@@ -139,7 +139,8 @@ def run(root, session, attempt):
         write_json(local / (batch['key'] + '.exit.json'), state)
         if state['returncode']:
             if ('scores = parse_scores(' in state.get('error', '')
-                    and 'ValueError: Molecule identity changed for ' in state.get('error', '')):
+                    and ('ValueError: Molecule identity changed for ' in state.get('error', '')
+                         or 'ValueError: Malformed or unscored GNINA pose' in state.get('error', ''))):
                 repaired = local / (batch['key'] + '.parser_recovered.tar.gz')
                 if not repaired.exists():
                     recover_parser_archive(archive, repaired, state, batch, plan)

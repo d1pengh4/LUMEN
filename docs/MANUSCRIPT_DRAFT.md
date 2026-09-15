@@ -1,5 +1,12 @@
 # An honest de novo design pipeline for non-immunosuppressive FKBP12 ligands as a pulmonary-arterial-hypertension strategy
 
+> **Current evidence note (2026-09-15):** this historical draft requires integration
+> of the completed cycle-3/4 results and the ongoing property-bias benchmark.
+> Full-project passes=0. The original GNINA control AUC=0.76875 is below MW-only
+> AUC=0.82875 on the same set; enrichment does not establish prospective affinity
+> ranking. Preserve the historical results while revising their interpretation.
+> See [the audit](research-log/2026-09-15-project-deep-analysis.md).
+
 *Working draft (G8). Every number traces to `docs/PROJECT_LOG.md` and the dated
 research logs. Candidates herein are computational hypotheses to test, not drugs.*
 

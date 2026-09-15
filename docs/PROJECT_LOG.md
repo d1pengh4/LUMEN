@@ -502,3 +502,67 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   post_gpu_review}`; log `research-log/2026-09-15-cycle4-gpu-complete.md`.
 - Unassessed (unchanged): BMP_function, calcineurin_NFAT, FKBP12.6
   selectivity (counter-dock ranker only), full_ADMET, replicated_MD.
+
+
+## PROJECT DEEP AUDIT — BENCHMARK SCOPE AND UNIQUE CANDIDATES (2026-09-15)
+
+- Revalidated actual cycle-3/4 checkpoint + export + route evidence: 19/19 and
+  18/18 batches; canonical AUC gates remain PASS at 0.76875; full_project_passes=0.
+- **New descriptor baseline on the same frozen 60 controls: MW-only ROC-AUC
+  0.82875** (higher MW ranks active). Active/decoy median MW 431.8445/358.8230.
+  This reveals benchmark property imbalance; it does not prove GNINA uses only
+  MW or establish a statistically significant difference. Active/decoy AUC alone
+  does not validate quantitative affinity ranking within prospective analogs.
+- Exploratory GNINA AUC class-stratified molecule bootstrap: 10,000 resamples,
+  seed=20260915, percentile 95% 0.644969–0.875000. Not scaffold-aware; does not
+  alter the prospective point-estimate gate.
+- Correction to aggregate design counts: **36 candidate records, 33 unique
+  isomeric canonical structures**; D04/D07/De3 reappear in cycle-4 and reproduce
+  their exact scores. Best route-proposed score improves +0.071632; best strict
+  route-proposed score improves 0.0. This supports scoped plateau review, not a
+  universal affinity ceiling across all 136 enumerated structures/scaffolds.
+- RF/GNINA Spearman within selected candidate sets: cycle-3 0.019307 (n=19),
+  cycle-4 0.137988 (n=17). Neither is an experimental truth label.
+- Terminology correction: historical `unmakeable` / `non-synthesizable` labels for
+  route `not_found` exceed evidence. Solved routes are proposals; current observed
+  trade-off is between docking proxy and route-search success, not measured
+  affinity versus proven synthetic impossibility.
+- 51 tests PASS. Cached activity confidence_score missing 819/819. L1–L3 paralog
+  SDF hydrogen/stereo representations require follow-up; index/bond mapping exists,
+  so atom reordering is not established. New MD and biological gates stay pending.
+- Log: `research-log/2026-09-15-project-deep-analysis.md`. Exact audit artifacts:
+  `results/analysis/2026-09-15-deep-audit/{audit.json,data_audit.json,overlap.csv,
+  paralog_atom_mapping.csv,lead_pose_identity.json,cycle3_review/,cycle4_review/}`.
+  No active Colab sessions; no GPU launch or external disclosure in this audit.
+
+
+## BENCHMARK-V2 — PROPERTY-MATCHED CONTROLS, 8/13 VERIFIED, PAUSED ON T4 CAPACITY (2026-09-15)
+
+- Follow-up to the deep-audit confound (MW-only AUC 0.82875 on historical
+  controls). Frozen benchmark-v2: 60 structures = 20 reused actives + 40
+  property-matched presumed decoys from 10,130 eligible sources; all five
+  descriptor balance gates pass (MW-only AUC 0.505, max |SMD| 0.20057).
+  Composition/diagnostics: `research-log/2026-09-15-benchmark-v2-plan.md`.
+- Checkpointed T4 execution (`scripts/supervise_checkpointed_gpu.py`, session
+  `lumen-benchmark-v2`): 5/13 batches reused with donor provenance; 8/13
+  verified when paused. Remaining: controls_035–055 (25 decoys, 5 batches).
+- controls_030 remote failure diagnosed as a GNINA/obabel writer artifact:
+  a charge-separated sulfoxide input `S+–O-` was written as `S+=O-`, leaving
+  5 records unsanitizable (coordinates/properties intact). Narrow local
+  recovery `repair_charge_bond_records` (demote ±1 charge-pair multiple bonds
+  only, stereo reassigned from 3D, all other malformed records rejected) +
+  `recover_parser_archive`; raw tar preserved, provenance in
+  `parser_recovery.json`. Repaired batch passed full checkpoint verification;
+  60 tests PASS.
+- Pause cause is external: Colab assign returned repeated 503s; supervisor
+  exited cleanly at `allocation_limit_reached`. No data loss; resume at
+  controls_035 after resetting the persisted allocation counter.
+- Outcome remains pending: control AUC>=0.70 gate plus clustered paired-
+  bootstrap advantage over the strongest oriented descriptor baseline are
+  not yet measured. Candidate generation stays blocked until then.
+- Log: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
+- Companion result: D90b FKBP12/FKBP12.6 pose comparison repaired (converter
+  normalization: aromaticity/stereo/H-count stripping, skeleton-conformer
+  RMSD). Both poses pass identity; symmetry-aware pose RMSD 6.68 A —
+  selectivity-favorable structural signal only. See
+  `research-log/2026-09-15-d90b-paralog-pose.md`.

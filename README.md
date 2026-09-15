@@ -20,72 +20,76 @@ Blog series (한국어): [velog.io/@eurochoic/series/LUMEN](https://velog.io/@eu
 Loss of BMPR2 signaling drives pulmonary arterial hypertension. Because most disease
 BMPR2 variants are loss-of-function (haploinsufficiency), the receptor itself is a poor
 direct drug target. Tacrolimus (FK506) activates the same axis through a different node —
-FKBP12 — but its immunosuppression (via calcineurin) makes it unusable as a PAH therapy.
-LUMEN designs FKBP12-pocket ligands that keep the BMP-activating effect while avoiding the
-calcineurin-recruiting surface. The original proposal targeted BMPR2 directly; that
+FKBP12 — but its calcineurin-mediated immunosuppression motivates separating these effects.
+LUMEN explores FKBP12-pocket ligand hypotheses intended to preserve BMP activity
+while avoiding calcineurin recruitment; whether they achieve both remains unmeasured. The original proposal targeted BMPR2 directly; that
 premise was rejected after literature review (see
 [ADR-001](docs/decisions/ADR-001-target-redefinition.md)) and the project pivoted to
 FKBP12.
 
-## What actually works, and what doesn't
+## Current evidence (2026-09-15)
 
-The core result of this project is not just candidate molecules — it's a validated map of
-which computational tools can be trusted on this target class.
+**Full-project passes = 0.** Cycle-3 and cycle-4 have complete, verified GNINA
+checkpoints, but no candidate combines the strict property/novelty gate,
+CNNaffinity ≥7.0, and an audited stock-complete route proposal.
 
-| Method | Task | Result | Verdict |
-|---|---|---|---|
-| Docking (smina) | reproduce pose | redock RMSD **0.81 Å** | trustworthy (geometry) |
-| Docking (smina) | rank affinity | enrichment ROC-AUC **0.455** | **fails** — below random |
-| Ligand-based ML (RF/ECFP4) | rank potency | scaffold-split ρ **0.749** | usable, domain-gated |
-| Ligand-based ML | FKBP12-vs-paralog selectivity | ρ ≈ **−0.01** | **fails** — not learnable |
-| GNINA CNNaffinity | rank affinity | enrichment ROC-AUC **0.799** | **adopted** |
+| Campaign | Candidate records | Highest CNNaffinity | Route proposals | Strict ≥7.0 with a route |
+|---|---:|---:|---:|---:|
+| Cycle-3 | 19 | 7.104 | 4 | 0 |
+| Cycle-4 | 17 | 6.860 | 17 | 0 |
 
-Docking fails to rank affinity on this shallow, near-apolar pocket; a ligand-based
-classifier detects the FKBP *family* but can't discriminate FKBP12 from its 83%-identical
-paralog FKBP12.6. GNINA's CNN rescoring is the one tool that works, and selectivity is
-handled structurally (avoid the calcineurin "40s loop"), not by a learned score.
+The 36 records represent **33 unique isomeric structures**: three cycle-4 entries
+repeat cycle-3 structures. Cycle-4's best strict candidate scores 6.788, exactly the
+same as its cycle-3 counterpart. A found route is a proposal requiring chemistry
+review; `not_found` means the search found no route within its conditions, not that
+the compound cannot be synthesized.
 
-## Result: three leads
+### What the evaluation establishes
 
-Pocket-conditioned generation (DiffSBDD) + goal-directed genetic-algorithm optimization
-produced three developable, novel leads (Tanimoto < 0.4 to any known FKBP12 ligand):
+| Method | Evidence | Demonstrated scope |
+|---|---|---|
+| smina | reference redocking RMSD 0.81 Å; historical enrichment AUC 0.455 | pose recovery for the tested reference; weak ranking on that benchmark |
+| RF potency model | scaffold-split Spearman 0.749; MAE 0.674 | retrospective direct-binding dataset; model domain checks required |
+| GNINA | historical enrichment AUC 0.799; current matched-protocol AUC 0.76875 | tested active/presumed-decoy separation; not quantitative prospective affinity validation |
+| Selectivity probe | historical FKBP12–FKBP5 correlation ≈−0.01 | that paired-target model failed; this does not establish FKBP12.6 selectivity |
 
-| Lead | GNINA CNNaffinity | MD stability (1 ns, max RMSD) | Selectivity handles | Synthesis |
-|---|---|---|---|---|
-| L1 | **7.21** | 1.70 Å — stable | Trp59 | custom core (5 steps, 5/6 catalog) |
-| L2 | 7.04 | 2.91 Å — stable | Trp59 + Ile90 | custom core (6 steps, 4/5 catalog) |
-| L3 | 6.95 | 1.60 Å — stable | Trp59 + Ile90 | custom core (4 steps, 4/5 catalog) |
+**Benchmark limitation:** ranking the current 60 controls by molecular weight alone
+produces AUC **0.82875**, above GNINA's 0.76875. The existing AUC≥0.70 gate remains
+passed, but this property imbalance limits what that pass establishes. A separately
+frozen property-matched benchmark is being evaluated; it preserves the historical
+results and uses presumed negatives, not experimentally confirmed inactive labels.
+See the [audit](docs/research-log/2026-09-15-project-deep-analysis.md) and
+[prospective benchmark plan](docs/research-log/2026-09-15-benchmark-v2-plan.md).
 
-All three show limited pose drift over 1 ns of explicit-solvent MD, measured relative
-to the first saved production frame. These short runs do not establish binding or
-affinity. The leads structurally contact one or both of the two pocket residues that
-distinguish FKBP12 from the cardiac-safety-relevant paralog FKBP12.6. None has a fully
-catalog-purchasable synthesis route — the novel cores need custom synthesis, exposing a
-robust **affinity↔synthesizability trade-off** (Fig. 1 in the paper) that directed
-optimization narrowed but did not eliminate.
+### Historical candidate hypotheses
 
-Two documented failure modes are part of the result, not swept under the rug: a genetic
-algorithm run that turned out to be reward-hacking the training set (seed-dominance
-artifact), and a second optimization round that improved every proxy metric but was
-rejected by the validated GNINA check and a pre-registered safety-stop rule. Both are
-in the paper (§2.3) as the negative results the field usually doesn't publish.
+Earlier generation and optimization produced L1–L3 at CNNaffinity 7.21/7.04/6.95
+under their historical protocol. Their 1 ns MD runs showed limited drift relative
+to the first saved production frame. These observations do not satisfy the current
+matched, replicated MD gate or establish binding. Atomic contact analysis supports
+structural hypotheses about Trp59; residue contacts and calcineurin distances do
+not prove paralog selectivity or non-immunosuppressive activity.
 
-## Status
+The project preserves negative findings, including training-seed dominance during
+optimization and disagreement between RF and GNINA rankings. Within selected
+cycle-3/4 candidates, RF–GNINA Spearman correlations are 0.019/0.138. Neither model
+provides experimental truth labels for these candidates.
 
-| Gate | Result |
+### Remaining gates
+
+| Gate | Current status |
 |---|---|
-| G1 — scale-up generation | brute-force plateaus at CNNaffinity ≈ 6.5 |
-| G2 — goal-directed optimization | **PASS** — 6.56 → 7.21, beating the plateau |
-| G3 — MD pose-stability | **PASS** — all 3 leads stay bound |
-| G4 — retrosynthesis | **CONDITIONAL** — periphery routine, novel cores need custom synthesis |
-| G7 (precursor) — selectivity feasibility | **DONE** — narrow but structurally addressable |
-| G5 (AF3), G7 (FEP), G8 (paper) | supporting / resource-gated / this repository |
+| Matched-protocol GNINA | cycle-3/4 complete; benchmark bias stress test in progress |
+| Strict candidate + CNNaffinity≥7 + route proposal | none |
+| Matched replicated MD | pending; upgraded GPU protocol requires a real smoke run |
+| Synthesis | route proposals available; chemistry, current stock and synthesis unverified |
+| BMP function, calcineurin/NFAT, FKBP12.6 | unmeasured |
+| Full ADMET | unmeasured |
 
-Full stage-gate log: [`docs/ROADMAP.md`](docs/ROADMAP.md). What's still missing is
-experimental: no compound in this pipeline has been synthesized or assayed. The
-[path-to-validation plan](docs/PATH_TO_VALIDATION.md) lays out the specific wet-lab
-cascade (binding → calcineurin/NFAT counter-screen → FKBP12.6 counter-screen) that would
-turn these into confirmed leads.
+No compound in this pipeline has been synthesized or assayed. FKBP12 binding,
+BMP signaling, calcineurin/NFAT effects and FKBP12.6 selectivity are separate
+questions. The [master roadmap](docs/ROADMAP.md) defines the gates and
+[current session state](docs/SESSION_STATE.md) identifies the next executable step.
 
 ## Repository layout
 

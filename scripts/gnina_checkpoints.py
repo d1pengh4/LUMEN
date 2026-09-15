@@ -183,6 +183,49 @@ def accept(root, archive_path, batch, plan):
         work.rename(destination)
 
 
+def repair_charge_bond_records(path):
+    """Fix a narrow writer artifact in a completed pose file: a charge-separated
+    pair [A+]-[B-] emitted with a multiple bond gives the anionic atom an
+    impossible valence, so the record fails parsing entirely. Demoting that bond
+    to single restores the representation the input used; coordinates, atom
+    order and the property block are preserved verbatim. Returns the repaired
+    record indices; any other malformation is rejected."""
+    from rdkit import Chem
+    records = Path(path).read_text().split('$$$$\n')
+    repaired = []
+    for i, record in enumerate(records):
+        if not record.strip():
+            continue
+        head, sep, props = record.partition('M  END\n')
+        if not sep:
+            raise ValueError(f'Record {i} lacks an M  END terminator')
+        if Chem.MolFromMolBlock(head + sep, sanitize=True, removeHs=False) is not None:
+            continue
+        mol = Chem.MolFromMolBlock(head + sep, sanitize=False, removeHs=False)
+        if mol is None:
+            raise ValueError(f'Record {i} unreadable even without sanitization')
+        rw = Chem.RWMol(mol)
+        fixed = False
+        for bond in rw.GetBonds():
+            a, z = bond.GetBeginAtom(), bond.GetEndAtom()
+            if (bond.GetBondType() != Chem.BondType.SINGLE
+                    and {a.GetFormalCharge(), z.GetFormalCharge()} == {1, -1}):
+                bond.SetBondType(Chem.BondType.SINGLE)
+                bond.SetIsAromatic(False)
+                fixed = True
+        if not fixed:
+            raise ValueError(f'Record {i} is malformed for an unsupported reason')
+        mol = rw.GetMol()
+        Chem.AssignStereochemistryFrom3D(mol)
+        new_block = Chem.MolToMolBlock(mol)
+        if Chem.MolFromMolBlock(new_block, sanitize=True, removeHs=False) is None:
+            raise ValueError(f'Repair did not produce a sanitizable record {i}')
+        records[i] = new_block + props
+        repaired.append(i)
+    Path(path).write_text('$$$$\n'.join(records))
+    return repaired
+
+
 def recover_parser_archive(archive_path, output, outcome, batch, plan):
     """Derive missing score JSON from completed poses after a narrow parser failure.
 
@@ -191,8 +234,10 @@ successful. Corrected local validation must still accept every pose and protocol
 """
     from rdkit import Chem
     error = outcome.get('error', '')
+    identity_fail = 'ValueError: Molecule identity changed for ' in error
+    malformed_fail = 'ValueError: Malformed or unscored GNINA pose' in error
     if (outcome.get('returncode') != 1 or 'scores = parse_scores(' not in error
-            or 'ValueError: Molecule identity changed for ' not in error):
+            or not (identity_fail or malformed_fail)):
         raise ValueError('Not a supported post-docking parser failure')
     if output.exists():
         raise FileExistsError(output)
@@ -208,6 +253,7 @@ successful. Corrected local validation must still accept every pose and protocol
             archive.extractall(work)
         if (work / 'scores.json').exists():
             raise ValueError('Refusing to replace existing score JSON')
+        repaired = repair_charge_bond_records(work / 'docked.sdf') if malformed_fail else []
         scores = parse_scores(work / 'docked.sdf',
                               {f'm{i}': Chem.MolFromSmiles(row[0]) for i, row in enumerate(batch['data'])},
                               batch['config']['num_modes'])
@@ -217,6 +263,8 @@ successful. Corrected local validation must still accept every pose and protocol
         verify(work, batch, plan)
         write_json(work / 'parser_recovery.json', {
             'raw_archive_sha256': digest(archive_path), 'remote_outcome': outcome,
+            'repaired_pose_records': repaired,
+            'repair_rule': 'demoted multiple bond on [A+]-[B-] charge-separated pairs; coords/props preserved',
             'validator_source_sha256': digest(ROOT / 'src/scoring/gnina_runtime.py'),
             'scope': 'Local parser correction only; no docking rerun or score modification'})
         partial = output.with_suffix('.part')
@@ -230,6 +278,9 @@ def export_evidence(root, campaign, destination):
     """Join only complete, verified batches into a new evidence directory."""
     import pandas as pd
     plan = load_plan(root)
+    if plan.get('purpose') == 'property_matched_benchmark_v2':
+        from benchmark_gpu import export_benchmark
+        return export_benchmark(root, destination)
     for name, expected in plan['inputs'].items():
         if digest(campaign / name) != expected:
             raise ValueError('Campaign differs from frozen plan')

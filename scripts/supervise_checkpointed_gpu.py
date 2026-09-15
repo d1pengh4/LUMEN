@@ -111,6 +111,10 @@ def supervise(args):
                 continue
             unidentified = 0
             number = state.get('allocation_attempts', 0) + 1
+            limit = getattr(args, 'max_allocation_attempts', 0)
+            if limit and number > limit:
+                record('allocation_limit_reached', allocation_limit=limit)
+                return
             # Persist intent before the network request. If its reply is lost,
             # the next server listing can safely resume this named allocation.
             state['attempt'] = 'supervised-' + uuid.uuid4().hex[:12]
@@ -172,7 +176,11 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--session', required=True)
     parser.add_argument('--rdkit-version', default='2026.03.6')
+    parser.add_argument('--max-allocation-attempts', type=int, default=0,
+                        help='Total persisted allocation cap; zero retains unlimited retries')
     args = parser.parse_args()
+    if args.max_allocation_attempts < 0:
+        parser.error('max-allocation-attempts must be nonnegative')
     with (args.plan / '.supervisor.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:

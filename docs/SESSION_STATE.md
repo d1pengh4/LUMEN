@@ -1,10 +1,48 @@
 # Current session state
 
-Updated: 2026-09-13. Master roadmap: `docs/ROADMAP.md` (v3, single source of truth).
+Updated: 2026-09-15 (benchmark-v2 evaluation in progress). Master roadmap: `docs/ROADMAP.md` (v3, single source of truth).
 Governing method (Layer 2): `DEVELOPMENT_STRATEGY.md`. Forward plan: `docs/MEGAPLAN.md`.
 Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md`.
 
 ## NOW
+
+- **Benchmark-v2 GPU PAUSED — T4 capacity exhausted (2026-09-15 ~20:35 KST).**
+  User authorized T4 use; session `lumen-benchmark-v2`, last attempt
+  `supervised-3dbddfa60258`; plan
+  `results/validation/2026-09-15-benchmark-v2/checkpointed_gpu_v1/`.
+  5/13 batches reused with donor provenance (smoke + 20 actives); 8 new batches
+  cover 40 property-matched presumed decoys. **8/13 verified.** controls_030
+  failed remotely on a writer artifact (`[S+]=[O-]` double bond → unsanitizable
+  record) and was recovered locally via `repair_charge_bond_records` +
+  `recover_parser_archive` (demote ±1 charge-pair multiple bonds only;
+  coords/property blocks verbatim; raw archive preserved; provenance in
+  `parser_recovery.json`; regression tests added).
+  Colab `assign` then returned repeated 503s (Google T4 capacity, not a code
+  fault); the supervisor exited cleanly at `allocation_limit_reached` with
+  `next_batch=controls_035` — remaining work is 5 decoy batches
+  (controls_035–055, 25 decoys). No supervisor running; no live session.
+  **Resume:** wait for T4 capacity, reset `allocation_attempts` in
+  `checkpointed_gpu_v1/supervision/state.json` (or raise
+  `--max-allocation-attempts`), then rerun the same
+  `scripts/supervise_checkpointed_gpu.py` command — checkpoints resume at
+  controls_035. Do not launch a second supervisor while one runs.
+  Export target: `results/validation/2026-09-15-benchmark-v2/gpu_evidence/`.
+  Plan/gates: `research-log/2026-09-15-benchmark-v2-plan.md`; recovery+stall
+  log: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
+- **Composition PASS:** 10,130 eligible source structures yielded 40 unique
+  matched decoys; all five descriptor balance gates pass. MW-only AUC 0.505
+  (old 0.82875); max absolute SMD 0.20057. Initial 1,159-structure pool failed
+  balance; preserved in `local_pool_v3/`; no thresholds relaxed.
+  Code/tests currently 60 PASS. New benchmark GNINA outcome remains pending.
+
+- **Deep analysis completed (2026-09-15):** both campaign checkpoints and route
+  reviews revalidated (19/19 + 18/18); 51 unittest checks PASS. Current controls
+  have a material descriptor baseline: **MW-only AUC 0.82875 vs GNINA 0.76875**.
+  Preserve the existing AUC PASS; broader ranking validation remains unproven.
+  Cycle-3/4 contain **36 candidate rows / 33 unique isomeric structures** (3 shared).
+  Best route-proposed score gain +0.071632; strict route-proposed gain 0.0.
+  Details: `research-log/2026-09-15-project-deep-analysis.md`; artifacts:
+  `results/analysis/2026-09-15-deep-audit/`.
 
 - **full_project_passes = 0.** Cycle-3 GPU validation COMPLETE (2026-09-12):
   19/19 batches verified, control AUC **0.76875 ≥0.70 PASS**. Only 1/19 clears
@@ -24,6 +62,17 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   (cycle-4 uses a minimal gpu_queue); `summarize_design_evidence.py` patched
   to source gate columns from `uncertainty.csv` and the export was completed
   locally. Session released; no process running.
+- **D90b paralog pose comparison FIXED (2026-09-15):** `src/scoring/d90b_paralog_pose.py`
+  now passes identity gates on both poses (connectivity True/True on the
+  heavy-atom single-bond graph) after three converter-normalization fixes —
+  aromaticity cleared before `RemoveHs`, chirality/H-count constraints stripped
+  from the SMARTS query, and RMSD computed on skeleton conformers with
+  query→skeleton index anchoring. Result: symmetry-aware pose RMSD **6.68 Å**
+  — a genuinely different docked pose in FKBP12.6, a selectivity-favorable
+  structural signal only (no ΔΔG; counter-screen still decides). Output:
+  `results/selectivity/d90b_paralog_pose.csv`; log
+  `research-log/2026-09-15-d90b-paralog-pose.md`. The same normalization
+  pattern is the fix candidate for the L1–L3 paralog SDF issue below.
 - **Cycle-4 local evidence COMPLETE (2026-09-14):** all 17 candidates docked
   locally (smina), Trp59-contacting, farther from calcineurin than GPI-1046,
   17/17 synthesizable_easy, 136/136 of the enumerated ketoamide space
@@ -31,14 +80,29 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   retains pose (0.78 Å); 6 candidates retain, 14 drift. Also proven: 2FKE's
   deposited ligand IS FK506 (0.11 Å to 1FKF), not L-685,818. Detail:
   `research-log/2026-09-14-cycle4-local-structural-prep.md`.
-- **Repo:** all work committed; tests 51 PASS. Devin trailer stripped from the
-  last 20 commits at user request (backup branch `backup/pre-devin-strip`).
+- **Repo:** campaign work was committed at audit start (`e2a392a`); this audit
+  adds research-log / PROJECT_LOG / SESSION_STATE documentation, not yet committed.
+  An independently appearing untracked `src/generation/design_ketoamide_cycle5.py`
+  was observed during audit; it was neither created, modified nor reviewed here.
+  Tests 51 PASS. Devin trailer stripped from the last 20 commits at user request
+  (backup branch `backup/pre-devin-strip`).
 
 ## Current objective
 
-Evidence-driven analog design under validated evaluation. Next executable step:
-finish the running cycle-4 control-first GNINA gate once a T4 allocates
-(supervisor already live; nothing needed but supply).
+Next executable step: when Colab T4 capacity returns, resume the benchmark-v2
+supervisor (reset `allocation_attempts` or raise `--max-allocation-attempts`;
+checkpoints resume at controls_035), verify/export all 13 checkpoints, then
+evaluate AUC>=0.70 and clustered paired-bootstrap GNINA advantage over the
+strongest oriented descriptor baseline. Do not advance candidates or call a
+missing GPU result a pass. User already approved needed GPU use; do not ask
+again for this benchmark.
+
+Open audit findings: historical L1–L3 paralog SDFs fail stereo-aware identity
+comparison (hydrogen/stereo representation; heavy-atom index/bond mapping exists),
+requiring normalization and symmetry-aware RMSD review. Activity confidence metadata
+is missing in 819/819 cached rows. Minimal-queue export integration regression coverage
+and clean-clone artifact reproducibility remain unverified. The prior deep-audit session used no GPU; the newly authorized benchmark-v2
+T4 job above is now active.
 
 ## Completed baseline (condensed)
 
@@ -54,6 +118,13 @@ finish the running cycle-4 control-first GNINA gate once a T4 allocates
   full ADMET. Missing evidence stays "unknown", never a favorable score.
 
 ## Resume procedure
+
+Benchmark-v2 is PAUSED at `allocation_limit_reached` (Google T4 503s), 8/13
+verified, `next_batch=controls_035`. To resume: set `allocation_attempts` to 0
+in `checkpointed_gpu_v1/supervision/state.json` (or pass a larger
+`--max-allocation-attempts`) and rerun the same supervisor command — the plan
+lock and checkpoints carry the run forward. Do not relaunch while a supervisor
+process is alive (`pgrep -fl supervise_checkpointed`).
 
 Cycle-4 is COMPLETE — no supervisor running, session released, export and
 post-GPU review already produced (`gpu_evidence_checkpointed/`,

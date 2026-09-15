@@ -1,4 +1,11 @@
-# LUMEN MEGAPLAN — master execution plan
+# LUMEN MEGAPLAN — historical execution plan
+
+> Status note (2026-09-15): the starting snapshot and Phase 0/1 prerequisites below
+> are historical. Cycle-4 is complete. The current next step is benchmark bias
+> validation, authorized for efficient GPU use; see `SESSION_STATE.md`,
+> `ROADMAP.md`, and `research-log/2026-09-15-benchmark-v2-plan.md`.
+> Do not repeat old OAuth, repository cleanup, or GPU approval requests from this
+> snapshot. Route not_found is not proof of synthetic impossibility.
 
 One-sentence summary: preserve six weeks of uncommitted evidence, run the prepared
 cycle-4 control-first GNINA gate, then let the result pick the endgame (bounded

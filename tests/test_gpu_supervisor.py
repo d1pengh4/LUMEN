@@ -16,6 +16,26 @@ class SupervisorTests(unittest.TestCase):
         return argparse.Namespace(plan=root, campaign=root, output=root / 'export',
                                   session='dedicated-test', rdkit_version='2026.03.6')
 
+    def test_allocation_cap_stops_without_launch_or_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = self.args(root)
+            args.max_allocation_attempts = 1
+            with patch.object(supervisor, 'load_plan', return_value={'plan_id': 'test'}), \
+                 patch.object(supervisor, 'cached', return_value=({}, None)), \
+                 patch.object(supervisor, 'next_batch', return_value=({'key': 'controls_020'}, 'pending')), \
+                 patch.object(supervisor, 'shell_cli', side_effect=[
+                     (0, 'No active sessions'), (1, '503 Service Unavailable'),
+                     (0, 'No active sessions')]) as cli, \
+                 patch.object(supervisor.time, 'sleep'), \
+                 patch.object(supervisor, 'export_evidence') as export:
+                supervisor.supervise(args)
+                export.assert_not_called()
+                self.assertEqual(sum(c.args[0] == 'new' for c in cli.call_args_list), 1)
+            state = json.loads((root / 'supervision/state.json').read_text())
+            self.assertEqual(state['status'], 'allocation_limit_reached')
+            self.assertEqual(state['allocation_attempts'], 1)
+
     def test_503_retries_then_runs_exports_and_confirms_release(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
