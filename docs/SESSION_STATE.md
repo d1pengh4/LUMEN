@@ -11,16 +11,11 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   CNNaffinity ≥7.0 (`D90b7bb152662` 7.104) and it is route not_found; the 4
   route-solved candidates cap at ~6.79 → **LIMITED** outcome. Evidence:
   `results/design/2026-09-09-cycle3/post_gpu_review/`.
-- **Cycle-4 GPU campaign: 10/18 verified, supervisor STOPPED (user request,
-  2026-09-14 ~00:45 KST).** 2026-09-14 the campaign allocated a T4, verified
-  smoke + controls_000–040 (45/60 controls), then the runtime was reclaimed
-  mid-run (proxy DNS failure → repair_required, checkpoints intact). Relaunched
-  and resumed correctly at `controls_045`, but T4 re-allocation kept returning
-  Google capacity 503s; user chose to stop and resume next session. State
-  preserved: `retry_wait` / verified_batches 10 / next_batch `controls_045`,
-  provisioned=False (nothing to release). Remaining: 3 control batches + 5
-  candidate batches (17 cycle-4 caps + 4 cycle-3 anchors). Success = a
-  routable cap at CNNaffinity ≥7.0.
+- **Cycle-4 GPU campaign RUNNING (resumed 2026-09-15 ~18:20 KST).** T4
+  capacity returned; supervisor relaunched and resumed at `controls_045`
+  (verified_batches 10, provisioned=True, session `lumen-cycle4-validation`).
+  Remaining: 3 control batches + 5 candidate batches (17 cycle-4 caps + 4
+  cycle-3 anchors). Success = a routable cap at CNNaffinity ≥7.0.
 - **Cycle-4 local evidence COMPLETE (2026-09-14):** all 17 candidates docked
   locally (smina), Trp59-contacting, farther from calcineurin than GPI-1046,
   17/17 synthesizable_easy, 136/136 of the enumerated ketoamide space
@@ -52,9 +47,9 @@ finish the running cycle-4 control-first GNINA gate once a T4 allocates
 
 ## Resume procedure
 
-The supervisor is STOPPED (user request, 2026-09-14 ~00:45 KST; no process,
-no allocated session — provisioned=False, nothing to release). launchd job
-stays booted out. To resume once a T4 is obtainable, relaunch:
+The supervisor is RUNNING (relaunched 2026-09-15 ~18:20 KST; T4 allocated,
+session `lumen-cycle4-validation`, resuming at `controls_045`). If it dies,
+relaunch:
 
 ```bash
 nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
