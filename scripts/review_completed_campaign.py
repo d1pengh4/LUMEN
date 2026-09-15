@@ -53,6 +53,8 @@ def review(campaign, export, output):
         if score is None or not math.isclose(score, row.cnnaffinity, rel_tol=0, abs_tol=1e-8):
             raise ValueError('Candidate evidence differs from verified poses')
     routes = campaign / 'retrosynthesis_resume'
+    if not routes.exists():
+        routes = campaign / 'retrosynthesis'
     records = pd.read_csv(routes / 'results.csv', keep_default_na=False)
     records = records[records.candidate_id.isin(evidence.candidate_id)]
     joined = evidence.merge(records[['candidate_id', 'smiles', 'status']],
@@ -95,7 +97,7 @@ def review(campaign, export, output):
               'route_proposals': int((joined.stock_complete_route_count.fillna(0) > 0).sum()),
               'strict_cnn_hits_with_route_proposals': int((joined.cnn_target_pass & (joined.stock_complete_route_count.fillna(0) > 0)).sum()),
               'pareto_axes': {'cnnaffinity': 'maximize_proxy', 'qed': 'maximize', 'sa_score': 'minimize'},
-              'pareto_scope': 'descriptive within the 19-candidate set; no change to gates',
+              'pareto_scope': f'descriptive within the {len(joined)}-candidate set; no change to gates',
               'next_step': decision['next_step'], 'full_project_passes': 0,
               'unassessed': ['BMP_function', 'calcineurin_NFAT', 'FKBP12.6_selectivity', 'full_ADMET', 'replicated_MD']}
     output.mkdir(parents=True, exist_ok=False)

@@ -474,3 +474,31 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   `git status` clean. No GPU compute yet — no cycle-4 evidence claimed.
 - Detail + next-session entry point:
   `research-log/2026-09-13-megaplan-phase0-phase1.md`.
+
+## CYCLE-4 GPU CAMPAIGN COMPLETE — AFFINITY CEILING CONFIRMED (2026-09-15)
+- T4 returned 2026-09-15 ~18:19 KST; checkpointed resume ran the remaining
+  8/18 batches on one session; **18/18 verified**, session released.
+- **Control gate PASS: AUC 0.76875 ≥0.70** (identical to cycle-3 — same 60
+  matched controls, deterministic GNINA). REF anchors reproduce cycle-3
+  within 0.003 (D90b 7.1037 vs 7.104; D04 6.788; De3 6.729; D07 6.571).
+- **0/17 cycle-4 candidates reach CNNaffinity ≥7.0.** Span 6.296–6.860;
+  best C4_bz_34diCl 6.860 (non-strict: logp;novelty), best strict
+  C4_bz_3Cl4F 6.788. All 17 route_solved (4–5 proposed reactions, all
+  leaves in stock snapshot — still route proposals, not verified synthesis).
+- `strict_cnn_target_passes = 0`; `strict_cnn_hits_with_route_proposals = 0`;
+  `full_project_passes = 0` → **LIMITED** again;
+  `next_step = review_shortfall_before_next_design`.
+- **The trade-off is now bounded in both directions:** 136/136 of the
+  enumerated ketoamide space is AiZynth-routable, yet the 17 measured caps
+  ceiling ~0.24 log below the unroutable parent D90b. Within this scaffold
+  class, ≥7.0 affinity tracks the cap context that also defeats route search.
+- Pipeline fix recorded: cycle-4's minimal `gpu_queue.csv` lacked the
+  gate/evidence columns the cycle-3 export path expects;
+  `summarize_design_evidence.py` now sources them from `uncertainty.csv`
+  (explicit dtype casting, cycle-3 path unchanged);
+  `review_completed_campaign.py` accepts `retrosynthesis/` alongside
+  `retrosynthesis_resume/`. 51 tests PASS.
+- Evidence: `results/design/2026-09-12-cycle4/{gpu_evidence_checkpointed,
+  post_gpu_review}`; log `research-log/2026-09-15-cycle4-gpu-complete.md`.
+- Unassessed (unchanged): BMP_function, calcineurin_NFAT, FKBP12.6
+  selectivity (counter-dock ranker only), full_ADMET, replicated_MD.

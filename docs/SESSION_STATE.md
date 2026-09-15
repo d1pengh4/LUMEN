@@ -11,11 +11,19 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   CNNaffinity ≥7.0 (`D90b7bb152662` 7.104) and it is route not_found; the 4
   route-solved candidates cap at ~6.79 → **LIMITED** outcome. Evidence:
   `results/design/2026-09-09-cycle3/post_gpu_review/`.
-- **Cycle-4 GPU campaign RUNNING (resumed 2026-09-15 ~18:20 KST).** T4
-  capacity returned; supervisor relaunched and resumed at `controls_045`
-  (verified_batches 10, provisioned=True, session `lumen-cycle4-validation`).
-  Remaining: 3 control batches + 5 candidate batches (17 cycle-4 caps + 4
-  cycle-3 anchors). Success = a routable cap at CNNaffinity ≥7.0.
+- **Cycle-4 GPU campaign COMPLETE (2026-09-15 ~19:30 KST).** 18/18 batches
+  verified; control AUC 0.76875 ≥0.70 PASS (identical to cycle-3, same 60
+  controls). **0/17 candidates reach CNNaffinity ≥7.0** — campaign best
+  C4_bz_34diCl 6.860 (non-strict); best strict C4_bz_3Cl4F 6.788. All 17
+  route_solved (4–5 proposed reactions). REF anchors reproduce cycle-3
+  within 0.003. `strict_cnn_hits_with_route_proposals = 0` → LIMITED;
+  `next_step = review_shortfall_before_next_design`. Evidence:
+  `results/design/2026-09-12-cycle4/{gpu_evidence_checkpointed,
+  post_gpu_review}`; log `docs/research-log/2026-09-15-cycle4-gpu-complete.md`.
+  The supervisor crashed post-completion on missing `evidence_routes_v2`
+  (cycle-4 uses a minimal gpu_queue); `summarize_design_evidence.py` patched
+  to source gate columns from `uncertainty.csv` and the export was completed
+  locally. Session released; no process running.
 - **Cycle-4 local evidence COMPLETE (2026-09-14):** all 17 candidates docked
   locally (smina), Trp59-contacting, farther from calcineurin than GPI-1046,
   17/17 synthesizable_easy, 136/136 of the enumerated ketoamide space
@@ -47,24 +55,16 @@ finish the running cycle-4 control-first GNINA gate once a T4 allocates
 
 ## Resume procedure
 
-The supervisor is RUNNING (relaunched 2026-09-15 ~18:20 KST; T4 allocated,
-session `lumen-cycle4-validation`, resuming at `controls_045`). If it dies,
-relaunch:
+Cycle-4 is COMPLETE — no supervisor running, session released, export and
+post-GPU review already produced (`gpu_evidence_checkpointed/`,
+`post_gpu_review/`). Do not relaunch the supervisor for this plan.
 
-```bash
-nohup /usr/local/Caskroom/miniforge/base/envs/lumen/bin/python \
-  scripts/supervise_checkpointed_gpu.py \
-  --plan results/design/2026-09-12-cycle4/checkpointed_gpu_v1 \
-  --campaign results/design/2026-09-12-cycle4 \
-  --output results/design/2026-09-12-cycle4/gpu_evidence_checkpointed \
-  --session lumen-cycle4-validation \
-  >> results/design/2026-09-12-cycle4/supervisor_run.log 2>&1 &
-```
-
-On `complete`: `python scripts/review_completed_campaign.py
-results/design/2026-09-12-cycle4 --export
-results/design/2026-09-12-cycle4/gpu_evidence_checkpointed --output
-results/design/2026-09-12-cycle4/post_gpu_review` (MEGAPLAN Phase 1.5).
+For a future campaign, the same supervised-checkpoint pattern applies:
+freeze a plan, launch `scripts/supervise_checkpointed_gpu.py`, and on
+`complete` run `scripts/review_completed_campaign.py` (MEGAPLAN Phase 1.5).
+Note: `export_evidence` requires `evidence_routes_v2.csv` built by
+`scripts/summarize_design_evidence.py` — for minimal-column queues build
+`all_candidates.csv` + `uncertainty.csv` first (see the 2026-09-15 log).
 
 Do not run two supervisors (the plan lock prevents it); do not stop the VM
 while batches verify. `repair_required` means inspect preserved logs first.

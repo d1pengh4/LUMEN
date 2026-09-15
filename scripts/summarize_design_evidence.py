@@ -19,7 +19,19 @@ def main():
     uncertainty = pd.read_csv(args.campaign / 'uncertainty.csv', keep_default_na=False)
     fields = ['candidate_id', 'smiles', 'classifier_tree_sd', 'regressor_tree_sd', 'brenk_alerts',
               'bmp_function_status', 'calcineurin_risk_status', 'fkbp12_6_selectivity_status']
+    passthrough = {'strict_pass': 'bool', 'exploration_pass': 'bool', 'in_domain': 'bool',
+                   'pains_alert': 'bool', 'lipinski_pass': 'bool', 'veber_pass': 'bool',
+                   'qed': 'float', 'sa_score': 'float', 'mw': 'float', 'logp': 'float',
+                   'binder_prob': 'float', 'pred_pchembl': 'float', 'ad_tanimoto': 'float',
+                   'strict_rejections': 'str'}
+    missing = {field: kind for field, kind in passthrough.items() if field not in queue.columns}
+    fields += list(missing)
     joined = queue.merge(uncertainty[fields], on=['candidate_id', 'smiles'], validate='one_to_one')
+    for field, kind in missing.items():
+        if kind == 'bool':
+            joined[field] = joined[field].map(lambda value: value is True or str(value) == 'True')
+        elif kind == 'float':
+            joined[field] = joined[field].astype(float)
     if len(joined) != len(queue):
         raise ValueError('Missing uncertainty identity')
     retro = (args.retro_directory or args.campaign / 'retrosynthesis') / 'results.csv'
