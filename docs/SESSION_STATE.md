@@ -6,26 +6,21 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
-- **Benchmark-v2 GPU PAUSED — T4 capacity exhausted (2026-09-15 ~20:35 KST).**
-  User authorized T4 use; session `lumen-benchmark-v2`, last attempt
-  `supervised-3dbddfa60258`; plan
+- **Benchmark-v2 GPU RUNNING — resumed 2026-09-16 after T4 capacity returned.**
+  Session `lumen-benchmark-v2`; plan
   `results/validation/2026-09-15-benchmark-v2/checkpointed_gpu_v1/`.
   5/13 batches reused with donor provenance (smoke + 20 actives); 8 new batches
-  cover 40 property-matched presumed decoys. **8/13 verified.** controls_030
+  cover 40 property-matched presumed decoys. **9/13 verified.** controls_030
   failed remotely on a writer artifact (`[S+]=[O-]` double bond → unsanitizable
   record) and was recovered locally via `repair_charge_bond_records` +
   `recover_parser_archive` (demote ±1 charge-pair multiple bonds only;
   coords/property blocks verbatim; raw archive preserved; provenance in
   `parser_recovery.json`; regression tests added).
-  Colab `assign` then returned repeated 503s (Google T4 capacity, not a code
-  fault); the supervisor exited cleanly at `allocation_limit_reached` with
-  `next_batch=controls_035` — remaining work is 5 decoy batches
-  (controls_035–055, 25 decoys). No supervisor running; no live session.
-  **Resume:** wait for T4 capacity, reset `allocation_attempts` in
-  `checkpointed_gpu_v1/supervision/state.json` (or raise
-  `--max-allocation-attempts`), then rerun the same
-  `scripts/supervise_checkpointed_gpu.py` command — checkpoints resume at
-  controls_035. Do not launch a second supervisor while one runs.
+  Colab `assign` returned repeated 503s overnight (Google T4 capacity, not a
+  code fault); supervisor exited at `allocation_limit_reached`. Resumed
+  2026-09-16 by resetting `allocation_attempts` to 0 and relaunching — T4
+  allocated on attempt 1. **9/13 verified, controls_040 in flight.**
+  Do not launch a second supervisor while one runs.
   Export target: `results/validation/2026-09-15-benchmark-v2/gpu_evidence/`.
   Plan/gates: `research-log/2026-09-15-benchmark-v2-plan.md`; recovery+stall
   log: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
@@ -97,10 +92,17 @@ strongest oriented descriptor baseline. Do not advance candidates or call a
 missing GPU result a pass. User already approved needed GPU use; do not ask
 again for this benchmark.
 
-Open audit findings: historical L1–L3 paralog SDFs fail stereo-aware identity
-comparison (hydrogen/stereo representation; heavy-atom index/bond mapping exists),
-requiring normalization and symmetry-aware RMSD review. Activity confidence metadata
-is missing in 819/819 cached rows. Minimal-queue export integration regression coverage
+Resolved (2026-09-16): L1–L3 paralog SDF connectivity mismatches were
+converter representation artifacts (stereo annotations only on the FKBP12
+side). `paralog_pose_drift.py` now shares the D90b skeleton-normalization +
+`mapped_min_rmsd` machinery; 21/21 pairs pass the skeleton-isomorphism
+identity gate and pose RMSDs are symmetry-aware (L1 4.37 / L2 5.32 /
+L3 6.87 Å — drifters confirmed; FK506 retains 0.78 Å). Output:
+`results/selectivity/paralog_pose_drift.csv`; log
+`research-log/2026-09-16-paralog-pose-drift-normalization.md`.
+
+Open audit findings: activity confidence metadata is missing in 819/819
+cached rows. Minimal-queue export integration regression coverage
 and clean-clone artifact reproducibility remain unverified. The prior deep-audit session used no GPU; the newly authorized benchmark-v2
 T4 job above is now active.
 

@@ -98,6 +98,29 @@ def load_pose(path):
     return mol
 
 
+def mapped_min_rmsd(skel12, skel126):
+    """Symmetry-aware pose RMSD between two already-superposed skeletons.
+
+    Bond orders differ between converter paths, so match on the single-bond
+    skeletons and take the min direct RMSD over all graph isomorphisms (no
+    refit — poses must already share a coordinate frame). Coordinates are read
+    from the skeleton mols: RemoveHs can leave non-removable Hs in the raw
+    pose, so raw conformers can have more atoms than the skeleton."""
+    query = skeleton_query(skel12)
+    matches = skel126.GetSubstructMatches(query, uniquify=False, maxMatches=10000)
+    if not matches:
+        raise ValueError('Skeleton isomorphism failed despite equal connectivity key')
+    # Match tuples are in query-atom order; the query was generated from
+    # skel12 via canonical SMARTS, so anchor it back to skel12 atom indices.
+    anchor = skel12.GetSubstructMatch(query)
+    if len(anchor) != skel12.GetNumAtoms():
+        raise ValueError('Query does not cover the FKBP12 skeleton')
+    xyz12 = skel12.GetConformer().GetPositions()[list(anchor)]
+    xyz126 = skel126.GetConformer().GetPositions()
+    return min(float(np.sqrt(((xyz126[list(m)] - xyz12) ** 2).sum(axis=1).mean()))
+               for m in matches)
+
+
 def main() -> int:
     queue = pd.read_csv(QUEUE)
     identity = queue.loc[queue.candidate_id.str.contains("D90b", na=False), "smiles"].iloc[0]
@@ -125,26 +148,8 @@ def main() -> int:
         p = np.array(conf.GetAtomPosition(i))
         conf.SetAtomPosition(i, p @ rot + tran)
 
-    # Bond orders differ between the two converter paths, so match on the
-    # single-bond skeletons and take the min direct RMSD over all graph
-    # isomorphisms (this is the symmetry-aware pose RMSD; no refit — poses are
-    # already in a common frame after the receptor superposition). Coordinates
-    # are read from the skeleton mols: RemoveHs can leave non-removable Hs in
-    # the raw pose, so raw conformers can have more atoms than the skeleton.
     skel12, skel126 = skeleton(pose12), skeleton(pose126)
-    query = skeleton_query(pose12)
-    matches = skel126.GetSubstructMatches(query, uniquify=False, maxMatches=10000)
-    if not matches:
-        raise ValueError('Skeleton isomorphism failed despite equal connectivity key')
-    # Match tuples are in query-atom order; the query was generated from
-    # skel12 via canonical SMARTS, so anchor it back to skel12 atom indices.
-    anchor = skel12.GetSubstructMatch(query)
-    if len(anchor) != skel12.GetNumAtoms():
-        raise ValueError('Query does not cover the FKBP12 skeleton')
-    xyz12 = skel12.GetConformer().GetPositions()[list(anchor)]
-    xyz126 = skel126.GetConformer().GetPositions()
-    rmsd = min(float(np.sqrt(((xyz126[list(m)] - xyz12) ** 2).sum(axis=1).mean()))
-               for m in matches)
+    rmsd = mapped_min_rmsd(skel12, skel126)
     row = {"ligand": "D90b7bb152662", "pose_rmsd_paralog": round(rmsd, 2),
            "connectivity_fkbp12": connectivity["fkbp12_pose"],
            "connectivity_fkbp126": connectivity["fkbp126_pose"],
