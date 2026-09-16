@@ -20,6 +20,21 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   `next_step = review_scoring_limitations_before_design` — candidate ranking
   and generation stay blocked until alternative ranking evidence exists.
   Details: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
+- **Benchmark-v3 FROZEN, NOT YET RUN (2026-09-16).** Answers the question
+  v2 could not: does CNNaffinity rank *measured* potency? Design: 20 reused
+  verified actives + 120 new stratified ChEMBL binding-potency molecules
+  (Ki/Kd/IC50, median pChEMBL, 5 bins × 24, seed 20260916) = 140 mols,
+  29 batches. Predeclared gate: Spearman ρ ≥ 0.30 AND lower 95% bootstrap
+  CI > 0. Plan: `results/validation/2026-09-16-benchmark-v3/checkpointed_v1/`,
+  plan_id `9502cd7d…`; script `scripts/benchmark_v3_potency.py`.
+  Exploratory probe on the 20 reused actives: ρ=0.234 (p=0.32, n=20 —
+  underpowered, motivates v3). Log:
+  `research-log/2026-09-16-benchmark-v3-potency-ranking.md`.
+  **To run:** local SMILES preflight, then
+  `scripts/supervise_checkpointed_gpu.py --plan/--campaign
+  results/validation/2026-09-16-benchmark-v3/checkpointed_v1 --output
+  results/validation/2026-09-16-benchmark-v3/gpu_evidence --session
+  lumen-benchmark-v3 --max-allocation-attempts 3`. No supervisor running.
 - **Composition PASS:** 10,130 eligible source structures yielded 40 unique
   matched decoys; all five descriptor balance gates pass. MW-only AUC 0.505
   (old 0.82875); max absolute SMD 0.20057. Initial 1,159-structure pool failed
@@ -81,13 +96,14 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 ## Current objective
 
 Benchmark-v2 is COMPLETE and the control gate FAILED (AUC 0.55375 < 0.70;
-no advantage over descriptor baselines). Next executable step: decide the
-post-failure path — options are (a) assemble an alternative ranking signal
-(e.g. cross-scorer consensus, MM/GBSA cross-check, or a benchmark that
-measures within-series potency ranking rather than active/decoy
-discrimination) and validate it before any further generation, or (b) write
-up the LIMITED/methodology outcome. Do not advance candidates on GNINA
-ranking alone; the >=7.0 currency is no longer evidence-backed.
+no advantage over descriptor baselines). The chosen post-failure path is a
+potency-ranking benchmark: benchmark-v3 is FROZEN (140 molecules, 29
+batches, 5 reused with donor provenance) and ready to run. Next executable
+step: local SMILES preflight, then launch the v3 supervisor on a dedicated
+T4 session (command in NOW section). Gate is predeclared: Spearman
+ρ ≥ 0.30 AND lower 95% CI > 0. Do not advance candidates on GNINA ranking
+alone until v3 resolves whether any ranking evidence exists; the >=7.0
+currency is not evidence-backed.
 
 Resolved (2026-09-16): L1–L3 paralog SDF connectivity mismatches were
 converter representation artifacts (stereo annotations only on the FKBP12

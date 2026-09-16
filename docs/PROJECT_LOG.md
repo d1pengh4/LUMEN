@@ -592,3 +592,19 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   symmetry-aware RMSD; 21/21 pairs pass identity, L1-L3 confirmed drifters
   (4.37/5.32/6.87 A), FK506 retains 0.78 A
   (`research-log/2026-09-16-paralog-pose-drift-normalization.md`).
+
+
+## BENCHMARK-V3 FROZEN — POTENCY-RANKING QUESTION (2026-09-16, not yet run)
+
+- Post-v2-failure pivot: instead of active/decoy discrimination, test whether
+  CNNaffinity ranks MEASURED potency. 20 reused verified actives + 120 new
+  stratified ChEMBL binding-potency molecules (Ki/Kd/IC50 only, median
+  pChEMBL, 5 bins x 24, seed 20260916) = 140 mols / 29 batches.
+- Predeclared gate: Spearman rho >= 0.30 AND lower 95% bootstrap CI > 0.
+  Exploratory n=20 probe on reused actives: rho 0.234 (p 0.32) — underpowered.
+- Interpretation bound: mixed-assay medians attenuate rho (conservative);
+  pass restores a bounded ranking signal, fail demotes GNINA to pose-only.
+- Plan: `results/validation/2026-09-16-benchmark-v3/checkpointed_v1/`
+  (plan_id 9502cd7d..., 5 batches reused with donor provenance).
+  Script: `scripts/benchmark_v3_potency.py`. No GPU launched yet.
+- Log: `research-log/2026-09-16-benchmark-v3-potency-ranking.md`.
