@@ -162,3 +162,26 @@ python scripts/render_benchmark_comparison.py results/validation/2026-09-15-benc
   `--max-allocation-attempts`를 상향해야 추가 시도가 허용됨.
 - 상태: `checkpointed_gpu_v1/supervision/state.json` →
   `status=allocation_limit_reached`, `attempt=supervised-3dbddfa60258`.
+
+## 최종 결과 — CONTROL GATE FAILED (2026-09-16)
+
+13/13 배치 검증 완료, export: `gpu_evidence/{evidence.csv(60행),decision.json,
+manifest.json}` (전체 체크포인트 영수증 + 해시 포함). 세션 정상 해제.
+
+- **GNINA AUC = 0.55375** (95% 부트스트랩 CI 0.406–0.699, 0.5 포함) —
+  물성 균형 대조군에서 사실상 무작위 수준. 게이트 0.70 미달 → **FAIL**.
+- 최강 지향 descriptor AUC = 0.54375. GNINA − descriptor = +0.010,
+  paired bootstrap 95% CI [−0.159, +0.149] → 0 포함, 우위 없음.
+- 분포: actives CNNaffinity 6.006–7.268 (평균 6.47), decoys 5.465–7.422
+  (평균 6.35) — 최고 decoy 점수가 최고 active를 초과.
+- 해석: 역대 0.76875 AUC는 상당 부분 물성 불균형(MW 편향) 산물이었음이
+  확인됐다. **본 벤치마크에서 GNINA는 알려진 활성물질과 물성-매칭
+  presumed decoy를 변별하지 못한다.** 단, decoy는 실측 비결합체가
+  아니므로 AUC 하한 해석이며, 공유 스캐폴드 0·중앙 Tanimoto 0.25로
+  양호한 ranker라면 분리가 기대됐다는 점에서 실질적 음성 신호다.
+- `next_step = review_scoring_limitations_before_design`.
+  후보 생성·순위 주장은 대체 랭킹 증거가 확보되기 전까지 잠금 유지.
+  CNNaffinity ≥7.0 임계값은 point-estimate 관례일 뿐 검증된 enrichment를
+  뒷받침하지 못하게 됐다.
+- 방법론적 기여(논문 후보): 물성 편향 탐지 → 매칭 대조군 재구축 →
+  재검증이라는 절차 자체가 이전 제어군 PASS를 정직하게 번복한 사례.

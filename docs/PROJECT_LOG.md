@@ -566,3 +566,29 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   RMSD). Both poses pass identity; symmetry-aware pose RMSD 6.68 A —
   selectivity-favorable structural signal only. See
   `research-log/2026-09-15-d90b-paralog-pose.md`.
+
+
+## BENCHMARK-V2 COMPLETE — CONTROL GATE FAILED ON PROPERTY-MATCHED CONTROLS (2026-09-16)
+
+- All 13/13 checkpointed batches verified and exported
+  (`gpu_evidence/{evidence.csv,decision.json,manifest.json}`; session released).
+- **GNINA AUC = 0.55375 (95% CI 0.406-0.699) vs gate 0.70 -> FAIL.** Best
+  oriented descriptor AUC 0.54375; GNINA advantage +0.010 with paired
+  bootstrap 95% CI [-0.159, +0.149] — no incremental signal over descriptors.
+- Interpretation: the historical 0.76875 control AUC was materially a
+  property-imbalance artifact (MW-only baseline 0.82875). On matched controls
+  GNINA does not discriminate known actives from presumed decoys (score
+  ranges fully overlap; top decoy 7.42 > top active 7.27). Decoys are
+  presumed-not-measured negatives, so this bounds rather than proves null
+  discrimination, but it removes the enrichment evidence the CNNaffinity
+  >=7.0 ranking currency rested on.
+- Consequence: `next_step = review_scoring_limitations_before_design`;
+  candidate ranking claims and generation cycles stay blocked until an
+  alternative validated ranking signal exists. full_project_passes = 0.
+- The matched-benchmark procedure itself is a defensible methodology
+  contribution: bias detection -> matched rebuild -> honest gate failure.
+- Log: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
+- Same day: paralog pose-drift normalized to verified skeleton identity +
+  symmetry-aware RMSD; 21/21 pairs pass identity, L1-L3 confirmed drifters
+  (4.37/5.32/6.87 A), FK506 retains 0.78 A
+  (`research-log/2026-09-16-paralog-pose-drift-normalization.md`).

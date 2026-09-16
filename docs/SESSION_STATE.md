@@ -6,24 +6,20 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
-- **Benchmark-v2 GPU RUNNING — resumed 2026-09-16 after T4 capacity returned.**
-  Session `lumen-benchmark-v2`; plan
-  `results/validation/2026-09-15-benchmark-v2/checkpointed_gpu_v1/`.
-  5/13 batches reused with donor provenance (smoke + 20 actives); 8 new batches
-  cover 40 property-matched presumed decoys. **9/13 verified.** controls_030
-  failed remotely on a writer artifact (`[S+]=[O-]` double bond → unsanitizable
-  record) and was recovered locally via `repair_charge_bond_records` +
-  `recover_parser_archive` (demote ±1 charge-pair multiple bonds only;
-  coords/property blocks verbatim; raw archive preserved; provenance in
-  `parser_recovery.json`; regression tests added).
-  Colab `assign` returned repeated 503s overnight (Google T4 capacity, not a
-  code fault); supervisor exited at `allocation_limit_reached`. Resumed
-  2026-09-16 by resetting `allocation_attempts` to 0 and relaunching — T4
-  allocated on attempt 1. **9/13 verified, controls_040 in flight.**
-  Do not launch a second supervisor while one runs.
-  Export target: `results/validation/2026-09-15-benchmark-v2/gpu_evidence/`.
-  Plan/gates: `research-log/2026-09-15-benchmark-v2-plan.md`; recovery+stall
-  log: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
+- **Benchmark-v2 COMPLETE — CONTROL GATE FAILED (2026-09-16).** All 13/13
+  batches verified and exported to
+  `results/validation/2026-09-15-benchmark-v2/gpu_evidence/`
+  (evidence.csv 60 rows, decision.json, manifest.json); T4 session released,
+  no supervisor running.
+  **GNINA AUC 0.55375 (95% CI 0.406–0.699) vs gate 0.70 → FAIL**; best
+  oriented descriptor 0.54375, paired-bootstrap advantage +0.010
+  [−0.159, +0.149] → no incremental signal. The historical 0.76875 AUC is
+  now confirmed as largely a property-imbalance artifact; on matched
+  controls GNINA does not separate known actives from presumed decoys
+  (top decoy 7.42 > top active 7.27).
+  `next_step = review_scoring_limitations_before_design` — candidate ranking
+  and generation stay blocked until alternative ranking evidence exists.
+  Details: `research-log/2026-09-15-benchmark-v2-evaluation.md`.
 - **Composition PASS:** 10,130 eligible source structures yielded 40 unique
   matched decoys; all five descriptor balance gates pass. MW-only AUC 0.505
   (old 0.82875); max absolute SMD 0.20057. Initial 1,159-structure pool failed
@@ -84,13 +80,14 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## Current objective
 
-Next executable step: when Colab T4 capacity returns, resume the benchmark-v2
-supervisor (reset `allocation_attempts` or raise `--max-allocation-attempts`;
-checkpoints resume at controls_035), verify/export all 13 checkpoints, then
-evaluate AUC>=0.70 and clustered paired-bootstrap GNINA advantage over the
-strongest oriented descriptor baseline. Do not advance candidates or call a
-missing GPU result a pass. User already approved needed GPU use; do not ask
-again for this benchmark.
+Benchmark-v2 is COMPLETE and the control gate FAILED (AUC 0.55375 < 0.70;
+no advantage over descriptor baselines). Next executable step: decide the
+post-failure path — options are (a) assemble an alternative ranking signal
+(e.g. cross-scorer consensus, MM/GBSA cross-check, or a benchmark that
+measures within-series potency ranking rather than active/decoy
+discrimination) and validate it before any further generation, or (b) write
+up the LIMITED/methodology outcome. Do not advance candidates on GNINA
+ranking alone; the >=7.0 currency is no longer evidence-backed.
 
 Resolved (2026-09-16): L1–L3 paralog SDF connectivity mismatches were
 converter representation artifacts (stereo annotations only on the FKBP12
