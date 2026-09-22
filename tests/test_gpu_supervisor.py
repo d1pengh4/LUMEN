@@ -15,6 +15,8 @@ class SupervisorTests(unittest.TestCase):
     def test_dns_transport_failure_is_recoverable_but_identity_failure_is_not(self):
         self.assertTrue(supervisor.transient('NameResolutionError: Failed to resolve host'))
         self.assertTrue(supervisor.transient('[Errno 8] nodename nor servname provided'))
+        self.assertTrue(supervisor.transient(
+            "[colab] Session 'lumen-benchmark-v3' appears to be lost (404/401). Cleaning up."))
         self.assertFalse(supervisor.transient('ValueError: Checkpoint input/protocol mismatch'))
 
     def args(self, root):

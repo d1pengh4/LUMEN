@@ -25,7 +25,11 @@ def transient(text):
         'session not found', "' not found", '502 bad gateway', '503', '504 gateway',
         'precondition failed', 'toomanyassignments', 'nameresolutionerror',
         'failed to resolve', 'temporary failure in name resolution',
-        'nodename nor servname provided'))
+        'nodename nor servname provided',
+        # A mid-batch Colab session drop (CLI: "appears to be lost (404/401)")
+        # is a recoverable infra event: re-allocate a fresh session and resume
+        # from the last verified checkpoint, not a terminal repair_required.
+        'appears to be lost', '404', '401'))
 
 
 def shell_cli(*args, input=None, timeout=180):
