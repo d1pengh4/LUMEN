@@ -143,6 +143,13 @@ def cached(root, plan):
 
 
 def next_batch(plan, rows):
+    if plan.get('purpose') == 'potency_ranking_benchmark_v3':
+        if any(b['stage'] not in {'smoke', 'controls'} for b in plan['batches']):
+            raise ValueError('Potency benchmark cannot authorize candidate batches')
+        for batch in plan['batches']:
+            if batch['key'] not in rows:
+                return batch, 'pending'
+        return None, 'scores_complete'
     for stage in ['smoke', 'controls', 'candidates']:
         if stage == 'candidates':
             controls = [row for b in plan['batches'] if b['stage'] == 'controls' for row in rows[b['key']]]
@@ -278,6 +285,9 @@ def export_evidence(root, campaign, destination):
     """Join only complete, verified batches into a new evidence directory."""
     import pandas as pd
     plan = load_plan(root)
+    if plan.get('purpose') == 'potency_ranking_benchmark_v3':
+        from benchmark_v3_potency import export_benchmark
+        return export_benchmark(root, destination)
     if plan.get('purpose') == 'property_matched_benchmark_v2':
         from benchmark_gpu import export_benchmark
         return export_benchmark(root, destination)

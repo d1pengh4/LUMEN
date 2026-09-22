@@ -608,3 +608,56 @@ Detail: `docs/research-log/2026-07-28-markush-genus.md`.
   (plan_id 9502cd7d..., 5 batches reused with donor provenance).
   Script: `scripts/benchmark_v3_potency.py`. No GPU launched yet.
 - Log: `research-log/2026-09-16-benchmark-v3-potency-ranking.md`.
+
+
+## 2026-09-17 — Benchmark-v3 resumption audit
+
+- v2 AUC independently recomputed as **0.55375**, FAIL unchanged; donor
+  checkpoint verification 13/13, v3 reuse 5/5. V3 frozen selection: 140 unique
+  identities, new five bins ×24, all source medians and hashes checked.
+- Local frozen-runtime preparation **29/29 PASS**, including MMFF convergence
+  and SDF identity/stereo; local RDKit 2026.03.3 differs from frozen GPU 2026.03.6.
+- Corrected v3 completion/export dispatch; regression suite **62 PASS**.
+  Launched dedicated T4 supervisor `lumen-benchmark-v3`; current allocation/job
+  status is in SESSION_STATE and the persisted supervision state.
+- Scope correction: selected records are assay B 148 + A 3, confidence missing
+  151/151. Mixed assays do not guarantee conservative correlation. RF 0.749
+  describes retrospective scaffold-CV with measured labels, not new candidate
+  experimental validation. Generation remains locked; no new scientific pass.
+- Artifacts: `results/validation/2026-09-16-benchmark-v3/{local_preflight_20260917,
+  audit_20260917.json,tests_20260917.log,supervisor_20260917.log}`.
+- Detail: `research-log/2026-09-17-benchmark-v3-resumption-audit.md`.
+
+
+### 2026-09-17 — RF scaffold-excluded comparison and GPU recovery
+
+RF training identity overlap with v3 is 101/140; deployed predictions are not a
+valid holdout test. Fixed RF400 scaffold-excluded crossfit: rho 0.736229 overall,
+0.753508 new-only, 0.793032 direct B Ki/Kd; fixed-prediction scaffold-bootstrap
+95% [0.623258, 0.816575]. All five folds exclude evaluation scaffold/identity.
+Retrospective diagnostic only; candidate generation remains locked. No model
+replacement. GNINA remains pending: 6/29 verified, DNS interruption recovered
+on T4 allocation 2/3, session lumen-benchmark-v3. See
+`research-log/2026-09-17-rf-crossfit-and-gpu-recovery.md` for artifacts/commands.
+
+
+## 2026-09-22 — Benchmark-v3 resumed after T4-exhaustion pause (Claude Code)
+
+- The 2026-09-17 supervisor (PID 57100) and Codex wake watcher (PID 57110) both
+  died with host churn. The v3 campaign was left in `supervision/state.json` as
+  **`paused_clean`, verified 11/29, next `potency_030`, allocation_attempts 3,
+  session released** — the "live 10/29" wording in the 09-17 SESSION_STATE/log
+  entries did not reflect the real (paused, no-process) state. Corrected in
+  SESSION_STATE.
+- Re-launched `scripts/supervise_checkpointed_gpu.py` under Claude Code (frozen
+  plan/session `lumen-benchmark-v3` unchanged; allocation counter **preserved,
+  not reset** — cap raised 3→8, so attempt 4). **T4 allocated on attempt 4** (no
+  503): status `running_batches`, Tesla T4 / RDKit 2026.03.6 / NumPy 2.1.3,
+  scoring `potency_030`. Continuation is now the Claude Code background process
+  (auto-reinvokes on exit) + a 20-min cron self-check; Codex watcher retired.
+- No new scientific result yet: verified count unchanged at 11/29; the frozen
+  gate (Spearman ρ ≥ 0.30 AND lower 95% bootstrap CI > 0) is still pending on
+  29/29 + export. Local regression suite **68 PASS**. Committed the previously
+  uncommitted 2026-09-17 resumption-audit / RF-crossfit work unit alongside this
+  reality correction. Resume log:
+  `results/validation/2026-09-16-benchmark-v3/supervisor_resume_20260922.log`.

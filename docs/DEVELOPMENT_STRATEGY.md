@@ -57,3 +57,18 @@ strict filter as a full project pass. Stop blind generation when new evidence is
 needed. Two comparable GNINA rounds improving by <0.1 trigger plateau review;
 do not apply this rule to ML scores or unlike docking protocols. Missing hardware,
 failed jobs and unmeasured biology remain explicit pending gates.
+
+
+## Continued development mandate (user, 2026-09-17)
+
+The user explicitly requests automatic continuation after GPU completion and
+continued scientific development despite negative results. A failed benchmark
+must trigger diagnosis, a revised testable hypothesis, and the next justified
+validation work; it is not authorization to end the project with a methodology
+summary. Stop rules still stop unsupported generation or repetitive failed
+protocols, not the research program. Preserve negative evidence and frozen gates;
+change methods using new evidence instead of relaxing thresholds. When waiting
+on another GPU run, arrange continuation and record its watcher/session state.
+External dependencies and unavailable evidence remain explicit; do not promise
+success, fabricate measurements, purchase units, or contact others without the
+corresponding authorization.

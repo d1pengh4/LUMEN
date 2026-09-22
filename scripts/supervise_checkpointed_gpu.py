@@ -22,8 +22,10 @@ def transient(text):
     return any(term in text.lower() for term in (
         'service unavailable', 'timeoutexpired', 'timed out', 'websocket',
         'connection reset', 'connection closed', 'connection aborted',
-        'session not found', '502 bad gateway', '503', '504 gateway',
-        'precondition failed', 'toomanyassignments'))
+        'session not found', "' not found", '502 bad gateway', '503', '504 gateway',
+        'precondition failed', 'toomanyassignments', 'nameresolutionerror',
+        'failed to resolve', 'temporary failure in name resolution',
+        'nodename nor servname provided'))
 
 
 def shell_cli(*args, input=None, timeout=180):

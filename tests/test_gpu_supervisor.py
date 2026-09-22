@@ -12,6 +12,11 @@ import supervise_checkpointed_gpu as supervisor
 
 
 class SupervisorTests(unittest.TestCase):
+    def test_dns_transport_failure_is_recoverable_but_identity_failure_is_not(self):
+        self.assertTrue(supervisor.transient('NameResolutionError: Failed to resolve host'))
+        self.assertTrue(supervisor.transient('[Errno 8] nodename nor servname provided'))
+        self.assertFalse(supervisor.transient('ValueError: Checkpoint input/protocol mismatch'))
+
     def args(self, root):
         return argparse.Namespace(plan=root, campaign=root, output=root / 'export',
                                   session='dedicated-test', rdkit_version='2026.03.6')
