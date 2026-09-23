@@ -661,3 +661,24 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   uncommitted 2026-09-17 resumption-audit / RF-crossfit work unit alongside this
   reality correction. Resume log:
   `results/validation/2026-09-16-benchmark-v3/supervisor_resume_20260922.log`.
+
+
+## BENCHMARK-V3 COMPLETE — POTENCY-RANKING GATE PASS (2026-09-24)
+- 29/29 verified; `gpu_evidence/decision.json`: **Spearman rho 0.512** (n=140,
+  p 1.0e-10), 95% bootstrap CI **[0.373, 0.629]** → predeclared gate
+  (rho>=0.30 AND lower CI>0) **PASS**. `next_step=use_ranking_within_bounded_scope`.
+- Confound check (the reason v2 failed): GNINA 0.512 **beats every descriptor
+  baseline** — MW 0.427, HBA 0.373, logP 0.361, HBD 0.353, rotB 0.109; scaffold-
+  clustered bootstrap [0.327, 0.660] excludes 0. Subsets: new-only(120) 0.629,
+  assay-B(137) 0.526, direct-B Ki/Kd(100) 0.454, reuse(20) 0.280.
+- RF vs GNINA on identical 140: RF 0.736 vs GNINA 0.512; paired bootstrap
+  (RF-GNINA) +0.224 [0.100, 0.357] → RF significantly stronger retrospective
+  ranker; GNINA is the weaker but scaffold-general physics cross-check.
+- Meaning: a bounded, evidence-backed potency-RANKING signal is restored (removed
+  after v2). NOT calibrated affinity, NOT enrichment; the >=7.0 currency stays
+  uncalibrated. Generation unlocked within scope (RF primary in-domain + GNINA
+  orthogonal). Biology (BMP/calcineurin/FKBP12.6) + ADMET still unknown.
+- Campaign spanned 3 Colab accounts (T4 exhaustion → authorized switches);
+  checkpointed resume lossless. Transient classifier hardened: 404/401,
+  TimeoutError, closed-WS, SSLEOFError. Detail:
+  `research-log/2026-09-24-benchmark-v3-complete-gate-pass.md`.
