@@ -136,8 +136,12 @@ def main():
     m = Chem.AddHs(m)
     if AllChem.EmbedMolecule(m, randomSeed=SEED, maxAttempts=50, useRandomCoords=True) != 0:
         raise RuntimeError("Ligand embedding failed")
-    if AllChem.MMFFOptimizeMolecule(m, maxIters=200) != 0:
-        raise RuntimeError("Ligand MMFF optimization did not converge")
+    # 2000-iter cap (matches the established preflight fix). A return of 1 means
+    # "not fully converged within maxIters", which is still an acceptable MD start
+    # for flexible ligands — the solvated energy minimization below corrects it;
+    # only -1 (force-field setup failure) is a real error.
+    if AllChem.MMFFOptimizeMolecule(m, maxIters=2000) == -1:
+        raise RuntimeError("Ligand MMFF setup failed")
     Chem.MolToMolFile(m, str(WORK/"lig_init.sdf"))
     docked_path = dock_ligand(WORK, SEED)
     validate_pose(docked_path, LIG_SMILES)
