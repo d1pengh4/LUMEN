@@ -17,6 +17,9 @@ class SupervisorTests(unittest.TestCase):
         self.assertTrue(supervisor.transient('[Errno 8] nodename nor servname provided'))
         self.assertTrue(supervisor.transient(
             "[colab] Session 'lumen-benchmark-v3' appears to be lost (404/401). Cleaning up."))
+        self.assertTrue(supervisor.transient('TimeoutError: Timeout waiting for output'))
+        self.assertTrue(supervisor.transient(
+            'WebSocketConnectionClosedException: Connection is already closed.'))
         self.assertFalse(supervisor.transient('ValueError: Checkpoint input/protocol mismatch'))
 
     def args(self, root):

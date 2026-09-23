@@ -29,7 +29,11 @@ def transient(text):
         # A mid-batch Colab session drop (CLI: "appears to be lost (404/401)")
         # is a recoverable infra event: re-allocate a fresh session and resume
         # from the last verified checkpoint, not a terminal repair_required.
-        'appears to be lost', '404', '401'))
+        'appears to be lost', '404', '401',
+        # A slow/busy remote kernel makes remote_state polling raise
+        # "TimeoutError: Timeout waiting for output" (or a closed WS frame);
+        # both are recoverable — retry the poll, do not repair_required.
+        'timeout waiting for output', 'connection is already closed'))
 
 
 def shell_cli(*args, input=None, timeout=180):
