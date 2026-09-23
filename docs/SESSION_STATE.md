@@ -19,6 +19,20 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   `research-log/2026-09-24-benchmark-v3-complete-gate-pass.md`. Supervisor
   released, no process running; Monitor stream ended; self-heal cron obsolete.
 
+- **DUAL-RANK + G3 MD PREP done (2026-09-24, local, no GPU).** Applied the
+  v3-validated dual signal (RF primary in-domain + GNINA orthogonal) to the
+  cycle-3/4 pool (33 unique structures). Makeable+in-domain = 18; they score
+  GNINA 6.30–6.86 but RF only 5.43–5.68 (makeable⊥high-RF; every RF≥7.0 is
+  route not_found); within-makeable GNINA↔RF Spearman 0.10 → affinity↔synth
+  trade-off re-confirmed via validated signals. MEGAPLAN Phase-2 A/B/C thresholds
+  (keyed to GNINA≥7.0) are now OBSOLETE (v3: ranking, not calibrated affinity);
+  decision must rest on MD pose-stability + biology. **G3 replicated-MD campaign
+  LAUNCH-READY** (`results/design/2026-09-24-dual-rank/md_campaign_spec.json`):
+  5 shortlist candidates + anchors L1/R2/S1 × 3 seeds = 24 runs, 2 ns,
+  100ps NVT+500ps NPT; colab_md compiles. **Execution is the roadmap's
+  "needs user go" GPU step — NOT launched.** Detail:
+  `research-log/2026-09-24-dual-rank-and-md-prep.md`.
+
 - **User mandate (2026-09-17): continue development after negative results.**
   Do not end with a methodology-only conclusion. GPU completion should resume
   this chat automatically, validate results, diagnose failures, and implement
