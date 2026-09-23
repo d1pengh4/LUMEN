@@ -14,11 +14,19 @@ mkdir -p "$OUT"
 done_count(){ grep -l "===MD_RESULT_END===" "$OUT"/*_1ns.log 2>/dev/null | wc -l | tr -d ' '; }
 session_alive(){ timeout 70 bash "$CX" sessions 2>&1 | grep -q "\[$SESS\]"; }
 env_ready(){
-  timeout 100 bash "$CX" exec -s "$SESS" --timeout 80 >/dev/null 2>&1 <<'PY'
-import subprocess
-r=subprocess.run(["/content/bin/micromamba","run","-p","/content/mm/envs/md","python","-c","import openmm"],capture_output=True,text=True)
-raise SystemExit(r.returncode)
+  # Grep an explicit success marker in the OUTPUT — the exec return code does not
+  # reliably reflect a remote failure (e.g. a fresh VM missing /content/bin/micromamba).
+  local out
+  out=$(timeout 120 bash "$CX" exec -s "$SESS" --timeout 100 2>&1 <<'PY'
+import os, subprocess
+if not os.path.exists("/content/bin/micromamba"):
+    print("ENV_MISSING"); raise SystemExit(0)
+r=subprocess.run(["/content/bin/micromamba","run","-p","/content/mm/envs/md","python","-c","import openmm"],
+                 capture_output=True, text=True)
+print("ENVOK" if r.returncode == 0 else "ENV_BROKEN")
 PY
+)
+  echo "$out" | grep -q "ENVOK"
 }
 
 echo "=== md_supervisor start $(date '+%F %T') sess=$SESS done=$(done_count)/24 ==="
