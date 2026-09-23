@@ -20,6 +20,8 @@ class SupervisorTests(unittest.TestCase):
         self.assertTrue(supervisor.transient('TimeoutError: Timeout waiting for output'))
         self.assertTrue(supervisor.transient(
             'WebSocketConnectionClosedException: Connection is already closed.'))
+        self.assertTrue(supervisor.transient(
+            "SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred'))"))
         self.assertFalse(supervisor.transient('ValueError: Checkpoint input/protocol mismatch'))
 
     def args(self, root):

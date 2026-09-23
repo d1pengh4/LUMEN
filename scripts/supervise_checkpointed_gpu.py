@@ -33,7 +33,10 @@ def transient(text):
         # A slow/busy remote kernel makes remote_state polling raise
         # "TimeoutError: Timeout waiting for output" (or a closed WS frame);
         # both are recoverable — retry the poll, do not repair_required.
-        'timeout waiting for output', 'connection is already closed'))
+        'timeout waiting for output', 'connection is already closed',
+        # A mid-poll TLS drop (SSLEOFError / UNEXPECTED_EOF_WHILE_READING) is a
+        # recoverable transport error while the remote session stays alive.
+        'ssl:', 'unexpected_eof', 'eof occurred'))
 
 
 def shell_cli(*args, input=None, timeout=180):
