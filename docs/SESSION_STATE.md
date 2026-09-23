@@ -6,6 +6,19 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
+- **BENCHMARK-V3 COMPLETE — GATE PASS (2026-09-24).** 29/29 verified;
+  `gpu_evidence/decision.json`: Spearman rho **0.512** (n=140, p 1e-10), 95% CI
+  **[0.373, 0.629]** → predeclared gate (rho>=0.30 & lower CI>0) **PASS**. GNINA
+  beats every descriptor baseline (MW 0.427 best); scaffold-clustered bootstrap
+  [0.327, 0.660] excludes 0. RF vs GNINA on identical 140: RF 0.736 > GNINA 0.512
+  (paired diff +0.224 [0.100, 0.357]). A bounded potency-RANKING signal is
+  restored (NOT calibrated affinity, NOT enrichment). Generation unlocked within
+  scope: RF primary in-domain + GNINA orthogonal cross-check. Biology
+  (BMP/calcineurin/FKBP12.6) + ADMET still unknown. Next justified validation:
+  replicated MD on top makeable candidates (D04 ketoamide / R2 genus). Detail:
+  `research-log/2026-09-24-benchmark-v3-complete-gate-pass.md`. Supervisor
+  released, no process running; Monitor stream ended; self-heal cron obsolete.
+
 - **User mandate (2026-09-17): continue development after negative results.**
   Do not end with a methodology-only conclusion. GPU completion should resume
   this chat automatically, validate results, diagnose failures, and implement
