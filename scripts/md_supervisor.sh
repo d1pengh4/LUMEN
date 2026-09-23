@@ -29,7 +29,9 @@ while [ "$(done_count)" -lt 24 ]; do
     ok=0
     for a in $(seq 1 40); do
       out=$(timeout 260 bash "$CX" new -s "$SESS" --gpu T4 2>&1)
-      echo "$out" | grep -q "Session READY" && { ok=1; break; }
+      # break on the READY banner OR if the named session is now actually present
+      # (a prior attempt may have created it without us parsing the banner).
+      if echo "$out" | grep -q "Session READY" || session_alive; then ok=1; break; fi
       echo "[sup] alloc attempt $a: $(echo "$out" | grep -oE 'Service Unavailable|not found|error' | head -1)"
       sleep 45
     done
