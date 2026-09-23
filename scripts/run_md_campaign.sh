@@ -27,15 +27,22 @@ while IFS=$'\t' read -r name smi; do
       echo "SKIP $name seed=$seed (done)"; continue
     fi
     echo "RUN  $name seed=$seed  $(date '+%H:%M:%S')"
+    res="/content/mdres/${name}_seed${seed}.txt"
     timeout 3000 bash src/generation/colabx.sh exec -s "$SESS" --timeout 2900 <<PYEOF > "$log" 2>&1
 import subprocess, time
 t0=time.time()
 r=subprocess.run(["/content/bin/micromamba","run","-p","/content/mm/envs/md","python",
-  "/content/colab_md.py","$smi","1.0","$seed","--run-kind","pilot"],text=True,capture_output=True)
+  "/content/colab_md.py","$smi","1.0","$seed","--run-kind","pilot","--result-file","$res"],text=True,capture_output=True)
 print(r.stdout)
 if r.stderr: print("[stderr]", r.stderr[-1200:])
 print(f"WALLCLOCK_SECONDS={time.time()-t0:.0f} rc={r.returncode}")
 PYEOF
+    # Recover the result even if the exec stdout stream timed out: pull the file.
+    if ! grep -q "===MD_RESULT_END===" "$log" 2>/dev/null; then
+      timeout 90 bash src/generation/colabx.sh download "$res" "$log.result" -s "$SESS" >/dev/null 2>&1 \
+        && grep -q "===MD_RESULT_END===" "$log.result" 2>/dev/null \
+        && { echo "[recovered result via download]" >> "$log"; cat "$log.result" >> "$log"; }
+    fi
     if grep -q "===MD_RESULT_END===" "$log" 2>/dev/null; then
       rmsd=$(sed -n 's/.*ligand_RMSD_to_docked_A mean=\([0-9.]*\) max=\([0-9.]*\).*/mean=\1 max=\2/p' "$log" | tail -1)
       echo "DONE $name seed=$seed  $rmsd"

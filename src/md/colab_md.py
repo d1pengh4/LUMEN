@@ -40,6 +40,8 @@ def parse_args(argv=None):
     parser.add_argument("seed", nargs="?", type=int, default=42)
     parser.add_argument("--work-dir", type=Path, help="New directory; existing paths are rejected")
     parser.add_argument("--run-kind", choices=("pilot", "smoke"), default="pilot")
+    parser.add_argument("--result-file", type=Path, default=None,
+                        help="Also write the MD_RESULT block here (survives lost stdout).")
     args = parser.parse_args(argv)
     if not math.isfinite(args.ns) or args.ns < 0.02:
         parser.error("production ns must be finite and >= 0.02 (two saved frames)")
@@ -58,6 +60,32 @@ def create_work_dir(path=None):
     return Path(tempfile.mkdtemp(prefix="run_", dir=parent))
 
 
+def _gnina_env():
+    """gnina v1.3 links CUDA 12 runtime libs; some Colab VMs now default to
+    CUDA 13. Build LD_LIBRARY_PATH from the CUDA-12 nvidia pip wheels plus a
+    symlinked libnvToolsExt.so.1 (NVTX; absent from those wheels). No-op-safe when
+    the libs are already resolvable on the default path (e.g. older VM images)."""
+    import glob
+    env = dict(os.environ)
+    dirs = sorted({os.path.dirname(p) for p in
+                   glob.glob("/usr/local/lib/python*/dist-packages/nvidia/*/lib/*.so*")})
+    linkdir = "/content/cudalibs"
+    link = os.path.join(linkdir, "libnvToolsExt.so.1")
+    if not os.path.exists(link):
+        found = (glob.glob("/root/.julia/artifacts/*/lib/libnvToolsExt.so*")
+                 + glob.glob("/usr/local/cuda*/lib64/libnvToolsExt.so*")
+                 + glob.glob("/usr/lib/x86_64-linux-gnu/libnvToolsExt.so*"))
+        if found:
+            os.makedirs(linkdir, exist_ok=True)
+            try:
+                os.symlink(found[0], link)
+            except FileExistsError:
+                pass
+    parts = [linkdir] + dirs + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else [])
+    env["LD_LIBRARY_PATH"] = ":".join(parts)
+    return env
+
+
 def dock_ligand(work, seed):
     output = work / "lig_docked.sdf"
     if output.exists():
@@ -66,7 +94,8 @@ def dock_ligand(work, seed):
                "--autobox_ligand", "ref.pdb", "-o", output.name,
                "--cnn_scoring", "rescore", "--exhaustiveness", "8",
                "--num_modes", "1", "--seed", str(seed)]
-    result = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=3000)
+    result = subprocess.run(command, cwd=work, capture_output=True, text=True,
+                            timeout=3000, env=_gnina_env())
     (work / "docking.log").write_text(result.stdout + "\n" + result.stderr)
     result.check_returncode()
     if not output.is_file() or output.stat().st_size == 0:
@@ -252,22 +281,29 @@ def main():
         raise ValueError("Production frame count is incomplete or too small")
     if not all(np.isfinite(v).all() for v in (rmsd_docked, rmsd_production, frame_min)):
         raise ValueError("Nonfinite MD metrics")
-    print("\n===MD_RESULT_BEGIN===", flush=True)
-    print(f"run_kind={args.run_kind}", flush=True)
-    print("protocol_version=2 report_interval_ps=10 timestep_fs=4", flush=True)
-    print(f"production_steps={steps}", flush=True)
-    print(f"ns={NS} frames={t.n_frames} lig_heavy_atoms={len(lig_heavy)} seed={SEED}", flush=True)
-    print(f"equilibration_ps nvt={NVT_PS} npt={NPT_PS}", flush=True)
-    print(f"ligand_RMSD_to_docked_A mean={rmsd_docked.mean():.2f} "
-          f"max={rmsd_docked.max():.2f} final={rmsd_docked[-1]:.2f}", flush=True)
-    print(f"ligand_RMSD_production_A mean={rmsd_production.mean():.2f} "
-          f"max={rmsd_production.max():.2f} final={rmsd_production[-1]:.2f}", flush=True)
-    print(f"pocket_min_distance_A mean={frame_min.mean():.2f} max={frame_min.max():.2f} "
-          f"final={frame_min[-1]:.2f}", flush=True)
-    print(f"pocket_contacts_4p5A mean={contact_count.mean():.1f} "
-          f"min={contact_count.min()} final={contact_count[-1]}", flush=True)
-    print(f"smiles={LIG_SMILES}", flush=True)
-    print("===MD_RESULT_END===", flush=True)
+    block = "\n".join([
+        "===MD_RESULT_BEGIN===",
+        f"run_kind={args.run_kind}",
+        "protocol_version=2 report_interval_ps=10 timestep_fs=4",
+        f"production_steps={steps}",
+        f"ns={NS} frames={t.n_frames} lig_heavy_atoms={len(lig_heavy)} seed={SEED}",
+        f"equilibration_ps nvt={NVT_PS} npt={NPT_PS}",
+        f"ligand_RMSD_to_docked_A mean={rmsd_docked.mean():.2f} "
+        f"max={rmsd_docked.max():.2f} final={rmsd_docked[-1]:.2f}",
+        f"ligand_RMSD_production_A mean={rmsd_production.mean():.2f} "
+        f"max={rmsd_production.max():.2f} final={rmsd_production[-1]:.2f}",
+        f"pocket_min_distance_A mean={frame_min.mean():.2f} max={frame_min.max():.2f} "
+        f"final={frame_min[-1]:.2f}",
+        f"pocket_contacts_4p5A mean={contact_count.mean():.1f} "
+        f"min={contact_count.min()} final={contact_count[-1]}",
+        f"smiles={LIG_SMILES}",
+        "===MD_RESULT_END===",
+    ])
+    print("\n" + block, flush=True)
+    # Also persist to a file so a lost/timed-out stdout stream cannot drop the result.
+    if args.result_file:
+        args.result_file.parent.mkdir(parents=True, exist_ok=True)
+        args.result_file.write_text(block + "\n")
 
 
 if __name__ == "__main__":
