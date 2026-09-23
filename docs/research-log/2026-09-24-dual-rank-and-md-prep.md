@@ -67,3 +67,27 @@ Frozen gates and generation constraints intact; thresholds not relaxed. BMP
 function, calcineurin/NFAT, FKBP12.6 selectivity, full ADMET remain *unknown*,
 never a favorable score. This entry is candidate triage + gate prep, not a new
 biological result.
+
+## G4 synthesis chemistry pre-review (2026-09-24, computational)
+
+Parsed the AiZynthFinder best-route trees for the 5 MD-shortlist candidates
+(`{cycle3 retrosynthesis_resume, cycle4 retrosynthesis}/<id>_routes.json`).
+
+- All 5 share a **4-reaction route differing ONLY in the aminomethyl-(hetero)aryl
+  cap** — a congeneric series, not 5 independent syntheses.
+- Shared building blocks (x5): `CCC(=O)C(=O)O` (2-oxobutanoic acid, alpha-ketoacid),
+  `BrCCCCBr` (1,4-dibromobutane), `O=C(OCc1ccccc1)[C@@H]1CCCCN1` (benzyl
+  (S)-pipecolate — **chiral pool, so no asymmetric synthesis**).
+- Per-candidate cap: 3-Cl-4-F-benzylamine (D04); 6-Cl-pyridin-3-yl (C4_py_6Cl_3);
+  difluoropyridinyl (D06); 5-F-pyridin-3-yl (C4_py_5F_3); cyanopyridinyl (De3).
+  All small (MW 126-160), standard, commercial-looking.
+- Positive: catalog-based (vs L1-L3 custom de-novo cores), parallel/library-friendly
+  (cap is the only variable), chiral-pool stereochemistry, no exotic/PAINS steps.
+- Caveats (honest): AiZynth stock membership != current vendor availability
+  (not_verified — needs a live vendor/price check); templates are retrosynthetic
+  suggestions, not validated procedures (alpha-ketoamide + ring-closure need a
+  chemist's yield judgment); this is a computational pre-review, NOT expert sign-off.
+- Implication: the makeable shortlist is a genuinely catalog-routable congeneric
+  series, so **MD pose-stability (G3) is the deciding computational test** and the
+  GPU MD is worth running on this set. Artifact:
+  `results/design/2026-09-24-dual-rank/g4_chemistry_prereview.json`.
