@@ -6,6 +6,8 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
+- **PATENT DRAWINGS — ACS 1996 (2026-09-24).** User prioritized accurate figures using academic/industry practice. New 3-page vector PDF + SVG/MOL in `docs/patent/도면_ACS1996_20260924/`, mirrored to `출원자료_D06/02_도면/ACS1996_20260924/`. Official RDKit ACS mode + Arial (ChemDraw not installed); all 5 structures/stereocentres validated, full-size and reduced proof reviewed. This figure task does not close outstanding chemistry/IP evidence issues. No GPU job launched/changed; active job status not rechecked. Next: reconcile/insert these figures into the chosen specification. See `research-log/2026-09-24-patent-drawings-acs.md`.
+
 - **CYCLE-5 (di-cap) NEGATIVE → PLATEAU CONFIRMED (2026-09-24).** Bounded cycle
   after G3 MD + G7. 102 di-substituted pyridylmethyl caps (design_ketoamide_cycle5.py),
   RF-scored + 6 docked. **Both hypotheses refuted on validated signals:** RF pred
