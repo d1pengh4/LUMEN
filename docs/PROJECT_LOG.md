@@ -705,3 +705,18 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   recovery, hung-exec force-kill) + supervisor hardening; checkpointed resume kept
   24/24 lossless across repeated session drops. Detail:
   `research-log/2026-09-24-md-campaign-results.md`; `results/md/2026-09-24-campaign/`.
+
+
+## CYCLE-5 (di-cap library) — HONEST NEGATIVE, PLATEAU CONFIRMED (2026-09-24)
+- Bounded hypothesis-driven cycle after G3 MD (marginal) + G7 (Trp59-only). Scored
+  on v3-validated signals (RF + smina dock + atomic handles), GPU-free.
+- 102 di-substituted pyridylmethyl caps enumerated (design_ketoamide_cycle5.py), all
+  developable/in-domain. **RF pred caps at 5.53 = no gain over mono (5.68).**
+- 6 docked (dock −7.9..−8.3): **all still miss Ile90-CD1 (4.5–5.0 Å, 0 contacts)**,
+  Trp59-only, same as mono series.
+- Both cycle-5 hypotheses refuted: di-cap improves neither predicted potency (the
+  D90b "gap" was uncalibrated GNINA) nor the Ile90 selectivity handle (cap vector is
+  committed to Trp59). No candidate warrants GPU MD. **Confirms LIMITED/plateau by
+  fresh test.** Decisive next move = experimental (wet-lab FKBP12 binding on D06);
+  Ile90 needs a non-cap scaffold change (future). Detail:
+  `research-log/2026-09-24-cycle5-dicap-negative.md`; `results/design/2026-09-15-cycle5/`.
