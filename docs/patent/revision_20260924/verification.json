@@ -1,0 +1,266 @@
+{
+  "rdkit_version": "2026.03.3",
+  "structure_roundtrip": "5/5 PASS; all one S centre",
+  "source_hashes": {
+    "results/design/2026-09-24-dual-rank/md_shortlist.csv": "0ef502c4a2e2d4c848bcb34b9767c65a3f8c6f3f01139ab10dba03582cb52603",
+    "results/md/2026-09-24-campaign/md_summary.json": "5ad424c769199bc0c468fd1f8ab0384d360890707a6f39b7dff318f7b19c284a",
+    "results/selectivity/md_shortlist_selectivity.csv": "f0e0faa88f2742041402663749e67ab40adfd137cc5ae4eed42282136f9f9679",
+    "results/md/2026-09-24-campaign/D04de432f1ced_seed42_1ns.log": "7a7b26e5dcf704dac3b8a1eedde0de0665998b7ea17d2fc911c59b3820e2f60c",
+    "results/md/2026-09-24-campaign/D04de432f1ced_seed101_1ns.log": "d50e0ffd728a58efe280cc148e1dbe16ecedc38f7d1f752f2d95e26032e1f532",
+    "results/md/2026-09-24-campaign/D04de432f1ced_seed202_1ns.log": "2ad34e2bca9a2633fc5e9dcfe2cce88de46c17485bb54ca4c7482845f7057f43",
+    "results/md/2026-09-24-campaign/C4_py_6Cl_3_seed42_1ns.log": "f561569f5277b7599384a79d41f7ce9dd5932e9e0ee066ab2e76ff4d9f310b45",
+    "results/md/2026-09-24-campaign/C4_py_6Cl_3_seed101_1ns.log": "55dbca4b0ce3a70f1c0a42183493d1a89208bc33c3def8c121d91c0d0def2447",
+    "results/md/2026-09-24-campaign/C4_py_6Cl_3_seed202_1ns.log": "1d515c96b4ccff3128335867661174ce6c4d794c00eddc279d86272f46902dd5",
+    "results/md/2026-09-24-campaign/D06f130eb01ce_seed42_1ns.log": "7df5e5bbc05a2287b6139e897f11c1295b82504df4b07093e4c3bd24bd487c87",
+    "results/md/2026-09-24-campaign/D06f130eb01ce_seed101_1ns.log": "553fdcac94171aec45409b2c11765fcc02f3d1cbb2772a858965d212c552d592",
+    "results/md/2026-09-24-campaign/D06f130eb01ce_seed202_1ns.log": "ce26f58fb214c3f403605ea014bee130b7e63dc7f3d05623378e510a0f3a769e",
+    "results/md/2026-09-24-campaign/C4_py_5F_3_seed42_1ns.log": "a8ca6bd5368965800e8fedcc8abfdf40ae288cbec887809af77b72ef398f1e9a",
+    "results/md/2026-09-24-campaign/C4_py_5F_3_seed101_1ns.log": "ac12a84c97743944718215e9b13ac3e5de3d8c57838aa04aa07f7ad0686c73b9",
+    "results/md/2026-09-24-campaign/C4_py_5F_3_seed202_1ns.log": "05521509e2b92a9b79c574811349d5feff3d3f450ccb727af0c46f08248c2ce5",
+    "results/md/2026-09-24-campaign/De3f21a808b86_seed42_1ns.log": "8ce901711565f8cb52e48c01e33eddb9db07f4270d89527c7aabd982928f973f",
+    "results/md/2026-09-24-campaign/De3f21a808b86_seed101_1ns.log": "6df9b2d398dd50e6319c5b3c62cbfbd3571751220f95f786bf008b0569322eab",
+    "results/md/2026-09-24-campaign/De3f21a808b86_seed202_1ns.log": "ed8065c5a27fcf2ed20c8b04c233428fef2fcf010923044fe9fc8828e713c901",
+    "results/md/2026-09-24-campaign/L1_seed42_1ns.log": "00388b62239b44080ddc3d1229d97bf15f974558acaf4b66800bc4be66f3fef5",
+    "results/md/2026-09-24-campaign/L1_seed101_1ns.log": "eda042c0a6b6a19f0e778d030706b0e3b0e652f14076a42590bf254b487ed5a4",
+    "results/md/2026-09-24-campaign/L1_seed202_1ns.log": "02743a81ddd1cc7e9eb286d9581bd34bfd45fedf63c8744ab5886c8a121617bd",
+    "results/md/2026-09-24-campaign/R2_genus_seed42_1ns.log": "68e1d665cfa56228887170d06c2e3a5f2933f8252455c525678f3146014f9005",
+    "results/md/2026-09-24-campaign/R2_genus_seed101_1ns.log": "f17902a6807dcf26add5f2e53bc444a42e12d90e88791da5bd60371d07802539",
+    "results/md/2026-09-24-campaign/R2_genus_seed202_1ns.log": "b7b696d22732263db6adf99049f4fda3d55971c1c783781f8809f73454a8cb0a",
+    "results/md/2026-09-24-campaign/S1_synth_seed42_1ns.log": "b711f61ff60e34dbd6bb3e9a63ca29a81a4b64e888b561ad0cc482a23d9eb116",
+    "results/md/2026-09-24-campaign/S1_synth_seed101_1ns.log": "1521e9a9bd52682666b41e67c1ae7f60acea5d0745ac4f10069c1dc6e80c479c",
+    "results/md/2026-09-24-campaign/S1_synth_seed202_1ns.log": "5d3ecdaefa160d8fe7f5a6c84481937c6c370c397febc99473bf4dae7793a667"
+  },
+  "md": {
+    "D06f130eb01ce": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 3.54,
+        "202": 3.48,
+        "42": 3.76
+      },
+      "median_max": 3.54,
+      "verdict": "MARGINAL"
+    },
+    "De3f21a808b86": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 5.09,
+        "202": 2.75,
+        "42": 3.88
+      },
+      "median_max": 3.88,
+      "verdict": "MARGINAL"
+    },
+    "C4_py_5F_3": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 4.26,
+        "202": 3.56,
+        "42": 4.02
+      },
+      "median_max": 4.02,
+      "verdict": "MARGINAL"
+    },
+    "C4_py_6Cl_3": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 4.05,
+        "202": 5.12,
+        "42": 2.85
+      },
+      "median_max": 4.05,
+      "verdict": "MARGINAL"
+    },
+    "D04de432f1ced": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 4.59,
+        "202": 4.6,
+        "42": 3.98
+      },
+      "median_max": 4.59,
+      "verdict": "FAIL/DRIFT"
+    },
+    "L1": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 2.51,
+        "202": 4.91,
+        "42": 2.37
+      },
+      "median_max": 2.51,
+      "verdict": "STABLE"
+    },
+    "R2_genus": {
+      "n": 3,
+      "max_by_seed": {
+        "101": 2.87,
+        "202": 3.95,
+        "42": 3.29
+      },
+      "median_max": 3.29,
+      "verdict": "MARGINAL"
+    },
+    "S1_synth": {
+      "n": 2,
+      "max_by_seed": {
+        "101": 6.13,
+        "42": 3.36
+      },
+      "median_max": 4.745,
+      "verdict": "FAIL/DRIFT"
+    }
+  },
+  "raw_log_audit": {
+    "matched_expected_results": 23,
+    "planned_combinations": 24,
+    "missing": [
+      {
+        "id": "S1_synth",
+        "seed": 202,
+        "reason": "TimeoutError"
+      }
+    ],
+    "successful_results": [
+      {
+        "id": "D04de432f1ced",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 3.98
+      },
+      {
+        "id": "D04de432f1ced",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 4.59
+      },
+      {
+        "id": "D04de432f1ced",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 4.6
+      },
+      {
+        "id": "C4_py_6Cl_3",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 2.85
+      },
+      {
+        "id": "C4_py_6Cl_3",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 4.05
+      },
+      {
+        "id": "C4_py_6Cl_3",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 5.12
+      },
+      {
+        "id": "D06f130eb01ce",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 3.76
+      },
+      {
+        "id": "D06f130eb01ce",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 3.54
+      },
+      {
+        "id": "D06f130eb01ce",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 3.48
+      },
+      {
+        "id": "C4_py_5F_3",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 4.02
+      },
+      {
+        "id": "C4_py_5F_3",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 4.26
+      },
+      {
+        "id": "C4_py_5F_3",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 3.56
+      },
+      {
+        "id": "De3f21a808b86",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 3.88
+      },
+      {
+        "id": "De3f21a808b86",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 5.09
+      },
+      {
+        "id": "De3f21a808b86",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 2.75
+      },
+      {
+        "id": "L1",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 2.37
+      },
+      {
+        "id": "L1",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 2.51
+      },
+      {
+        "id": "L1",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 4.91
+      },
+      {
+        "id": "R2_genus",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 3.29
+      },
+      {
+        "id": "R2_genus",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 2.87
+      },
+      {
+        "id": "R2_genus",
+        "seed": 202,
+        "ns": 1,
+        "max_rmsd": 3.95
+      },
+      {
+        "id": "S1_synth",
+        "seed": 42,
+        "ns": 1,
+        "max_rmsd": 3.36
+      },
+      {
+        "id": "S1_synth",
+        "seed": 101,
+        "ns": 1,
+        "max_rmsd": 6.13
+      }
+    ]
+  },
+  "De3_cycle4_structure_match": true
+}

@@ -1,0 +1,62 @@
+{
+  "rdkit": "2026.03.3",
+  "source": "results/design/2026-09-24-dual-rank/md_shortlist.csv",
+  "source_sha256": "0ef502c4a2e2d4c848bcb34b9767c65a3f8c6f3f01139ab10dba03582cb52603",
+  "compounds": [
+    {
+      "number": 1,
+      "id": "D06f130eb01ce",
+      "Ar": "5,6-디플루오로피리딘-3-일",
+      "isomeric_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H25F2N3O3",
+      "MW": 393.434,
+      "stereo_mol_roundtrip": true,
+      "cap_connectivity_match": true
+    },
+    {
+      "number": 2,
+      "id": "De3f21a808b86",
+      "Ar": "5-시아노피리딘-2-일",
+      "isomeric_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(C#N)cn2)CCCC1",
+      "CIP": "S",
+      "formula": "C21H26N4O3",
+      "MW": 382.464,
+      "stereo_mol_roundtrip": true,
+      "cap_connectivity_match": true
+    },
+    {
+      "number": 3,
+      "id": "C4_py_5F_3",
+      "Ar": "5-플루오로피리딘-3-일",
+      "isomeric_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cncc(F)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H26FN3O3",
+      "MW": 375.444,
+      "stereo_mol_roundtrip": true,
+      "cap_connectivity_match": true
+    },
+    {
+      "number": 4,
+      "id": "C4_py_6Cl_3",
+      "Ar": "6-클로로피리딘-3-일",
+      "isomeric_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(Cl)nc2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H26ClN3O3",
+      "MW": 391.899,
+      "stereo_mol_roundtrip": true,
+      "cap_connectivity_match": true
+    },
+    {
+      "number": 5,
+      "id": "D04de432f1ced",
+      "Ar": "3-클로로-4-플루오로페닐",
+      "isomeric_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(F)c(Cl)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C21H26ClFN2O3",
+      "MW": 408.901,
+      "stereo_mol_roundtrip": true,
+      "cap_connectivity_match": true
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "number": 1,
+    "id": "D06f130eb01ce",
+    "Ar": "5,6-디플루오로피리딘-3-일",
+    "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1",
+    "canonical_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1",
+    "formula": "C20H25F2N3O3",
+    "MW": 393.434,
+    "CIP": "S",
+    "inchi_key": "INVBHKBPRAVSKL-HNNXBMFYSA-N",
+    "rf": 5.46,
+    "gnina": 6.7692303658,
+    "binder_score": 0.805
+  },
+  {
+    "number": 2,
+    "id": "De3f21a808b86",
+    "Ar": "5-시아노피리딘-2-일",
+    "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(C#N)cn2)CCCC1",
+    "canonical_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(C#N)cn2)CCCC1",
+    "formula": "C21H26N4O3",
+    "MW": 382.464,
+    "CIP": "S",
+    "inchi_key": "RCJOGYZBIPRORF-KRWDZBQOSA-N",
+    "rf": 5.45,
+    "gnina": 6.728738308,
+    "binder_score": 0.76
+  },
+  {
+    "number": 3,
+    "id": "C4_py_5F_3",
+    "Ar": "5-플루오로피리딘-3-일",
+    "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cncc(F)c2)CCCC1",
+    "canonical_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cncc(F)c2)CCCC1",
+    "formula": "C20H26FN3O3",
+    "MW": 375.444,
+    "CIP": "S",
+    "inchi_key": "FURYJWQGWZWTTN-INIZCTEOSA-N",
+    "rf": 5.47,
+    "gnina": 6.7691273689,
+    "binder_score": 0.8
+  },
+  {
+    "number": 4,
+    "id": "C4_py_6Cl_3",
+    "Ar": "6-클로로피리딘-3-일",
+    "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(Cl)nc2)CCCC1",
+    "canonical_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(Cl)nc2)CCCC1",
+    "formula": "C20H26ClN3O3",
+    "MW": 391.899,
+    "CIP": "S",
+    "inchi_key": "DXFSWHOUAMMSIG-HNNXBMFYSA-N",
+    "rf": 5.64,
+    "gnina": 6.7874140739,
+    "binder_score": 0.772
+  },
+  {
+    "number": 5,
+    "id": "D04de432f1ced",
+    "Ar": "3-클로로-4-플루오로페닐",
+    "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(F)c(Cl)c2)CCCC1",
+    "canonical_smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(F)c(Cl)c2)CCCC1",
+    "formula": "C21H26ClFN2O3",
+    "MW": 408.901,
+    "CIP": "S",
+    "inchi_key": "LDKFQHDUQDNKMV-KRWDZBQOSA-N",
+    "rf": 5.68,
+    "gnina": 6.788339138,
+    "binder_score": 0.785
+  }
+]
