@@ -6,6 +6,19 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
+- **CYCLE-5 (di-cap) NEGATIVE → PLATEAU CONFIRMED (2026-09-24).** Bounded cycle
+  after G3 MD + G7. 102 di-substituted pyridylmethyl caps (design_ketoamide_cycle5.py),
+  RF-scored + 6 docked. **Both hypotheses refuted on validated signals:** RF pred
+  caps at 5.53 (no gain over mono 5.68); every di-cap still misses Ile90-CD1
+  (4.5–5.0 Å, 0 contacts), Trp59-only. No candidate warrants GPU MD. The makeable
+  α-ketoamide genus is a genuine computational plateau (novel, routable, MD-marginal,
+  Trp59-selective, modest potency). **Layer-1 computational pipeline is now
+  exhausted; the decisive next move is experimental** — wet-lab FKBP12 binding on
+  **D06** (best MD 3.54, catalog-routable, Trp59-selective); Ile90 dual-selectivity
+  needs a non-cap scaffold change (future). Detail:
+  `research-log/2026-09-24-cycle5-dicap-negative.md`. Recommended next: Path A —
+  wet-lab / IP handoff package (GPU-free) then experimental go/no-go.
+
 - **G3 REPLICATED-MD COMPLETE (2026-09-24).** 24/24 runs; controls validate the
   protocol (L1 2.51 STABLE, R2 3.29 MARGINAL, S1 4.75 FAIL — correct tiers).
   **All 5 makeable α-ketoamide candidates MARGINAL, none STABLE** (D06 3.54 best →
