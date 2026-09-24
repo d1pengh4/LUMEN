@@ -1,0 +1,138 @@
+{
+  "rdkit": "2026.03.3",
+  "source": "results/design/2026-09-24-dual-rank/md_shortlist.csv",
+  "source_sha256": "0ef502c4a2e2d4c848bcb34b9767c65a3f8c6f3f01139ab10dba03582cb52603",
+  "method": "RDKit official ACS 1996 mode, Arial; ChemDraw application not installed or used",
+  "patent_scale": 1.5,
+  "notes": "ACS mode approximates stylesheet; flexi-canvas rounding yields small differences in actual bond lengths, recorded below. No manual reinterpretation of connectivity.",
+  "generic_drawing": {
+    "configured_bond_length_pt": 14.4,
+    "actual_mean_bond_length_pt": 14.042532148192466,
+    "actual_min_bond_length_pt": 14.042532148192453,
+    "actual_max_bond_length_pt": 14.042532148192485,
+    "line_width_pt": 0.6,
+    "font_size_pt": 10,
+    "font": "Arial",
+    "multiple_bond_offset": 0.18,
+    "method": "rdMolDraw2D.DrawMoleculeACS1996"
+  },
+  "compounds": [
+    {
+      "number": 1,
+      "id": "D06f130eb01ce",
+      "Ar": "5,6-디플루오로피리딘-3-일",
+      "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H25F2N3O3",
+      "MW": 393.434,
+      "source_and_mol_stereo_match": true,
+      "cap_connectivity_match": true,
+      "drawing": {
+        "configured_bond_length_pt": 14.4,
+        "actual_mean_bond_length_pt": 14.125973283350389,
+        "actual_min_bond_length_pt": 14.125973283350373,
+        "actual_max_bond_length_pt": 14.1259732833504,
+        "line_width_pt": 0.6,
+        "font_size_pt": 10,
+        "font": "Arial",
+        "multiple_bond_offset": 0.18,
+        "method": "rdMolDraw2D.DrawMoleculeACS1996"
+      }
+    },
+    {
+      "number": 2,
+      "id": "De3f21a808b86",
+      "Ar": "5-시아노피리딘-2-일",
+      "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(C#N)cn2)CCCC1",
+      "CIP": "S",
+      "formula": "C21H26N4O3",
+      "MW": 382.464,
+      "source_and_mol_stereo_match": true,
+      "cap_connectivity_match": true,
+      "drawing": {
+        "configured_bond_length_pt": 14.4,
+        "actual_mean_bond_length_pt": 13.960814451948217,
+        "actual_min_bond_length_pt": 13.960814451948199,
+        "actual_max_bond_length_pt": 13.960814451948238,
+        "line_width_pt": 0.6,
+        "font_size_pt": 10,
+        "font": "Arial",
+        "multiple_bond_offset": 0.18,
+        "method": "rdMolDraw2D.DrawMoleculeACS1996"
+      }
+    },
+    {
+      "number": 3,
+      "id": "C4_py_5F_3",
+      "Ar": "5-플루오로피리딘-3-일",
+      "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cncc(F)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H26FN3O3",
+      "MW": 375.444,
+      "source_and_mol_stereo_match": true,
+      "cap_connectivity_match": true,
+      "drawing": {
+        "configured_bond_length_pt": 14.4,
+        "actual_mean_bond_length_pt": 14.125973283350387,
+        "actual_min_bond_length_pt": 14.125973283350362,
+        "actual_max_bond_length_pt": 14.1259732833504,
+        "line_width_pt": 0.6,
+        "font_size_pt": 10,
+        "font": "Arial",
+        "multiple_bond_offset": 0.18,
+        "method": "rdMolDraw2D.DrawMoleculeACS1996"
+      }
+    },
+    {
+      "number": 4,
+      "id": "C4_py_6Cl_3",
+      "Ar": "6-클로로피리딘-3-일",
+      "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(Cl)nc2)CCCC1",
+      "CIP": "S",
+      "formula": "C20H26ClN3O3",
+      "MW": 391.899,
+      "source_and_mol_stereo_match": true,
+      "cap_connectivity_match": true,
+      "drawing": {
+        "configured_bond_length_pt": 14.4,
+        "actual_mean_bond_length_pt": 13.960814451948218,
+        "actual_min_bond_length_pt": 13.960814451948181,
+        "actual_max_bond_length_pt": 13.960814451948238,
+        "line_width_pt": 0.6,
+        "font_size_pt": 10,
+        "font": "Arial",
+        "multiple_bond_offset": 0.18,
+        "method": "rdMolDraw2D.DrawMoleculeACS1996"
+      }
+    },
+    {
+      "number": 5,
+      "id": "D04de432f1ced",
+      "Ar": "3-클로로-4-플루오로페닐",
+      "smiles": "CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2ccc(F)c(Cl)c2)CCCC1",
+      "CIP": "S",
+      "formula": "C21H26ClFN2O3",
+      "MW": 408.901,
+      "source_and_mol_stereo_match": true,
+      "cap_connectivity_match": true,
+      "drawing": {
+        "configured_bond_length_pt": 14.4,
+        "actual_mean_bond_length_pt": 14.114415360300438,
+        "actual_min_bond_length_pt": 14.114415360300423,
+        "actual_max_bond_length_pt": 14.114415360300455,
+        "line_width_pt": 0.6,
+        "font_size_pt": 10,
+        "font": "Arial",
+        "multiple_bond_offset": 0.18,
+        "method": "rdMolDraw2D.DrawMoleculeACS1996"
+      }
+    }
+  ],
+  "pdf_checks": {
+    "page_count": 3,
+    "raster_images_in_pdf": 0,
+    "full_size_visual_review": "PASS: all three pages",
+    "two_thirds_visual_review": "PASS: series page 2",
+    "stereocentre_and_caps": "5/5 source-to-MOL roundtrips and independent cap queries PASS"
+  }
+}
