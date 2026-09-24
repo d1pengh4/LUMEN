@@ -682,3 +682,26 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   checkpointed resume lossless. Transient classifier hardened: 404/401,
   TimeoutError, closed-WS, SSLEOFError. Detail:
   `research-log/2026-09-24-benchmark-v3-complete-gate-pass.md`.
+
+
+## G3 REPLICATED-MD COMPLETE — makeable series is MARGINAL (2026-09-24)
+- Replicated MD (3 seeds, 1 ns, 100ps NVT+500ps NPT, gnina dock, OpenCL/T4) on the
+  v3-selected makeable α-ketoamide shortlist + matched anchors. 24/24 verified.
+- **Protocol validated (controls in expected tiers):** L1 median max **2.51 STABLE**,
+  R2_genus **3.29 MARGINAL**, S1_synth **4.75 FAIL/DRIFT** (seed 6.13). Correct
+  ordering L1 < R2 ≈ candidates < S1 → candidate verdicts trustworthy.
+- **All 5 makeable candidates MARGINAL, none STABLE:** D06 3.54 (best/tightest),
+  De3 3.88, C4_py_5F_3 4.02, C4_py_6Cl_3 4.05, D04 4.60 (marginal→fail boundary).
+  They stay pocket-bound but relax ~3.5–4.6 Å from the docked pose, clustering with
+  R2 (marginal), not L1 (stable). Consistent with modest predicted potency.
+- **Decision gate = LIMITED / plateau (not STRONG):** no makeable + MD-stable +
+  high-affinity lead exists; ≥7.0 currency is uncalibrated (v3). NOT a hard fail —
+  a novel, catalog-routable (shared 4-step, chiral-pool) α-ketoamide genus that
+  MD-holds at the marginal level (R2-class) and stays bound. Defensible as "worth an
+  experimental FKBP12-binding look with an MD-marginal caveat"; D06 is the best pick.
+- Decisive gates remain experimental & unknown: FKBP12 binding, BMP function,
+  calcineurin/NFAT, FKBP12.6 selectivity, ADMET.
+- Infra: 4 MD bugs fixed (MMFF cap, gnina CUDA-12 on CUDA-13 VMs, stdout-loss result
+  recovery, hung-exec force-kill) + supervisor hardening; checkpointed resume kept
+  24/24 lossless across repeated session drops. Detail:
+  `research-log/2026-09-24-md-campaign-results.md`; `results/md/2026-09-24-campaign/`.
