@@ -6,6 +6,19 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
+- **G3 REPLICATED-MD COMPLETE (2026-09-24).** 24/24 runs; controls validate the
+  protocol (L1 2.51 STABLE, R2 3.29 MARGINAL, S1 4.75 FAIL — correct tiers).
+  **All 5 makeable α-ketoamide candidates MARGINAL, none STABLE** (D06 3.54 best →
+  D04 4.60 boundary): pocket-bound but relax ~3.5–4.6 Å from docked pose, R2-class
+  not L1-class. **Decision gate = LIMITED/plateau** (no makeable+stable+high-affinity
+  lead; ≥7.0 uncalibrated per v3) — not a hard fail: a novel catalog-routable genus
+  worth an experimental FKBP12-binding look with an MD-marginal caveat (D06 best).
+  Session released, supervisor down, cron/monitor retired. Detail:
+  `research-log/2026-09-24-md-campaign-results.md`.
+  **Next justified step:** G7 selectivity structural analysis (FKBP12 vs FKBP12.6
+  Trp59/Ile90 handles) on the makeable series — GPU-free — to finish the Layer-1
+  computational package; then wet-lab handoff (the decisive, off-keyboard gates).
+
 - **BENCHMARK-V3 COMPLETE — GATE PASS (2026-09-24).** 29/29 verified;
   `gpu_evidence/decision.json`: Spearman rho **0.512** (n=140, p 1e-10), 95% CI
   **[0.373, 0.629]** → predeclared gate (rho>=0.30 & lower CI>0) **PASS**. GNINA
