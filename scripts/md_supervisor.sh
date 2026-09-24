@@ -12,12 +12,12 @@ CX="src/generation/colabx.sh"
 mkdir -p "$OUT"
 
 done_count(){ grep -l "===MD_RESULT_END===" "$OUT"/*_1ns.log 2>/dev/null | wc -l | tr -d ' '; }
-session_alive(){ timeout 70 bash "$CX" sessions 2>&1 | grep -q "\[$SESS\]"; }
+session_alive(){ timeout -k 20 70 bash "$CX" sessions 2>&1 | grep -q "\[$SESS\]"; }
 env_ready(){
   # Grep an explicit success marker in the OUTPUT — the exec return code does not
   # reliably reflect a remote failure (e.g. a fresh VM missing /content/bin/micromamba).
   local out
-  out=$(timeout 120 bash "$CX" exec -s "$SESS" --timeout 100 2>&1 <<'PY'
+  out=$(timeout -k 20 120 bash "$CX" exec -s "$SESS" --timeout 100 2>&1 <<'PY'
 import os, subprocess
 if not os.path.exists("/content/bin/micromamba"):
     print("ENV_MISSING"); raise SystemExit(0)
@@ -36,7 +36,7 @@ while [ "$(done_count)" -lt 24 ]; do
     echo "[sup] session down -> allocate $(date '+%T')"
     ok=0
     for a in $(seq 1 40); do
-      out=$(timeout 260 bash "$CX" new -s "$SESS" --gpu T4 2>&1)
+      out=$(timeout -k 20 260 bash "$CX" new -s "$SESS" --gpu T4 2>&1)
       # break on the READY banner OR if the named session is now actually present
       # (a prior attempt may have created it without us parsing the banner).
       if echo "$out" | grep -q "Session READY" || session_alive; then ok=1; break; fi
@@ -48,8 +48,8 @@ while [ "$(done_count)" -lt 24 ]; do
   # 2) ensure env (re-upload + setup on a fresh VM)
   if ! env_ready; then
     echo "[sup] env not ready -> upload + setup $(date '+%T')"
-    timeout 120 bash "$CX" upload src/md/colab_md.py /content/colab_md.py -s "$SESS" >/dev/null 2>&1
-    timeout 1750 bash "$CX" exec -s "$SESS" -f src/md/colab_md_setup.py --timeout 1700 > "$OUT/setup_$(date +%s).log" 2>&1
+    timeout -k 20 120 bash "$CX" upload src/md/colab_md.py /content/colab_md.py -s "$SESS" >/dev/null 2>&1
+    timeout -k 20 1750 bash "$CX" exec -s "$SESS" -f src/md/colab_md_setup.py --timeout 1700 > "$OUT/setup_$(date +%s).log" 2>&1
     if ! grep -q "===SETUP_OK===" "$OUT"/setup_*.log 2>/dev/null; then
       echo "[sup] setup failed; retry next cycle"; sleep 30; continue
     fi

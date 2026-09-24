@@ -28,7 +28,7 @@ while IFS=$'\t' read -r name smi; do
     fi
     echo "RUN  $name seed=$seed  $(date '+%H:%M:%S')"
     res="/content/mdres/${name}_seed${seed}.txt"
-    timeout 3000 bash src/generation/colabx.sh exec -s "$SESS" --timeout 2900 <<PYEOF > "$log" 2>&1
+    timeout -k 30 1800 bash src/generation/colabx.sh exec -s "$SESS" --timeout 1500 <<PYEOF > "$log" 2>&1
 import subprocess, time
 t0=time.time()
 r=subprocess.run(["/content/bin/micromamba","run","-p","/content/mm/envs/md","python",
