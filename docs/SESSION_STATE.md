@@ -14,6 +14,13 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
   아웃리치 발송 + 변리사 선임 + D06 실물 합성·결합/선택성 시험 (POST_FILING_PLAN Track B).
   Disclosure: private outreach OK now; broad public disclosure only after 변리사 확인.
 
+- **OUTREACH KIT READY (2026-10-03).** `docs/outreach/` + `docs/outreach/mailmerge/`:
+  개인화 메일머지 템플릿(국/영) + 1페이지 요약(출원번호 반영) + CRO 브리프(SA 2.98–3.25).
+  타깃 명단 `targets_seed.csv` = **24명 이메일 검증(공식/교신저자 출처, 추측 없음) + 1 미확인**;
+  한국 6(김인준·진석원·홍승우·장성아·박준빈·김대희) + 국제 18(FKBP 화학 Hausch·Jun Liu·Schreiber;
+  PAH/BMP Spiekerkoetter·Morrell·Paul Yu·Hata·ten Dijke·Rabinovitch·Schermuly·Chan·Humbert·Austin·
+  Stenmark·Pullamsetti·Seeger·Aldred; 유전 Gräf). 발송은 사용자 본인 계정, 하루 15–25통 배치.
+
 - **PATENT DRAWINGS — ACS 1996 (2026-09-24).** User prioritized accurate figures using academic/industry practice. New 3-page vector PDF + SVG/MOL in `docs/patent/도면_ACS1996_20260924/`, mirrored to `출원자료_D06/02_도면/ACS1996_20260924/`. Official RDKit ACS mode + Arial (ChemDraw not installed); all 5 structures/stereocentres validated, full-size and reduced proof reviewed. This figure task does not close outstanding chemistry/IP evidence issues. No GPU job launched/changed; active job status not rechecked. Next: reconcile/insert these figures into the chosen specification. See `research-log/2026-09-24-patent-drawings-acs.md`.
 
 - **CYCLE-5 (di-cap) NEGATIVE → PLATEAU CONFIRMED (2026-09-24).** Bounded cycle
