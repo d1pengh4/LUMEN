@@ -6,10 +6,10 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
-- **PROVISIONAL FILED → PRIORITY SECURED (2026-10-02).** KR 임시명세서 출원 접수 완료
-  (출원인=미성년자 본인 / 법정대리인=부모). Priority date secured. 출원번호·출원일은
-  접수증으로 확정 대기 → `docs/patent/FILING_RECORD.md` (D0 가정 2026-10-02; 3대 마감일
-  해외/PCT 2027-10-02, 정식 청구범위 2027-12-02 계산해 둠). This flips the program to
+- **PROVISIONAL FILED → PRIORITY SECURED (출원일 2026-09-29).** KR 임시명세서 출원
+  **10-2026-0186259** (출원인=미성년자 본인 / 법정대리인=부모). Priority date secured →
+  `docs/patent/FILING_RECORD.md` (D0 2026-09-29; 3대 마감일 해외/PCT **2027-09-29**,
+  정식 청구범위 **2027-11-29**). This flips the program to
   **Layer 3 (experimental)**: outreach materials ready (`docs/outreach/`), next = 교수/CRO
   아웃리치 발송 + 변리사 선임 + D06 실물 합성·결합/선택성 시험 (POST_FILING_PLAN Track B).
   Disclosure: private outreach OK now; broad public disclosure only after 변리사 확인.
