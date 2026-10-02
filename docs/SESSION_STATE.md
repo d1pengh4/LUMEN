@@ -6,6 +6,14 @@ Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md
 
 ## NOW
 
+- **PROVISIONAL FILED → PRIORITY SECURED (2026-10-02).** KR 임시명세서 출원 접수 완료
+  (출원인=미성년자 본인 / 법정대리인=부모). Priority date secured. 출원번호·출원일은
+  접수증으로 확정 대기 → `docs/patent/FILING_RECORD.md` (D0 가정 2026-10-02; 3대 마감일
+  해외/PCT 2027-10-02, 정식 청구범위 2027-12-02 계산해 둠). This flips the program to
+  **Layer 3 (experimental)**: outreach materials ready (`docs/outreach/`), next = 교수/CRO
+  아웃리치 발송 + 변리사 선임 + D06 실물 합성·결합/선택성 시험 (POST_FILING_PLAN Track B).
+  Disclosure: private outreach OK now; broad public disclosure only after 변리사 확인.
+
 - **PATENT DRAWINGS — ACS 1996 (2026-09-24).** User prioritized accurate figures using academic/industry practice. New 3-page vector PDF + SVG/MOL in `docs/patent/도면_ACS1996_20260924/`, mirrored to `출원자료_D06/02_도면/ACS1996_20260924/`. Official RDKit ACS mode + Arial (ChemDraw not installed); all 5 structures/stereocentres validated, full-size and reduced proof reviewed. This figure task does not close outstanding chemistry/IP evidence issues. No GPU job launched/changed; active job status not rechecked. Next: reconcile/insert these figures into the chosen specification. See `research-log/2026-09-24-patent-drawings-acs.md`.
 
 - **CYCLE-5 (di-cap) NEGATIVE → PLATEAU CONFIRMED (2026-09-24).** Bounded cycle
