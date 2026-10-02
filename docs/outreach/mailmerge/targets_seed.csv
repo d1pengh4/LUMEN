@@ -7,9 +7,9 @@ K_Korea,Injune Kim (김인준),KAIST 의과학대학원,injunek@kaist.ac.kr,"Sox
 K_Korea,Suk-Won Jin (진석원),GIST 생명과학부,sukwonjin@gist.ac.kr,"BMP 신호와 내피세포 이질성",verified,medicine.yale.edu/devbio (GIST 겸직)
 K_Korea,Sungwoo Hong (홍승우),KAIST 화학과,hongorg@kaist.ac.kr,"신약화학·화학생물학·전산신약설계(CADD)·합성",verified,chem.kaist.ac.kr/eng/faculty/view/id/36
 K_Korea,Sung-A Chang (장성아),삼성서울병원 순환기내과,elisabet.chang@gmail.com,"폐동맥고혈압 병인·병태생리·임상",verified,논문 교신저자 gmail — 발송 전 확인 권장
-K_Korea,Jun-Bean Park (박준빈),서울대학교병원 순환기내과,,"폐동맥고혈압 Sox17 유전 기전",todo,snuh.org (이메일 확인 필요)
+K_Korea,Jun-Bean Park (박준빈),서울대학교병원 순환기내과,jppark@snu.ac.kr,"폐동맥고혈압 Sox17 유전 기전 (Circ Res 2022)",verified,correspondence
 K_Korea,Jong-Min Song (송종민),서울아산병원 폐고혈압·정맥혈전센터,,"폐고혈압 임상",todo,amc.seoul.kr
-K_Korea,Dae-Hee Kim (김대희),서울아산병원 폐고혈압·정맥혈전센터,,"폐고혈압 임상 (대한폐고혈압학회)",todo,amc.seoul.kr
+K_Korea,Dae-Hee Kim (김대희),서울아산병원 심장내과,daehee74@amc.seoul.kr,"심장영상·판막·폐고혈압 임상 (대한폐고혈압학회)",verified,correspondence
 #
 # ───── 국제: PAH/BMP 생물학 (검증 티어 수행 가능) ─────
 A_PAH_BMP_biology,Edda Spiekerkoetter,Stanford University (Pulmonary),eddas@stanford.edu,"FK506가 FKBP12를 통해 BMPR2를 활성화·PAH 역전 (JCI 2013)",verified,profiles.stanford.edu/edda-spiekerkoetter
@@ -23,9 +23,9 @@ A_PAH_BMP_biology,Stephen Y. Chan,University of Pittsburgh (VMI),chansy@pitt.edu
 A_PAH_BMP_biology,Marc Humbert,Université Paris-Saclay / AP-HP Bicêtre,marc.humbert@aphp.fr,"PAH 임상·중개연구 (프랑스 레퍼런스 센터)",verified,corresponding author
 A_PAH_BMP_biology,Eric D. Austin,Vanderbilt University (VUMC),eric.austin@vumc.org,"PAH 유전(BMPR2)·소아",verified,pediatrics.vumc.org/person/eric-d-austin-md-msci
 A_PAH_BMP_biology,Kurt Stenmark,University of Colorado Anschutz,kurt.stenmark@cuanschutz.edu,"PAH 폐혈관 리모델링·RV",verified,som.cuanschutz.edu/Profiles/Faculty/Profile/15570
-A_PAH_BMP_biology,Micheala A. Aldred,Indiana University School of Medicine,,"PAH 유전(BMPR2/SMAD9)·miRNA",todo,medicine.iu.edu/faculty/38081/aldred-micheala
+A_PAH_BMP_biology,Micheala A. Aldred,Indiana University School of Medicine,maaldred@iu.edu,"PAH 유전(BMPR2/SMAD9)·miRNA",verified,correspondence
 A_PAH_BMP_biology,Soni Savai Pullamsetti,MPI Heart & Lung Research (Bad Nauheim),soni.pullamsetti@mpi-bn.mpg.de,"PAH 폐 리모델링·전사조절",verified,corresponding author (Giessen 대체: Soni.savai@innere.med.uni-giessen.de)
-A_PAH_BMP_biology,Werner Seeger,Justus Liebig Univ Giessen / MPI-HLR,,"폐 발생·리모델링·PAH (DZL 의장)",todo,mpi-hlr.de (werner.seeger@… 확인)
+A_PAH_BMP_biology,Werner Seeger,Justus Liebig Univ Giessen / MPI-HLR,werner.seeger@innere.med.uni-giessen.de,"폐 발생·리모델링·PAH (DZL 의장)",verified,correspondence (ugmlc.de 대체)
 #
 # ───── 국제: FKBP/이뮤노필린 화학·구조 ─────
 B_FKBP_chem_structure,Felix Hausch,TU Darmstadt,felix.hausch@tu-darmstadt.de,"선택적 FKBP 리간드 메디시널 케미스트리",verified,chemie.tu-darmstadt.de/hausch
