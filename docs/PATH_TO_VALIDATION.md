@@ -6,6 +6,14 @@ program (goal = real drug / company, not just a paper). Grounded in project resu
 would refine. Candidates are validated *hypotheses*, not confirmed binders.
 Last updated: 2026-07-10.
 
+> ⚠️ **현황 업데이트 (2026-10-02).** 아래 §2의 리드 L1/L2/L3는 **D06 피벗 이전**의 것이다.
+> 현재 선도 후보는 **D06**(+ 5종 α-케토아미드 genus)이며, 계산 파이프라인은 cycle-5에서
+> **plateau(음성) 확정**됐다: makeable 계열은 MD MARGINAL, 선택성 Trp59-only(Ile90 미접촉).
+> **임시특허 출원 완료(우선일 확보).** 실제 wet-lab 핸드오프의 정본은
+> `docs/outreach/D06_합성_시험_브리프.md`(구조·SMILES·4단계 경로·SA 2.98–3.25·검증 캐스케이드)이며,
+> 아래 §4 검증 캐스케이드(결합 → 비면역억제 + FKBP12.6 → BMP)의 **골격은 그대로 유효**하다.
+> 만들 화합물만 L3/L2 → **D06**으로 읽을 것.
+
 ## 0. Thesis in one paragraph
 FK506 activates the BMP/BMPR2 axis (relevant to PAH) via FKBP12 but is immunosuppressive
 because its effector arm recruits calcineurin. We designed de novo small molecules that
