@@ -1,0 +1,14 @@
+group,prof_name,institution,email,hook,status,notes
+# ── 사용법: email은 각 교수 공식 faculty 페이지에서 직접 확인해 채울 것(지어내지 말 것).
+# ── prof_name·institution·연구분야는 조사 기반 "후보"이며 발송 전 현직·소속을 반드시 재확인.
+# ── hook = 메일 1문장에 넣을 그 교수의 연구 참조. status: todo/verified/sent/replied.
+A_PAH_BMP_biology,Edda Spiekerkoetter,Stanford University (Pulmonary),,"FK506가 FKBP12를 통해 BMPR2를 활성화·PAH를 역전시킨 연구 (JCI 2013)",todo,분야 최적합 — 검증 티어 수행 가능 랩
+A_PAH_BMP_biology,Marlene Rabinovitch,Stanford University,,"PAH 폐혈관 리모델링 기전",todo,JCI 2013 공동
+A_PAH_BMP_biology,Nicholas W. Morrell,University of Cambridge,,"BMPR2/BMP9 생물학과 PAH",todo,BMP-PAH 핵심 연구자
+A_PAH_BMP_biology,Paul B. Yu,Harvard Medical School / Brigham & Women's,,"BMP 신호 소분자 조절제(LDN 계열) 개발",todo,BMP 소분자 화학생물학 — 매우 관련
+A_PAH_BMP_biology,Akiko Hata,UC San Francisco,,"BMP/TGF-β 신호 조절",todo,
+A_PAH_BMP_biology,Peter ten Dijke,Leiden University Medical Center,,"BMP/TGF-β 수용체 신호",todo,
+B_FKBP_chem_structure,Felix Hausch,TU Darmstadt,,"선택적 FKBP 리간드 메디시널 케미스트리",todo,FKBP 리간드 합성·선택성 전문 — 매우 관련
+B_FKBP_chem_structure,Stuart L. Schreiber,Harvard University / Broad Institute,,"이뮤노필린 화학생물학·합성 FKBP 리간드(SLF)",todo,FKBP 리간드 설계 선구
+C_PAH_translational,Marc Humbert,Université Paris-Saclay,,"PAH 임상·중개연구",todo,임상 관점
+C_PAH_translational,Stefan Gräf,University of Cambridge,,"PAH 유전체·BMPR2 변이",todo,유전학 관점
