@@ -3,19 +3,19 @@ group,prof_name,institution,email,hook,status,source
 # 발송 전 각 교수 현직·소속·주소 재확인 권장. source = 확인/프로필 URL. K_Korea = 국내(한국어 발송 가능).
 #
 # ───── 한국 (국내, 한국어로 접촉 가능) ─────
-K_Korea,Injune Kim (김인준),KAIST 의과학대학원,injunek@kaist.ac.kr,"Sox/Notch 혈관생물학·폐동맥고혈압 모델 (SNU 공동연구)",verified,pure.kaist.ac.kr/en/persons/injune-kim
+K_Korea,Injune Kim (김인준),KAIST 의과학대학원,injunek@kaist.ac.kr,"Sox/Notch 혈관생물학·폐동맥고혈압 모델 (SNU 공동연구)",sent(2026-10-03),pure.kaist.ac.kr/en/persons/injune-kim
 K_Korea,Suk-Won Jin (진석원),GIST 생명과학부,sukwonjin@gist.ac.kr,"BMP 신호와 내피세포 이질성",verified,medicine.yale.edu/devbio (GIST 겸직)
-K_Korea,Sungwoo Hong (홍승우),KAIST 화학과,hongorg@kaist.ac.kr,"신약화학·화학생물학·전산신약설계(CADD)·합성",verified,chem.kaist.ac.kr/eng/faculty/view/id/36
+K_Korea,Sungwoo Hong (홍승우),KAIST 화학과,hongorg@kaist.ac.kr,"신약화학·화학생물학·전산신약설계(CADD)·합성",sent(2026-10-03),chem.kaist.ac.kr/eng/faculty/view/id/36
 K_Korea,Sung-A Chang (장성아),삼성서울병원 순환기내과,elisabet.chang@gmail.com,"폐동맥고혈압 병인·병태생리·임상",verified,논문 교신저자 gmail — 발송 전 확인 권장
-K_Korea,Jun-Bean Park (박준빈),서울대학교병원 순환기내과,jppark@snu.ac.kr,"폐동맥고혈압 Sox17 유전 기전 (Circ Res 2022)",verified,correspondence
+K_Korea,Jun-Bean Park (박준빈),서울대학교병원 순환기내과,jppark@snu.ac.kr,"폐동맥고혈압 Sox17 유전 기전 (Circ Res 2022)",sent(2026-10-03),correspondence
 K_Korea,Jong-Min Song (송종민),서울아산병원 폐고혈압·정맥혈전센터,,"폐고혈압 임상",todo,amc.seoul.kr
 K_Korea,Dae-Hee Kim (김대희),서울아산병원 심장내과,daehee74@amc.seoul.kr,"심장영상·판막·폐고혈압 임상 (대한폐고혈압학회)",verified,correspondence
 #
 # ───── 국제: PAH/BMP 생물학 (검증 티어 수행 가능) ─────
-A_PAH_BMP_biology,Edda Spiekerkoetter,Stanford University (Pulmonary),eddas@stanford.edu,"FK506가 FKBP12를 통해 BMPR2를 활성화·PAH 역전 (JCI 2013)",verified,profiles.stanford.edu/edda-spiekerkoetter
+A_PAH_BMP_biology,Edda Spiekerkoetter,Stanford University (Pulmonary),eddas@stanford.edu,"FK506가 FKBP12를 통해 BMPR2를 활성화·PAH 역전 (JCI 2013)",sent(2026-10-03),profiles.stanford.edu/edda-spiekerkoetter
 A_PAH_BMP_biology,Marlene Rabinovitch,Stanford University,marlener@stanford.edu,"PAH 폐혈관 리모델링·우심 기능",verified,med.stanford.edu/profiles/marlene-rabinovitch
-A_PAH_BMP_biology,Nicholas W. Morrell,University of Cambridge,nwm23@cam.ac.uk,"BMPR2/BMP9 생물학과 PAH",verified,cardiovascular.cam.ac.uk/directory/nmorrell
-A_PAH_BMP_biology,Paul B. Yu,Harvard Medical School / MGH-BWH,pbyu@mgh.harvard.edu,"BMP 신호 소분자 조절제(LDN 계열)",verified,cvrc.massgeneral.org
+A_PAH_BMP_biology,Nicholas W. Morrell,University of Cambridge,nwm23@cam.ac.uk,"BMPR2/BMP9 생물학과 PAH",sent(2026-10-03),cardiovascular.cam.ac.uk/directory/nmorrell
+A_PAH_BMP_biology,Paul B. Yu,Harvard Medical School / MGH-BWH,pbyu@mgh.harvard.edu,"BMP 신호 소분자 조절제(LDN 계열)",sent(2026-10-03),cvrc.massgeneral.org
 A_PAH_BMP_biology,Akiko Hata,UC San Francisco (CVRI),akiko.hata@ucsf.edu,"BMP/TGF-β 혈관 항상성·IPAH",verified,cvri.ucsf.edu/people/akiko-hata-phd
 A_PAH_BMP_biology,Peter ten Dijke,Leiden University Medical Center,p.ten_dijke@lumc.nl,"BMP/TGF-β 수용체·SMAD 신호",verified,universiteitleiden.nl/en/staffmembers/peter-ten-dijke
 A_PAH_BMP_biology,Ralph Schermuly,Justus Liebig University Giessen,Ralph.Schermuly@innere.med.uni-giessen.de,"PAH 폐혈관 약리·우심 비대",verified,ilh-giessen.de
@@ -28,8 +28,8 @@ A_PAH_BMP_biology,Soni Savai Pullamsetti,MPI Heart & Lung Research (Bad Nauheim)
 A_PAH_BMP_biology,Werner Seeger,Justus Liebig Univ Giessen / MPI-HLR,werner.seeger@innere.med.uni-giessen.de,"폐 발생·리모델링·PAH (DZL 의장)",verified,correspondence (ugmlc.de 대체)
 #
 # ───── 국제: FKBP/이뮤노필린 화학·구조 ─────
-B_FKBP_chem_structure,Felix Hausch,TU Darmstadt,felix.hausch@tu-darmstadt.de,"선택적 FKBP 리간드 메디시널 케미스트리",verified,chemie.tu-darmstadt.de/hausch
-B_FKBP_chem_structure,Jun O. Liu,Johns Hopkins University,jliu10@jh.edu,"FKBP/rapamycin 화학생물학·rapafucin 매크로사이클",verified,publichealth.jhu.edu
+B_FKBP_chem_structure,Felix Hausch,TU Darmstadt,felix.hausch@tu-darmstadt.de,"선택적 FKBP 리간드 메디시널 케미스트리",sent(2026-10-03),chemie.tu-darmstadt.de/hausch
+B_FKBP_chem_structure,Jun O. Liu,Johns Hopkins University,jliu10@jh.edu,"FKBP/rapamycin 화학생물학·rapafucin 매크로사이클",sent(2026-10-03),publichealth.jhu.edu
 B_FKBP_chem_structure,Stuart L. Schreiber,Harvard University / Broad Institute,stuart_schreiber@harvard.edu,"이뮤노필린·합성 FKBP 리간드(SLF) 화학생물학",verified,broadinstitute.org/bios/stuart-l-schreiber
 #
 # ───── 국제: PAH 중개/유전 ─────
