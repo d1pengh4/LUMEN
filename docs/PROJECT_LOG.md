@@ -2,7 +2,7 @@
 
 Purpose: single chronological record of every step with exact numbers, for the
 paper and for the record. Authoritative summary; per-step detail lives in
-`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-09-03.
+`docs/research-log/*` and `docs/decisions/*`. Last updated: 2026-11-01.
 
 Project: AI de novo design of a non-immunosuppressive small-molecule activator of
 the BMP/BMPR2 axis (via FKBP12) for pulmonary arterial hypertension (PAH).
@@ -720,3 +720,52 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   fresh test.** Decisive next move = experimental (wet-lab FKBP12 binding on D06);
   Ile90 needs a non-cap scaffold change (future). Detail:
   `research-log/2026-09-24-cycle5-dicap-negative.md`; `results/design/2026-09-15-cycle5/`.
+
+## 2026-11-01 — Current-status audit: MD completion and tier correction
+
+- Local campaign matrix check found **23/24**, not 24/24, complete planned
+  MD result blocks. `S1_synth_seed202_1ns.log` has a TimeoutError/no result.
+  Extra `D04_seed42_1ns.log` is outside the named 8-member campaign matrix;
+  the supervisor counts completed globs rather than member/seed identities.
+  Existing "24/24 verified" and fully replicated-control PASS claims above
+  are superseded. No missing measurement was accepted as passed.
+- Completed planned logs report **1 ns / pilot**, not a 2 ns production run.
+  Candidates: **4 MARGINAL + D04de432f1ced FAIL/DRIFT (median max 4.59 Å)**;
+  none STABLE. D06 remains 3/3, median max **3.54 Å**, MARGINAL. The prior
+  "all 5 MARGINAL" wording is superseded. S1 has 2/3 results; its full
+  replicated-control assessment remains incomplete. Thresholds unchanged.
+- v3 stored decision unchanged: rho **0.511966**, n=140, CI
+  **[0.373467, 0.629148]**, ranking PASS; supervisor complete/released.
+  full_project_passes remains **0**. Binding, BMP function, calcineurin/NFAT,
+  FKBP12.6 selectivity and full ADMET remain unknown.
+- Outreach tracker records **8 sent on 2026-10-03, 16 verified, 1 todo**;
+  no reply/meeting outcome recorded; mailbox not inspected. Filing record
+  locally states KR **10-2026-0186259**, D0 **2026-09-29** (not independently
+  checked against an official receipt in this audit).
+- Current Colab CLI account lists only **v2b / L4**, purpose unknown;
+  no `lumen-*` session listed or matching local LUMEN supervisor/watcher
+  observed. Other accounts and remote processes unchecked. No GPU launch,
+  session modification, code/model/gate change, or external contact.
+- Next: correct matrix-based MD counting and investigate S1 seed 202;
+  advance D06 chemistry review/experimental handoff with actual outreach
+  replies when available. No blind generation.
+- Evidence: `results/analysis/2026-11-01-status-audit/audit.json`;
+  detail: `research-log/2026-11-01-current-status-audit.md`.
+
+## 2026-12-06 — G3 replicated-MD matrix completed (23/24 → 24/24)
+
+- Recovered the missing `S1_synth` seed 202 run flagged by the 2026-11-01
+  audit (prior client-side `TimeoutError`, no result marker). New T4 session
+  (`lumen-md3`), resume-safe sweep ran only the missing run (548 s), session
+  released immediately after.
+- **S1_synth (fail-control anchor) is now 3/3: median max RMSD 6.13 Å**
+  (seeds 3.36 / 6.13 / 8.11), verdict **FAIL/DRIFT** — corrects the prior
+  2/3-seed value (4.745 Å), which understated drift by missing the worst seed
+  (202, 8.11 Å). Matches the script's own design expectation (~6.0).
+- **Full replicated-control gate now genuinely complete, correct ordering:**
+  L1 (STABLE, 2.51) < R2_genus (MARGINAL, 3.29) ≈ candidates (MARGINAL,
+  3.54–4.59, D06 best) < S1_synth (FAIL, 6.13). No candidate reaches STABLE;
+  **D06 remains the best makeable candidate.** Decision gate unchanged:
+  LIMITED/plateau. This closes an integrity gap, not a new biological result.
+- FKBP12 binding, BMP function, calcineurin/NFAT, FKBP12.6 selectivity, ADMET
+  remain unmeasured. Detail: `research-log/2026-12-06-md-matrix-completion.md`.

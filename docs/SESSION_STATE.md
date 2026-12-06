@@ -1,10 +1,54 @@
 # Current session state
 
-Updated: 2026-09-22 (benchmark-v3 resumed under Claude Code after a T4-exhaustion pause). Master roadmap: `docs/ROADMAP.md` (v3, single source of truth).
+Updated: 2026-12-06 (recovered the missing G3 MD run; replicated-control gate now complete). Master roadmap: `docs/ROADMAP.md` (v3, single source of truth).
 Governing method (Layer 2): `DEVELOPMENT_STRATEGY.md`. Forward plan: `docs/MEGAPLAN.md`.
 Pre-2026-09-13 session layers: `research-log/2026-09-12-session-state-archive.md`.
 
 ## NOW
+
+- **CURRENT STATE (2026-12-06; supersedes conflicting entries below).**
+  Program remains **LIMITED / computational plateau**, **full_project_passes = 0**.
+  D06 is still an experimental hypothesis, not an experimentally validated lead.
+  Benchmark-v3 decision unchanged: ranking PASS, rho **0.511966**, n=140, 95% CI
+  **[0.373467, 0.629148]**.
+- **MD MATRIX NOW COMPLETE (24/24).** Recovered `S1_synth` seed 202 (new T4
+  session `lumen-md3`, resume-safe sweep ran only the missing run, session
+  released after). **S1_synth (fail anchor) is now 3/3: median max RMSD
+  6.13 Å** (seeds 3.36/6.13/8.11), FAIL/DRIFT — corrects the prior 2/3-seed
+  value (4.745 Å), which was missing exactly the worst seed. Full replicated-
+  control gate is now genuinely complete with correct ordering: **L1 STABLE
+  2.51 < R2_genus MARGINAL 3.29 ≈ candidates MARGINAL 3.54–4.59 < S1_synth FAIL
+  6.13.** Candidate tiers unchanged: **D06f130eb01ce 3.54 (best, MARGINAL),
+  De3f21a808b86 3.88, C4_py_5F_3 4.02, C4_py_6Cl_3 4.05 (all MARGINAL),
+  D04de432f1ced 4.59 (FAIL/DRIFT)**; none STABLE. The stray `D04_seed42_1ns.log`
+  (outside the named matrix) is pre-existing clutter, untouched.
+  Sources: `results/md/2026-09-24-campaign/md_summary.json`;
+  `research-log/2026-12-06-md-matrix-completion.md`.
+- **OUTREACH:** tracker has **8 sent (2026-10-03), 16 verified but not marked sent,
+  1 todo**, 25 targets. No reply/meeting result recorded; mailbox not inspected,
+  so actual reply status is unknown. First-batch send is already recorded.
+  Source: `docs/outreach/mailmerge/targets_seed.csv`; latest commit `eb9ec47`.
+  Filing locally recorded as KR **10-2026-0186259**, D0 **2026-09-29**;
+  receipt and legal deadlines not independently verified in this audit.
+- **LIVE RESOURCES (2026-12-06):** `lumen-md3` T4 session was allocated for
+  the S1-seed-202 recovery and released immediately after
+  (`colabx.sh sessions` now reports no active sessions again). Frugal-GPU
+  discipline maintained: upload → setup → run only the missing job → stop.
+- **NEXT EXECUTABLE STEP:** MD bookkeeping gap (S1 seed 202) is now resolved —
+  no further relaunch needed for this campaign. Remaining computationally
+  "free" items not yet run: G5 (AlphaFold3 complex, optional/no gate), G6
+  (MM-GBSA cross-check, optional). Separately: incorporate user-held outreach
+  replies into the tracker, and advance D06 chemistry review/synthesis and
+  binding-assay planning (off-keyboard). FKBP12 binding, BMP, calcineurin/NFAT,
+  FKBP12.6 selectivity and full ADMET remain unknown; proposed routes are not
+  validated synthesis. No blind generation. Logs:
+  `docs/research-log/2026-11-01-current-status-audit.md`,
+  `docs/research-log/2026-12-06-md-matrix-completion.md`.
+  Session changes (2026-12-06): one T4 session run+released, MD log + summary
+  regenerated, PROJECT_LOG/SESSION_STATE/research-log updated. No models
+  retrained, no new candidates generated, no biological scores invented.
+
+## Historical entries (superseded where inconsistent with NOW)
 
 - **PROVISIONAL FILED → PRIORITY SECURED (출원일 2026-09-29).** KR 임시명세서 출원
   **10-2026-0186259** (출원인=미성년자 본인 / 법정대리인=부모). Priority date secured →
@@ -240,7 +284,7 @@ Tests: suite 65 PASS plus new diagnostic tests 3 PASS. Detail and next commands:
 Next: after complete GNINA export run supplemental analysis, then paired comparison
 with RF on identical identities/labels; freeze next justified validation.
 
-## Current objective
+## Historical objective (2026-09-17; superseded by NOW)
 
 Benchmark-v2 is COMPLETE and the control gate FAILED (AUC 0.55375 < 0.70;
 no advantage over descriptor baselines). The chosen post-failure path is a
@@ -266,7 +310,7 @@ cached rows. Minimal-queue export integration regression coverage
 and clean-clone artifact reproducibility remain unverified. The prior deep-audit session used no GPU. Benchmark-v2 is complete and released;
 see the newest resumption entry for v3 execution status.
 
-## Completed baseline (condensed)
+## Historical baseline (condensed; superseded where inconsistent with NOW)
 
 - Scorer map: smina pose-only (enrichment 0.455); RF triage (scaffold AUC 0.993,
   potency ρ 0.749, dual-AD `in_domain`); GNINA historical enrichment 0.799 / biased
@@ -279,7 +323,7 @@ see the newest resumption entry for v3 execution status.
 - Pending gates (unchanged): replicated MD, BMP/calcineurin/FKBP12.6 biology,
   full ADMET. Missing evidence stays "unknown", never a favorable score.
 
-## Resume procedure
+## Historical resume procedure (use NOW before any relaunch)
 
 Benchmark-v2 is COMPLETE (13/13); do not relaunch it. Benchmark-v3 uses
 `results/validation/2026-09-16-benchmark-v3/checkpointed_v1/` and dedicated
