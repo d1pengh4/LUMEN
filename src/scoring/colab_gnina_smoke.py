@@ -9,10 +9,38 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
+
+
+def gnina_env():
+    """gnina v1.3 links CUDA 12 runtime libs; some Colab VMs now default to
+    CUDA 13. Build LD_LIBRARY_PATH from the CUDA-12 nvidia pip wheels plus a
+    symlinked libnvToolsExt.so.1 (NVTX; absent from those wheels). No-op-safe when
+    the libs are already resolvable on the default path (e.g. older VM images).
+    Mirrors src/md/colab_md.py's _gnina_env (same underlying gnina binary)."""
+    import glob
+    env = dict(os.environ)
+    dirs = sorted({os.path.dirname(p) for p in
+                   glob.glob("/usr/local/lib/python*/dist-packages/nvidia/*/lib/*.so*")})
+    linkdir = "/content/cudalibs"
+    link = os.path.join(linkdir, "libnvToolsExt.so.1")
+    if not os.path.exists(link):
+        found = (glob.glob("/root/.julia/artifacts/*/lib/libnvToolsExt.so*")
+                 + glob.glob("/usr/local/cuda*/lib64/libnvToolsExt.so*")
+                 + glob.glob("/usr/lib/x86_64-linux-gnu/libnvToolsExt.so*"))
+        if found:
+            os.makedirs(linkdir, exist_ok=True)
+            try:
+                os.symlink(found[0], link)
+            except FileExistsError:
+                pass
+    parts = [linkdir] + dirs + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else [])
+    env["LD_LIBRARY_PATH"] = ":".join(parts)
+    return env
 
 
 def checked_run(command, work, timeout=3000):
@@ -20,7 +48,7 @@ def checked_run(command, work, timeout=3000):
     log = work / "gnina.log"
     with log.open("w") as stream:
         subprocess.run(command, cwd=work, stdout=stream, stderr=subprocess.STDOUT,
-                       timeout=timeout, check=True)
+                       timeout=timeout, check=True, env=gnina_env())
 
 
 def prepare_inputs(data, work, seed):

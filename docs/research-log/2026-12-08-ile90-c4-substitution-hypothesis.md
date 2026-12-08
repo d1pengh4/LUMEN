@@ -68,14 +68,52 @@ hypothesis only**:
      not break the route. This is the first candidate in the project's history to
      pass both the Ile90-contact geometric screen AND retrosynthesis in the same
      molecule.
-2. GNINA rescoring (Colab) — not yet done; would confirm this isn't a
-   developability/affinity regression before treating it as a real next-generation
-   candidate.
-3. If GNINA holds up, this becomes the natural next-generation candidate for the
-   makeable series (first ever to geometrically address both selectivity handles
-   AND stay routable) — still requires the same experimental validation cascade
-   (Tier 1-2) as D06; does not change the program's LIMITED/plateau computational
-   status or reduce the need for wet-lab data.
+2. **GNINA rescoring — DONE (2026-12-08, Colab T4, 3 seeds: 42/101/202).**
+   New campaign `colab_gnina_ile90` (`src/config/gnina_campaigns.json` ->
+   `src/scoring/colab_gnina_ile90.py`), scoring D06_ctrl, D06_4MeS, D06_4MeR, the
+   L1 historical anchor, and aspirin together each run.
+
+   | molecule | seed42 | seed101 | seed202 | median |
+   |---|---:|---:|---:|---:|
+   | D06_ctrl | 6.828 | 6.751 | 6.769 | **6.77** (matches prior cycle-4 6.769/6.77 almost exactly) |
+   | D06_4MeS (Ile90 contact) | 7.071 | 7.196 | 7.412 | **7.23** |
+   | D06_4MeR (no Ile90 contact) | 6.734 | 7.096 | 7.329 | 7.10 |
+   | L1 (anchor, historical 7.21) | 6.542 | 6.721 | 6.924 | **6.72** |
+   | aspirin (neg ref) | 4.316 | 4.394 | 4.326 | 4.33 (consistent with historical ~4.5) |
+
+   **Encouraging, consistent signal:** D06_4MeS scores above D06_ctrl in all 3
+   seeds (median +0.46), and above D06_4MeR in all 3 seeds too (+0.34, +0.10,
+   +0.08 — real but narrowing). GNINA (which has no knowledge of the Ile90-contact
+   geometry) independently ranks the Ile90-contacting (S) isomer above the
+   non-contacting (R) isomer every time — a second, orthogonal signal agreeing
+   with the docking-based hypothesis, though the margin shrinks with seed and
+   should not be oversold.
+
+   **Important caveat — the L1 anchor did NOT reproduce its historical value.**
+   L1 scored 6.54-6.92 (median 6.72) here vs the established **7.21** from the
+   2026-07-02 HQ rescore, consistently low across all 3 seeds (not a single bad
+   draw). D06_ctrl and aspirin, by contrast, matched their historical values
+   closely. Likely cause: this ad-hoc VM had a freshly pip-installed RDKit
+   (2026.09.3), not the version-pinned/frozen environment the historical GNINA
+   campaigns used; L1 is a larger, more flexible multi-ring scaffold than D06,
+   so a different ETKDG conformer seed landing is more consequential for it.
+   **Consequence: absolute scores from this run are not directly comparable to
+   the historical ≥7.0 STOP-criterion currency** (which was already uncalibrated
+   per benchmark-v2/v3 — this adds a second, independent reason not to read
+   D06_4MeS's 7.07-7.41 as "clearing 7.0" in the historical sense). The
+   *within-run, same-environment* ordering (D06_4MeS > D06_4MeR > D06_ctrl) is
+   self-consistent and interpretable; the cross-run absolute comparison is not,
+   until re-run in a version-pinned environment matching the historical pipeline.
+3. This remains the natural next-generation candidate for the makeable series
+   (first ever to geometrically address both selectivity handles, stay
+   catalog-routable, AND show a consistent, orthogonal GNINA uplift) but the
+   evidence is layered with real caveats above — still requires the same
+   experimental validation cascade (Tier 1-2) as D06; does not change the
+   program's LIMITED/plateau computational status or reduce the need for
+   wet-lab data. Infra: fixed a project-wide gnina CUDA-12-on-CUDA-13-VM issue
+   in the shared `src/scoring/gnina_runtime.py` (mirrors the existing fix in
+   `src/md/colab_md.py`) -- benefits every `colab_gnina_*.py` script, not just
+   this one.
 
 Files: `results/selectivity/dock_ile90_explore/{*_dock.sdf, ile90_explore_contacts.csv,
 ile90_robustness.csv}`. Candidate SMILES recorded in-script

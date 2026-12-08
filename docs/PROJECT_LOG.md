@@ -785,8 +785,21 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   does not break the catalog route. (Fixed a stale pre-repo-move absolute path in
   `results/synthesis/aizynth/config_fast.yml` that was silently failing before
   this check could run.)
-- Scope: local-docking + retrosynthesis hypothesis only — not GNINA-scored, not
-  MD-tested, not a biological result. Does not change LIMITED/plateau status.
+- **GNINA rescoring done (Colab T4, 3 seeds): D06_4MeS beats D06_ctrl in all 3
+  seeds (median 7.23 vs 6.77) and beats the non-contacting D06_4MeR epimer in
+  all 3 (median 7.10)** — an orthogonal signal (GNINA knows nothing about the
+  Ile90 geometry) agreeing with the docking-based hypothesis, though the S>R
+  margin narrows with seed (+0.34, +0.10, +0.08).
+- **Caveat: the L1 historical anchor did not reproduce (6.54-6.92 here vs
+  established 7.21), consistently low across all 3 seeds** — likely a fresh
+  pip-installed RDKit (2026.09.3) vs the historical frozen/pinned environment.
+  D06_ctrl and aspirin matched their historical values fine. This means
+  absolute scores from this run are NOT comparable to the historical ≥7.0
+  currency (already uncalibrated per benchmark-v2/v3); only the within-run
+  ordering is trustworthy. Not GNINA-scored-and-confirmed in the historical
+  sense; not MD-tested; not a biological result. Does not change
+  LIMITED/plateau status. Fixed a project-wide gnina CUDA-12-on-CUDA-13-VM bug
+  in `src/scoring/gnina_runtime.py` (affects every `colab_gnina_*.py` script).
   Detail: `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
 
 ## 2026-12-08 — Outreach batch 2: 46 new contacts, 14/15 sent, 2/8 batch-1 replies found
