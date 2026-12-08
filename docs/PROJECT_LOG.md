@@ -769,3 +769,35 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   LIMITED/plateau. This closes an integrity gap, not a new biological result.
 - FKBP12 binding, BMP function, calcineurin/NFAT, FKBP12.6 selectivity, ADMET
   remain unmeasured. Detail: `research-log/2026-12-06-md-matrix-completion.md`.
+
+## 2026-12-08 — Ile90 selectivity hypothesis: first candidate to reach both handles AND stay routable
+
+- Mapped D06's docked-pose atoms against the FKBP12-unique selectivity handles
+  (Trp59, Ile90) and found the pipecolamide ring's **C4 position** — untouched by
+  every prior SAR cycle — is the closest atom to Ile90-CD1 (4.57 Å, just outside
+  the 4.5 Å contact cutoff).
+- Built 6 C4-substituted D06 analogs, docked locally (smina). **D06_4Me (S)-isomer
+  robustly contacts Ile90-CD1 (3.73–3.80 Å, 1 contact) across 3 docking seeds;**
+  the (R)-epimer does not (5.25–5.30 Å, 0/3) — a reproducible, stereospecific
+  signal, not a lucky pose. First candidate in project history to geometrically
+  address both FKBP12-vs-FKBP12.6 handles simultaneously.
+- **AiZynth route-check: still solved, 5 steps** (vs D06's 4) — the extra methyl
+  does not break the catalog route. (Fixed a stale pre-repo-move absolute path in
+  `results/synthesis/aizynth/config_fast.yml` that was silently failing before
+  this check could run.)
+- Scope: local-docking + retrosynthesis hypothesis only — not GNINA-scored, not
+  MD-tested, not a biological result. Does not change LIMITED/plateau status.
+  Detail: `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
+
+## 2026-12-08 — Outreach batch 2: 46 new contacts, 14/15 sent, 2/8 batch-1 replies found
+
+- Subagent-researched 46 new verified/todo contacts (new categories: calcineurin/
+  NFAT/RyR2-FKBP12.6 safety experts, PASMC/iPSC vascular biology) added to
+  `docs/outreach/mailmerge/targets_seed.csv`.
+- Batch-1 reply check: Morrell (retired, recommends Spiekerkoetter) and Injune Kim
+  (non-opinion) replied; 6/8 still silent.
+- Sent 15 of the 34 verified batch-2 contacts (all 7 D-group, all 4 Korea, 4 of 5
+  B-group) individually via Gmail, each verified by screenshot before send.
+  **14 delivered, 1 bounced** (`heitman@duke.edu`, hard bounce, flagged not
+  resent-to-guess). Identity disclosure changed mid-session to full (name/school/
+  age 16) per user instruction. Detail: `research-log/2026-12-08-outreach-batch2.md`.

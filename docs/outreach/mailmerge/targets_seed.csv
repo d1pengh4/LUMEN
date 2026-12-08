@@ -3,7 +3,7 @@ group,prof_name,institution,email,hook,status,source
 # 발송 전 각 교수 현직·소속·주소 재확인 권장. source = 확인/프로필 URL. K_Korea = 국내(한국어 발송 가능).
 #
 # ───── 한국 (국내, 한국어로 접촉 가능) ─────
-K_Korea,Injune Kim (김인준),KAIST 의과학대학원,injunek@kaist.ac.kr,"Sox/Notch 혈관생물학·폐동맥고혈압 모델 (SNU 공동연구)",sent(2026-10-03),pure.kaist.ac.kr/en/persons/injune-kim
+K_Korea,Injune Kim (김인준),KAIST 의과학대학원,injunek@kaist.ac.kr,"Sox/Notch 혈관생물학·폐동맥고혈압 모델 (SNU 공동연구)","replied(2026-10-03, no-opinion: 약물학 비전공, 약학대학/분자설계 연구자에게 문의 권유)",pure.kaist.ac.kr/en/persons/injune-kim
 K_Korea,Suk-Won Jin (진석원),GIST 생명과학부,sukwonjin@gist.ac.kr,"BMP 신호와 내피세포 이질성",verified,medicine.yale.edu/devbio (GIST 겸직)
 K_Korea,Sungwoo Hong (홍승우),KAIST 화학과,hongorg@kaist.ac.kr,"신약화학·화학생물학·전산신약설계(CADD)·합성",sent(2026-10-03),chem.kaist.ac.kr/eng/faculty/view/id/36
 K_Korea,Sung-A Chang (장성아),삼성서울병원 순환기내과,elisabet.chang@gmail.com,"폐동맥고혈압 병인·병태생리·임상",verified,논문 교신저자 gmail — 발송 전 확인 권장
@@ -14,7 +14,7 @@ K_Korea,Dae-Hee Kim (김대희),서울아산병원 심장내과,daehee74@amc.seo
 # ───── 국제: PAH/BMP 생물학 (검증 티어 수행 가능) ─────
 A_PAH_BMP_biology,Edda Spiekerkoetter,Stanford University (Pulmonary),eddas@stanford.edu,"FK506가 FKBP12를 통해 BMPR2를 활성화·PAH 역전 (JCI 2013)",sent(2026-10-03),profiles.stanford.edu/edda-spiekerkoetter
 A_PAH_BMP_biology,Marlene Rabinovitch,Stanford University,marlener@stanford.edu,"PAH 폐혈관 리모델링·우심 기능",verified,med.stanford.edu/profiles/marlene-rabinovitch
-A_PAH_BMP_biology,Nicholas W. Morrell,University of Cambridge,nwm23@cam.ac.uk,"BMPR2/BMP9 생물학과 PAH",sent(2026-10-03),cardiovascular.cam.ac.uk/directory/nmorrell
+A_PAH_BMP_biology,Nicholas W. Morrell,University of Cambridge,nwm23@cam.ac.uk,"BMPR2/BMP9 생물학과 PAH","replied(2026-10-04, 은퇴하여 랩 없음 — Edda Spiekerkoetter에게 연락 추천)",cardiovascular.cam.ac.uk/directory/nmorrell
 A_PAH_BMP_biology,Paul B. Yu,Harvard Medical School / MGH-BWH,pbyu@mgh.harvard.edu,"BMP 신호 소분자 조절제(LDN 계열)",sent(2026-10-03),cvrc.massgeneral.org
 A_PAH_BMP_biology,Akiko Hata,UC San Francisco (CVRI),akiko.hata@ucsf.edu,"BMP/TGF-β 혈관 항상성·IPAH",verified,cvri.ucsf.edu/people/akiko-hata-phd
 A_PAH_BMP_biology,Peter ten Dijke,Leiden University Medical Center,p.ten_dijke@lumc.nl,"BMP/TGF-β 수용체·SMAD 신호",verified,universiteitleiden.nl/en/staffmembers/peter-ten-dijke
@@ -34,3 +34,51 @@ B_FKBP_chem_structure,Stuart L. Schreiber,Harvard University / Broad Institute,s
 #
 # ───── 국제: PAH 중개/유전 ─────
 C_PAH_translational,Stefan Gräf,University of Cambridge,sg550@cam.ac.uk,"PAH 유전체·BMPR2 변이·computational genomics",verified,hlri.cam.ac.uk/staff/dr-stefan-graf
+#
+# ───── 2차 배치 (2026-12-08, 서브에이전트 조사, 중복확인완료) ─────
+A_PAH_BMP_biology,Christophe Guignabert,INSERM UMR_S 999 / Université Paris-Saclay,christophe.guignabert@inserm.fr,"INSERM 연구소장(DR1)으로 폐혈관 리모델링의 분자·세포 기전을 이끄는 PAH 병태생리 분야 핵심 연구자",verified,cvscience.aviesan.fr/cv/169/christophe-guignabert
+A_PAH_BMP_biology,Mark Toshner,University of Cambridge / Royal Papworth Hospital,mrt34@medschl.cam.ac.uk,"환자 유래 혈관내피세포로 BMPR2 경로 표적치료(소타터셉트 등) 임상연구를 이끈 clinician-scientist",verified,hlri.cam.ac.uk/staff/dr-mark-toshner
+A_PAH_BMP_biology,Zhiyu Dai,Washington University in St. Louis,z.dai@wustl.edu,"PHD2 결손이 폐내피세포 BMP 신호전달을 억제함을 밝혀 PAH 발병의 새로운 BMP 조절기전 제시",verified,icts.wustl.edu/people/zhiyu-dai-phd
+A_PAH_BMP_biology,Bradley A. Maron,University of Maryland School of Medicine,bmaron@som.umaryland.edu,"Circulation 편집장이자 폐고혈압센터 디렉터, 정밀의학 기반 PAH 네트워크 바이오마커 연구 선도",verified,umaryland.edu/experts/profiles/maron.php
+A_PAH_BMP_biology,Beata Wojciak-Stothard,Imperial College London (NHLI),b.wojciak-stothard@imperial.ac.uk,"Organ-on-chip 모델로 BMPR2-SOX17-prostacyclin 신호축을 규명, PAH 내피 기능장애 기전 연구",verified,profiles.imperial.ac.uk/b.wojciak-stothard/grants
+A_PAH_BMP_biology,Lucie H. Clapp,University College London,l.clapp@ucl.ac.uk,"혈관 칼륨채널 및 BMP/혈관 리모델링 기능을 연구하는 UCL 혈관생리학 교수",verified,ucl.ac.uk/inflammation-tissue-repair-fibrosis/people/clapp-lucie
+A_PAH_BMP_biology,Larissa A. Shimoda,Johns Hopkins University,lshimod1@jhmi.edu,"저산소성 폐혈관 수축 및 PASMC 이온채널 기전 연구를 이끄는 Hopkins 폐순환연구 디렉터",verified,profiles.hopkinsmedicine.org/provider/larissa-shimoda/2777847
+A_PAH_BMP_biology,Mark R. Nicolls,Stanford University,mnicolls@stanford.edu,"면역계의 폐혈관 염증 반응이 PAH를 유발하는 기전을 규명, Stanford 폐·중증치료 분과장",verified,profiles.stanford.edu/mark-nicolls
+A_PAH_BMP_biology,Stephen L. Archer,Queen's University,stephen.archer@queensu.ca,"PASMC 미토콘드리아 역학(분열/융합)이 PAH 세포증식을 좌우함을 규명한 Canada Research Chair",verified,queensu.ca/research/researchers/stephen-archer
+A_PAH_BMP_biology,Evangelos D. Michelakis,University of Alberta,emichela@cha.ab.ca,"PASMC 대사(미토콘드리아 산소감지) 이론으로 PAH 병태생리를 재정의한 Alberta 심혈관연구소장",verified,cvrc.med.ualberta.ca
+A_PAH_BMP_biology,James West,Vanderbilt University Medical Center,,"BMPR2 유전자 발현/대체 스플라이싱과 유전성 PAH 침투율 기전 연구 NIH 지원 PI",todo,medicine.vumc.org/department-directory/James-D-West
+A_PAH_BMP_biology,Christopher J. Rhodes,Imperial College London,,"혈장 단백체 기반 PAH 위험도 분류 및 BMPR2-SOX17-prostacyclin 축 바이오마커 연구 BHF 중견연구원",todo,imperial.ac.uk/people/c.rhodes07
+A_PAH_BMP_biology,Jason X.-J. Yuan,University of Florida Scripps Institute,,"이온채널/막수용체 기전으로 PAH 병태생리를 규명해온 폐혈관생물학자",todo,wertheim.scripps.ufl.edu/profile/yuan-jason
+A_PAH_BMP_biology,Allan Lawrie,University of Sheffield,,"Sheffield 폐혈관연구그룹 책임자로 BMP 경로와 폐혈관 리모델링의 BHF 선임연구원",todo,sheffield.ac.uk/smph/people/research-staff
+B_FKBP_chem_structure,Joseph Heitman,Duke University,heitman@duke.edu,"효모 유전학으로 FKBP12와 TOR가 라파마이신의 표적임을 최초로 규명한 FKBP12-mTOR 축 발견자","bounced(2026-12-08, 550 5.1.1 User unknown — duke.edu 주소 재확인 필요)",scholars.duke.edu/person/heitm001
+B_FKBP_chem_structure,Jack Taunton,UCSF,jack.taunton@ucsf.edu,"공유결합 저해제·화학생물학 기법으로 면역친화성 단백질 표적 리간드를 설계하는 UCSF 화학생물학 교수",sent(2026-12-08),cmp.ucsf.edu/faculty/jack-taunton
+B_FKBP_chem_structure,Jason E. Gestwicki,UCSF,jason.gestwicki@ucsf.edu,"FKBP51 리간드 개발 및 분자 샤페론-단백질 항상성 연구를 이끄는 UCSF 약화학 교수",sent(2026-12-08),gestwickilab.ucsf.edu/people
+B_FKBP_chem_structure,Theo Rein,Max Planck Institute of Psychiatry,,"FKBP51이 스트레스 반응 및 항우울제 효능에 미치는 영향을 규명, SAFit 계열 비면역억제 FKBP51 리간드 공동연구자",todo,mpg.de/8743194/rein-stressprotein-antidepressant
+B_FKBP_chem_structure,Jeffrey L. Peng,University of Notre Dame,jpeng@nd.edu,"NMR으로 FKBP12-FK506-calcineurin 삼중복합체의 동적 상호작용을 규명한 생물물리학자(전 Vertex)",sent(2026-12-08),chemistry.nd.edu/faculty/jeffrey-peng
+C_PAH_translational,Wendy K. Chung,Columbia University,wkc15@columbia.edu,"BMPR2 외 PAH 원인유전자(국제 PAH 유전컨소시엄) 발굴을 이끄는 Columbia 임상유전학과장",verified,cuimc.columbia.edu/news/new-genetic-cause-pulmonary-hypertension-identified
+C_PAH_translational,Carrie L. Welch,Columbia University,cbw13@columbia.edu,"ClinGen 폐고혈압 변이판정 전문패널의 BMPR2 변이 큐레이터",verified,pmc.ncbi.nlm.nih.gov/articles/PMC10766870
+C_PAH_translational,Laura Southgate,St George's University of London,lasouthg@sgul.ac.uk,"BMPR2 외 20여 개 PAH 원인유전자 분자유전학 연구를 이끄는 희귀질환 유전학자",verified,profiles.sgul.ac.uk/laura-southgate
+C_PAH_translational,Rajiv D. Machado,University of Lincoln,rmachado@lincoln.ac.uk,"BMPR2 germline 변이 370여 종을 규명해 가족성 PAH의 주원인 유전자로 확립한 분자유전학자",verified,nottingham-repository.worktribe.com/output/1377912
+C_PAH_translational,Rizwan Hamid,Vanderbilt University Medical Center,,"BMPR2 변이의 불완전 침투율 기전을 연구하는 Vanderbilt 소아유전학과장",todo,vumc.org/potocsnak-center/person/rizwan-hamid-md-phd-faap
+D_calcineurin_NFAT_RyR2,Andrew R. Marks,Columbia University,arm42@columbia.edu,"RyR2-FKBP12.6(calstabin2) 복합체의 심장 칼슘누출 기전을 규명한 분자심장학센터장",sent(2026-12-08),physiology.columbia.edu/AndrewRMarks.html
+D_calcineurin_NFAT_RyR2,Xander H.T. Wehrens,Baylor College of Medicine,wehrens@bcm.edu,"RyR2-FKBP12.6 상호작용과 심장 부정맥 기전을 연구하는 심혈관연구소장",sent(2026-12-08),bcm.edu/research/faculty-labs/xander-wehrens-lab
+D_calcineurin_NFAT_RyR2,Björn C. Knollmann,Vanderbilt University Medical Center,bjorn.knollmann@vumc.org,"RyR2 칼슘누출과 부정맥 기전을 연구하는 흥분-수축 결합 연구소 PI",sent(2026-12-08),vumc.org/knollmann-lab/node/3
+D_calcineurin_NFAT_RyR2,Jeffery D. Molkentin,Cincinnati Children's Hospital / HHMI,jeff.molkentin@cchmc.org,"심장에서 calcineurin-NFAT 신호전달이 심비대를 유발함을 규명한 분자심혈관생물학과장",sent(2026-12-08),cincinnatichildrens.org/bio/m/jeffery-molkentin
+D_calcineurin_NFAT_RyR2,S.R. Wayne Chen,University of Calgary,swchen@ucalgary.ca,"RyR2 칼슘방출채널의 구조-기능 및 calmodulin 조절기전을 규명, RyR2 칼슘누출증후군(CRDS) 발견자",sent(2026-12-08),profiles.ucalgary.ca/sr-wayne-chen
+D_calcineurin_NFAT_RyR2,Susan L. Hamilton,Baylor College of Medicine,susanh@bcm.edu,"골격근 FKBP12 결핍이 흥분-수축 결합에 미치는 영향 및 FKBP12 리간드의 근기능 효과를 연구",sent(2026-12-08),bcm.edu/research/faculty-labs/susan-hamilton-lab
+D_calcineurin_NFAT_RyR2,Martha S. Cyert,Stanford University,mcyert@stanford.edu,"FK506/cyclosporine A가 calcineurin을 저해하는 기전을 밝히고 인체 calcineurin 신호망을 규명한 생물학과장",sent(2026-12-08),biology.stanford.edu/people/martha-s-cyert
+D_calcineurin_NFAT_RyR2,Donald M. Bers,UC Davis,,"심장 Ca2+ 처리 이상과 RyR2 기전을 35년 이상 연구한 약리학과장",todo,health.ucdavis.edu/team/pharmacology/11709
+D_calcineurin_NFAT_RyR2,Héctor H. Valdivia,University of Wisconsin-Madison,,"RyR2 리간드 패밀리 발견 및 CPVT 부정맥 치료 표적 연구를 이끄는 칼슘채널 전문가",todo,medicine.wisc.edu/cardiovascular-medicine/valdivia-research
+D_calcineurin_NFAT_RyR2,Gerald W. Dorn II,Washington University in St. Louis,,"calcineurin-NFAT 경로가 심비대를 유발하는 전사기전을 규명한 심혈관유전체학 교수",todo,icts.wustl.edu/?p=44475
+D_calcineurin_NFAT_RyR2,Derek R. Laver,University of Newcastle (Australia),,"RyR2-FKBP12.6 결합이 dantrolene의 채널 억제에 필수적임을 규명한 단일채널 전기생리학자",todo,newcastle.edu.au/profile/derek-laver
+D_calcineurin_NFAT_RyR2,Steven Reiken,Columbia University,,"Marks lab에서 RyR2-calstabin2(FKBP12.6) 안정화와 심장 칼슘누출/부정맥 연구를 수행한 수석연구원",todo,markslab.columbia.edu/publications.html
+E_PASMC_iPSC_vascular,Vinicio A. de Jesus Perez,Stanford University,vdejesus@stanford.edu,"BMPR2 변이 보유자 유래 iPSC 내피세포로 PAH 불완전 침투율의 세포 기전을 규명한 중개연구자",verified,stanfordhealthcare.org/publications/419/419681.html
+E_PASMC_iPSC_vascular,Sébastien Bonnet,Université Laval / IUCPQ,Sebastien.Bonnet@criucpq.ulaval.ca,"PASMC 대사·후성유전학 기반 PAH 치료표적을 연구하는 FRQS 석좌교수, 폐고혈압연구그룹 리더",verified,fmed.ulaval.ca/recherche/repertoire-des-professeurs/profil-du-professeur/Sebastien-Bonnet/52
+E_PASMC_iPSC_vascular,Mingxia Gu,UCLA (David Geffen School of Medicine),mgu@mednet.ucla.edu,"환자 유래 iPSC 혈관화 폐 오르가노이드로 PAH 혈관결핍 기전을 규명하는 재생의학 부교수",verified,medschool.ucla.edu/people/mingxia-gu-md-phd
+E_PASMC_iPSC_vascular,François Potus,Université Laval / IUCPQ,francois.potus.1@ulaval.ca,"DNA 메틸화 등 후성유전학적 PAH 바이오마커와 PASMC 대사이상을 연구하는 호흡기질환연구그룹 PI",verified,fmed.ulaval.ca/recherche/repertoire-des-professeurs/profil-du-professeur/Francois-Potus/519
+E_PASMC_iPSC_vascular,Olivier Boucherat,Université Laval / IUCPQ,olivier.boucherat@criucpq.ulaval.ca,"FOXM1 매개 PASMC 증식 및 PAH 혈관리모델링 기전(미토시스/senescence 표적)을 연구",verified,fmed.ulaval.ca/recherche/repertoire-des-professeurs/profil-du-professeur/Olivier-Boucherat/60
+E_PASMC_iPSC_vascular,Joseph Loscalzo,Brigham and Women's Hospital / Harvard,,"네트워크 의학 기법으로 PAH의 후성유전적 유전양상과 iPSC 기반 약물재창출을 연구하는 Hersey 교수",todo,ogephd.hms.harvard.edu/people/joseph-loscalzo
+K_Korea,Seung Bum Park (박승범),Seoul National University,sbpark@snu.ac.kr,"Stuart Schreiber 문하에서 화학생물학을 수련한 다양성중심합성(DOS) 전문가, 단백질-리간드 표적 발굴 CRI센터장",sent(2026-12-08),chembio.snu.ac.kr/member/seung-bum-park
+K_Korea,Wook-Jin Chung (정욱진),Gachon University Gil Medical Center,heart@gachon.ac.kr,"한국 PAH환자 BMPR2 변이 코호트(PILGRIM, PHOENIKS) 책임연구자, 대한폐고혈압학회장",sent(2026-12-08),pmc.ncbi.nlm.nih.gov/articles/PMC7510973
+K_Korea,Young Jae Lee (이영재),Gachon University (Lee Gil Ya Cancer & Diabetes Institute),leeyj@gachon.ac.kr,"PILGRIM 코호트 공동교신저자로 한국인 특발성 PAH의 BMPR2 변이 유병률(22%)을 규명",sent(2026-12-08),pmc.ncbi.nlm.nih.gov/articles/PMC7510973
+K_Korea,Hyun-Woo Rhee (이현우),Seoul National University,rheehw@snu.ac.kr,"근접표지(proximity labeling) 기법으로 라파마이신이 유도하는 FKBP25-FRB 신규 이형이중체 결합을 규명한 화학생물학자",sent(2026-12-08),sites.google.com/view/rheesnu/team
