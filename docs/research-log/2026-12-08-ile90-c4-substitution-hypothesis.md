@@ -56,6 +56,41 @@ hypothesis only**:
   follows from this alone.
 - Not yet GNINA-scored, not MD-tested, not retro-synthesized.
 
+## Wider C4-substituent scan (local docking, explicit S-stereo)
+Methyl was the first substituent tried, not necessarily the best. Docked 5 more
+C4-(S) analogs (same protocol, seed 42) to check:
+
+| substituent | Trp59 min (A) | Ile90-CD1 min (A) | Ile90 contacts | smina score |
+|---|---:|---:|---:|---:|
+| Me (original) | 3.09 | 3.77 | 1 | -7.63 |
+| Et | 3.80 | 4.04 | 2 | -8.23 |
+| iPr | 3.90 | 3.92 | 2 | -8.17 |
+| CH2F | 3.76 | 3.84 | 2 | -8.04 |
+| CF3 | 3.59 | **4.90 (0 contacts)** | 0 | -8.64 |
+| vinyl | 3.82 | 3.85 | 2 | -8.14 |
+| cPr | 3.54 | **3.81 (3 contacts, best)** | 3 | -8.15 |
+
+Larger/more polarizable groups (Et, iPr, CH2F, vinyl, cPr) all reach Ile90-CD1
+with *more* contacts and *better* smina scores than methyl -- methyl was not
+the optimum, just the first thing tried. CF3 is the exception: too
+electron-poor/differently-shaped, loses the contact entirely. cPr gives the
+best geometric profile (3 contacts).
+
+**Routability check (AiZynth) on the top candidates:**
+- **Et (S): solved, 4 steps** -- same step count as parent D06, no penalty at
+  all (better than methyl's 5 steps).
+- **cPr (S): NOT solved** (`status=not_found`) -- best geometry, but not
+  catalog-routable under this search.
+- iPr not checked (AiZynth run hung on this batch and was killed; not retried).
+
+**Net: D06_4Et_S is now the most balanced candidate found this session** --
+Ile90 contact (2, at 4.04 A) better than methyl's single marginal contact,
+better smina score (-8.23 vs -7.63), AND stays at D06's own 4-step route (no
+synthetic cost at all for the added selectivity handle). It has not yet been
+GNINA-rescored or MD-tested (that was done for the methyl isomer, not ethyl) --
+those checks are the natural follow-up before treating it as the lead
+candidate over D06_4MeS.
+
 ## Next steps
 1. **AiZynth route-check — DONE (2026-12-08).** Fixed a stale absolute path in
    `results/synthesis/aizynth/config_fast.yml` (referenced the pre-move repo
@@ -104,7 +139,31 @@ hypothesis only**:
    *within-run, same-environment* ordering (D06_4MeS > D06_4MeR > D06_ctrl) is
    self-consistent and interpretable; the cross-run absolute comparison is not,
    until re-run in a version-pinned environment matching the historical pipeline.
-3. This remains the natural next-generation candidate for the makeable series
+3. **MD pose-stability — PARTIAL (2/3 seeds, 2026-12-08/09, Colab T4).** Ran the
+   established 1 ns pilot protocol (`src/md/colab_md.py`) on D06_4MeS.
+
+   | seed | max RMSD to docked pose (A) | verdict |
+   |---|---:|---|
+   | 42 | 4.42 | MARGINAL |
+   | 101 | 3.84 | MARGINAL |
+   | 303 (replacement for a lost 202) | -- | not obtained (see below) |
+
+   Both completed seeds land **MARGINAL** (STABLE<=2.9, MARGINAL<=4.5), the same
+   tier as D06 itself (3.54) and the whole makeable series -- no regression from
+   the extra methyl, consistent with the rest of this chemotype never reaching
+   STABLE. **The third replicate (seed 202, then its seed-303 replacement) was
+   not obtained**: the first attempt's client connection dropped mid-run
+   ("Connection was lost" from the colab-cli websocket) after the remote
+   computation had already started, and killing the stale local client did not
+   recover a result (no `--result-file` was used for this ad-hoc run, so the
+   only output channel was the now-lost stdout stream); a second replacement
+   attempt (seed 303) hit the identical connection-drop failure mode. This
+   is an infrastructure flakiness pattern (repeated local<->Colab websocket
+   drops this session, independent of the molecule or protocol), not a
+   scientific result -- 2/3 is reported honestly rather than padded or silently
+   dropped. Session released after the second failure rather than continuing
+   to retry against an unreliable connection.
+4. This remains the natural next-generation candidate for the makeable series
    (first ever to geometrically address both selectivity handles, stay
    catalog-routable, AND show a consistent, orthogonal GNINA uplift) but the
    evidence is layered with real caveats above — still requires the same
@@ -120,3 +179,15 @@ ile90_robustness.csv}`. Candidate SMILES recorded in-script
 (`/tmp/ile90_candidates.csv`, `/tmp/ile90_robust.csv` — not committed, regenerate from
 this log's SMILES if needed): D06_4Me (S) =
 `CC1(C(=O)C(=O)N2CC[C@H](C)C[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1`.
+D06_4Et (S) = `CC1(C(=O)C(=O)N2CC[C@H](CC)C[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1`
+(4-step route confirmed; not yet GNINA/MD-tested).
+
+## Remaining work (not done this session)
+- GNINA rescore + MD pose-stability for **D06_4Et_S** (currently the most
+  balanced candidate on docking/route grounds, but unlike D06_4MeS it has
+  neither GNINA nor MD evidence yet).
+- Third MD replicate for D06_4MeS (blocked by repeated Colab connection drops,
+  not attempted further this session).
+- AiZynth check for D06_4iPr_S (batch was killed after hanging; not retried).
+- None of this changes the program's LIMITED/plateau computational status or
+  the decisive need for wet-lab FKBP12 binding data.

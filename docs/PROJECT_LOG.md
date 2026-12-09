@@ -801,6 +801,18 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   LIMITED/plateau status. Fixed a project-wide gnina CUDA-12-on-CUDA-13-VM bug
   in `src/scoring/gnina_runtime.py` (affects every `colab_gnina_*.py` script).
   Detail: `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
+- **MD pose-stability PARTIAL (2/3 seeds):** D06_4MeS lands MARGINAL in both
+  completed seeds (4.42, 3.84 Å max RMSD) — same tier as D06 itself, no
+  regression. Third replicate not obtained after two repeated Colab
+  websocket connection drops (infra flakiness, not a scientific result);
+  session released rather than continuing to retry.
+- **Wider C4-substituent scan (local docking, explicit S-stereo):** methyl was
+  not optimal. Et/iPr/CH2F/vinyl/cPr all reach Ile90-CD1 with more contacts and
+  better smina scores than methyl; CF3 loses the contact. **D06_4Et_S stays at
+  D06's own 4-step AiZynth route** (no synthetic cost) while improving the
+  Ile90 contact — the most balanced candidate so far, though not yet
+  GNINA/MD-tested. D06_4cPr_S has the best geometry (3 contacts) but AiZynth
+  returns `not_found` (not routable).
 
 ## 2026-12-08 — Outreach batch 2: 46 new contacts, 14/15 sent, 2/8 batch-1 replies found
 
