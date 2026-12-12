@@ -801,6 +801,23 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   LIMITED/plateau status. Fixed a project-wide gnina CUDA-12-on-CUDA-13-VM bug
   in `src/scoring/gnina_runtime.py` (affects every `colab_gnina_*.py` script).
   Detail: `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
+
+## 2026-12-12 — D06_4Et_S GNINA done (reverses prior impression); MD failed on infra
+
+- **GNINA (3 seeds): D06_4Me_S is actually the stronger candidate, not
+  D06_4Et_S.** D06_4Et_S median 6.93 (vs D06_ctrl 6.77, +0.16) < D06_4Me_S
+  median 7.20 (+0.43) — the single-seed snapshot that made ethyl look better
+  (7.29 vs methyl's 7.07) did not hold up once seeds 101/202 came in. Genuine
+  trade-off remains: ethyl has better local-docking Ile90 geometry (2 contacts
+  vs 1) and a shorter route (4 vs 5 steps); methyl has the stronger/more
+  consistent GNINA signal. L1 anchor reproduced its established 6.5-6.9 (not
+  7.21) again, confirming the RDKit-version anchor drift is stable, not noise.
+- **MD for D06_4Et_S: not obtained.** Same Colab session, env installed fine
+  (verified), but the MD run itself stalled for ~1 hour with no recoverable
+  result — worse than the transient connection drops seen 2026-12-08/09.
+  Session released. This is an infra failure, not a scientific finding;
+  D06_4Et_S's pose stability remains unknown.
+  Detail: `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
 - **MD pose-stability PARTIAL (2/3 seeds):** D06_4MeS lands MARGINAL in both
   completed seeds (4.42, 3.84 Å max RMSD) — same tier as D06 itself, no
   regression. Third replicate not obtained after two repeated Colab

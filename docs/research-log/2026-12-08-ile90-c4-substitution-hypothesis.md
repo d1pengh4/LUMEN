@@ -182,12 +182,57 @@ this log's SMILES if needed): D06_4Me (S) =
 D06_4Et (S) = `CC1(C(=O)C(=O)N2CC[C@H](CC)C[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1`
 (4-step route confirmed; not yet GNINA/MD-tested).
 
+## D06_4Et_S GNINA rescoring — DONE (2026-12-12, Colab T4, 3 seeds: 42/101/202)
+New campaign `colab_gnina_ile90_et` scoring D06_ctrl, D06_4Et_S, L1, aspirin together.
+
+| molecule | seed42 | seed101 | seed202 | median |
+|---|---:|---:|---:|---:|
+| D06_ctrl | 6.828 | 6.751 | 6.769 | 6.769 |
+| D06_4Et_S (Ile90 contact, 4-step route) | 7.289 | 6.926 | 6.769 | 6.926 |
+| D06_4Me_S (for comparison, from the 2026-12-08 run) | 7.071 | 7.196 | 7.412 | **7.196** |
+| L1 (anchor, historical 7.21) | 6.542 | 6.721 | 6.924 | 6.721 |
+| aspirin (neg ref) | 4.316 | 4.394 | 4.326 | 4.326 |
+
+**Honest comparison, not cherry-picked:** D06_4Et_S's single best seed (7.29) is
+higher than D06_4Me_S's best seed (7.41 is actually higher, so not even that —
+7.29 < 7.41), and across all 3 seeds **D06_4Me_S has both the higher median
+(7.196 vs 6.926) and the more consistent uplift over D06_ctrl** (+0.43 vs
++0.16). So on GNINA evidence alone, the methyl isomer is the stronger
+candidate, not the ethyl one — this reverses the impression the single
+seed-42 value (7.29 > 7.07) gave before the other two seeds came in. The two
+candidates now present a genuine trade-off: **D06_4Me_S has the better/more
+consistent GNINA signal; D06_4Et_S has the better local-docking Ile90 geometry
+(2 contacts at 4.04 A vs 1 contact at 3.77 A) and the shorter route (4 steps,
+matching D06 itself, vs 5 for methyl).** Neither dominates the other.
+L1 again reproduces its established 6.5-6.9 range here (not 7.21), confirming
+the anchor drift is a stable property of this RDKit-version environment, not
+a one-off — same caveat as before applies to all absolute-score comparisons.
+
+## D06_4Et_S MD pose-stability — NOT OBTAINED (2026-12-12, infra failure)
+Set up the MD environment on the same Colab session used for GNINA (saved a
+re-allocation) and launched the same 3-seed 1 ns pilot protocol used for
+D06_4Me_S. The env install itself completed (verified: `openmm 8.6.1.dev`
+importable, conda env directory 7.6 GB) but took unusually long (~50 min vs
+the typical ~20-30 min) with the local `colabx.sh exec` client appearing
+stalled — the same local/remote I/O disconnect pattern seen in the
+2026-12-08/09 MD sessions recurred, this time more severely: the first seed's
+run never returned a result even after ~1 hour, remote diagnostic queries
+kept timing out (kernel reported busy/unresponsive rather than idle), and
+killing the stuck local client did not recover a result. **No MD data was
+obtained for D06_4Et_S this session.** Session released rather than continuing
+to retry against what appears to be a degraded connection/VM this time,
+distinct from (and worse than) the transient drops seen earlier this week.
+This is an infrastructure limitation, not a result -- D06_4Et_S's pose
+stability remains an open question, to retry in a fresh session later.
+
 ## Remaining work (not done this session)
-- GNINA rescore + MD pose-stability for **D06_4Et_S** (currently the most
-  balanced candidate on docking/route grounds, but unlike D06_4MeS it has
-  neither GNINA nor MD evidence yet).
-- Third MD replicate for D06_4MeS (blocked by repeated Colab connection drops,
-  not attempted further this session).
+- MD pose-stability for **D06_4Et_S** (attempted, failed on infra -- see above).
+- Third MD replicate for D06_4MeS (blocked by repeated Colab connection drops
+  on 2026-12-08/09, not retried since).
 - AiZynth check for D06_4iPr_S (batch was killed after hanging; not retried).
+- Given the GNINA comparison above, **D06_4Me_S is now the better-evidenced
+  candidate of the two** (stronger, more consistent GNINA signal) despite its
+  one extra synthesis step; D06_4Et_S remains interesting on docking/route
+  grounds but is less supported pending its own MD data.
 - None of this changes the program's LIMITED/plateau computational status or
   the decisive need for wet-lab FKBP12 binding data.
