@@ -225,6 +225,24 @@ distinct from (and worse than) the transient drops seen earlier this week.
 This is an infrastructure limitation, not a result -- D06_4Et_S's pose
 stability remains an open question, to retry in a fresh session later.
 
+## Correction (2026-12-14): the "L1 anchor" above was actually L2
+The molecule used as the historical-reference anchor in both GNINA runs above
+(`CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O`) was labeled
+`L1_ref_prior7.21` in `src/config/gnina_campaigns.json`. Checked against
+`results/phase2b/FINAL_leads.csv` (authoritative): this SMILES is **L2**
+(historical CNNaffinity **7.0432**), not L1 (7.2066) — a mislabel inherited from
+the 2026-07-28 `colab_gnina_retro` campaign and copied into this session's two
+new campaigns. A separate 2026-08-01 campaign (`colab_gnina_improved`) already
+had this same molecule correctly labeled `L2_anchor_historical7.04`.
+Re-reading the two sections above with the correct reference: the anchor scored
+6.54/6.72/6.92 (median 6.72) on both 2026-12-08 and 2026-12-12 vs the correct
+historical **7.0432** (Δ≈−0.32), not vs 7.21 (Δ≈−0.49 to −0.67) as written above.
+The drift is real but smaller than stated; the qualitative conclusion (this
+ad-hoc environment's absolute GNINA scores are not comparable to the
+version-pinned historical ≥7.0 currency) is unchanged. Label fixed in
+`gnina_campaigns.json`; dependent scripts regenerated. See
+`docs/PROJECT_LOG.md` 2026-12-14 entry.
+
 ## Remaining work (not done this session)
 - MD pose-stability for **D06_4Et_S** (attempted, failed on infra -- see above).
 - Third MD replicate for D06_4MeS (blocked by repeated Colab connection drops

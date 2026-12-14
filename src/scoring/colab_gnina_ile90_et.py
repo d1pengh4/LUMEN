@@ -201,7 +201,7 @@ def run_campaign(data, config, argv=None):
     print("Complete protocol-specific scores; no binding/selectivity claim.", flush=True)
     return 0
 
-DATA = [['CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1', 'D06_ctrl_ref6.77'], ['CC1(C(=O)C(=O)N2CC[C@H](CC)C[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1', 'D06_4EtS_ile90contact_4step_route'], ['CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O', 'L1_ref_prior7.21'], ['CC(=O)Oc1ccccc1C(=O)O', 'aspirin_neg_ref']]
+DATA = [['CC1(C(=O)C(=O)N2CCCC[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1', 'D06_ctrl_ref6.77'], ['CC1(C(=O)C(=O)N2CC[C@H](CC)C[C@H]2C(=O)NCc2cnc(F)c(F)c2)CCCC1', 'D06_4EtS_ile90contact_4step_route'], ['CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O', 'L2_ref_prior7.04'], ['CC(=O)Oc1ccccc1C(=O)O', 'aspirin_neg_ref']]
 CONFIG = {'name': 'colab_gnina_ile90_et', 'kind': 'candidate', 'exhaustiveness': 8, 'num_modes': 5}
 
 if __name__ == "__main__":

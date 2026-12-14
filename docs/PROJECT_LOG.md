@@ -843,3 +843,66 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   **14 delivered, 1 bounced** (`heitman@duke.edu`, hard bounce, flagged not
   resent-to-guess). Identity disclosure changed mid-session to full (name/school/
   age 16) per user instruction. Detail: `research-log/2026-12-08-outreach-batch2.md`.
+
+## 2026-12-14 — Correction: the Dec 8/12 "L1 anchor drift" was actually L2
+
+- While drafting the manuscript, found `src/config/gnina_campaigns.json`'s
+  `colab_gnina_retro` (2026-07-28), `colab_gnina_ile90`, and `colab_gnina_ile90_et`
+  (2026-12-08/12) entries labeled the molecule
+  `CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O` as
+  **`L1_ref_prior7.21`**. Cross-checked against `results/phase2b/FINAL_leads.csv`
+  (authoritative): this SMILES is **L2** (historical HQ-rescore CNNaffinity
+  **7.0432**, not L1's 7.2066). A separate, later campaign
+  (`colab_gnina_improved`, 2026-08-01) already had this same molecule correctly
+  labeled `L2_anchor_historical7.04` — the mislabel in `colab_gnina_retro` predates
+  this session and was carried forward into the two new Dec 2026 campaigns by
+  reuse of that row as a template.
+- **Corrected interpretation of the 2026-12-08/12 "anchor drift" finding:** the
+  molecule scored 6.54/6.72/6.92 (seed42/101/202, median 6.72) on 2026-12-08 and
+  reproduced the same 6.54–6.92 range on 2026-12-12 was **L2** (historical 7.0432),
+  not L1 (historical 7.2066). The drift is real (median 6.72 vs historical 7.04,
+  Δ≈−0.32) but **smaller than previously stated** (the logs' Δ≈−0.49 to −0.67 was
+  computed against the wrong historical reference). The qualitative conclusion —
+  this ad-hoc environment's GNINA scores for this anchor are not directly
+  comparable to the historical, version-pinned ≥7.0 currency — is unchanged; only
+  the magnitude and the anchor's identity are corrected.
+- Fixed the three mislabeled JSON entries (`L1_ref_prior7.21` → `L2_ref_prior7.04`)
+  and regenerated the dependent `colab_gnina_retro.py`, `colab_gnina_ile90.py`,
+  `colab_gnina_ile90_et.py` scripts via `scripts/build_gnina_jobs.py`. No rerun
+  needed — this is a label/documentation fix, not a new measurement; the raw
+  scores and D06_4MeS/D06_4EtS conclusions (which never depended on the anchor's
+  correct identity, only on its presence as a drift sentinel) are unaffected.
+  Detail appended to `research-log/2026-12-08-ile90-c4-substitution-hypothesis.md`.
+
+## 2026-12-14 — Manuscript rewrite: methodology-paper outcome, integrating 3 months of evidence
+
+- Per the user's direction ("develop further; raise it to publication quality;
+  target a credible venue"), and because the program's own pre-registered
+  decision gate (`docs/ROADMAP.md` DECISION GATE) routes the confirmed
+  LIMITED/plateau status to exactly this outcome (G8, methodology paper), did a
+  substantial rewrite of `docs/paper/manuscript_EN.md` (the Sep-15 draft had not
+  integrated anything after that date).
+- Integrated: the benchmark-v2 FAIL / benchmark-v3 PASS GNINA-validation
+  correction (replaces the retracted enrichment ROC-AUC 0.799 claim); the
+  synthesizability-first Markush-genus cycle (R2, patent-filed); the
+  independent cycle-3/4 GPU campaign and D06; the cycle-5 honest negative; the
+  full 3-seed replicated-MD campaign across all chemotypes (Table 3-equivalent,
+  STABLE/MARGINAL/FAIL ordering); and the Ile90 C4-substitution hypothesis
+  (D06_4MeS/D06_4EtS) with its full caveats (anchor-drift correction above,
+  partial MD, GNINA trade-off between the two analogs).
+- New Abstract/Results/Discussion/Methods throughout; new Tables 1,3,4,5 and a
+  rewritten Table 2; added an explicit IP-disclosure-timing note for the Ile90
+  analogs (not covered by the existing provisional) distinct from the existing
+  L1/L3 prior-art-collision note. Figures 1-3 flagged as needing regeneration
+  (captions updated, PNGs not yet regenerated); a new Figure 4
+  (Ile90 stereospecificity) specified but not yet rendered.
+- Not yet done: `manuscript_KO.md` and both `manuscript_SI_{EN,KO}.md` remain
+  at the Sep-15 state (not mirrored to this revision); figures 1-4 not
+  regenerated; no journal-specific formatting or cover letter yet. Target venue
+  (user-selected): a computational-chemistry/cheminformatics specialist journal
+  (e.g. *Journal of Cheminformatics*, *J. Chem. Inf. Model.*), not a
+  general-science venue, given this is a wet-lab-free computational methodology
+  paper. **Per the project's own standing disclosure rule and this session's IP
+  note, actual submission/preprint posting should wait for patent-attorney
+  clearance, specifically regarding the undisclosed Ile90 C4 analogs** — drafting
+  and local revision carry no disclosure risk and are unaffected by this.

@@ -1,23 +1,37 @@
 # What de novo design can and cannot deliver on a hard target: an honest, reproducible pipeline for non-immunosuppressive FKBP12 ligands against pulmonary arterial hypertension
 
-> **Evidence update — 2026-09-15:** the numerical narrative below largely describes
-> historical campaigns and is awaiting full integration of cycle-3/4 and benchmark-v2.
-> Current full-project passes are zero. Cycle-3/4 comprise 36 candidate records but
-> 33 unique structures, with no strict CNNaffinity≥7.0 candidate carrying a route
-> proposal. On the original 60 controls, MW-only AUC=0.82875 exceeds GNINA=0.76875;
-> this limits the ranking claims supported by enrichment alone. Route not_found
-> does not establish synthetic impossibility; historical 1 ns MD does not satisfy
-> the current replicated MD gate. See the [audit](../research-log/2026-09-15-project-deep-analysis.md)
-> and [prospective benchmark plan](../research-log/2026-09-15-benchmark-v2-plan.md).
+> **Status — 2026-12-14.** This revision integrates three design cycles and two
+> benchmark corrections that postdate the 2026-09-15 draft. Headline changes: (i)
+> the original enrichment-based validation of the GNINA affinity ranker
+> (ROC-AUC 0.799) was found to be a property-imbalance artifact on
+> property-matched controls (AUC 0.554, FAIL) and was replaced by a
+> redesigned, measured-potency ranking benchmark that restores a smaller,
+> bounded signal (Spearman ρ = 0.512, PASS); (ii) three independent generation
+> cycles (the original BRICS/DiffSBDD-GA leads L1–L3; a retrosynthesis-in-the-loop
+> screen yielding a patent-filed Markush genus; and a GPU-scale
+> pipecolamide/α-ketoamide campaign yielding the lead **D06**) each reproduce the
+> same affinity↔synthesizability↔MD-stability trade-off, strengthening the
+> target-class generalization claim; (iii) a newly identified substituent vector
+> (D06's pipecolamide C4 position) is, for the first time, shown to reach the
+> second FKBP12-vs-FKBP12.6 selectivity handle (Ile90), stereospecifically and
+> with orthogonal GNINA support, though this remains an open, MD-incomplete
+> hypothesis. `full_project_passes = 0` throughout; the program's own
+> pre-registered decision gate (`docs/ROADMAP.md`) routes a LIMITED/plateau
+> outcome to exactly this kind of methodology paper. No wet-lab data exist for
+> any compound reported here.
 
 **Author:** Yulho Choi¹*
-**Affiliation:** ¹Independent Researcher
+**Affiliation:** ¹Independent Researcher (Hwasan Middle School, Jeonbuk, South Korea)
 **\*Correspondence:** eurochoic@gmail.com
 
 *Preprint draft — LUMEN project. All quantitative results trace to the project record
 (`docs/PROJECT_LOG.md`) and dated research logs; code and result tables are in the
 project repository. Candidate molecules reported here are computational hypotheses for
-experimental testing, not validated binders or drugs.*
+experimental testing, not validated binders or drugs. A composition-of-matter
+provisional patent application covers one candidate series described in §2.4; see
+the intellectual-property note in §3 for what is and is not protected, and for the
+disclosure-timing caveat that applies to compounds reported for the first time in
+this manuscript.*
 
 ---
 
@@ -30,30 +44,42 @@ small-molecule target, and the immunophilin FKBP12 — through which tacrolimus 
 activates BMP signaling — is a mechanistically attractive alternative, provided the
 calcineurin-mediated immunosuppression of FK506 is avoided.
 
-**Results.** We built and, critically, *validated the limits of*, a de novo design
-pipeline for FKBP12 pocket ligands that spare the calcineurin-recruiting "40s loop." On
-this shallow hydrophobic pocket we find that (i) molecular docking reproduces the
-crystallographic pose (redock RMSD 0.81 Å) but has **no affinity-ranking power**
-(enrichment ROC-AUC 0.455, below random); (ii) a ligand-based machine-learning model
-ranks potency (scaffold-split Spearman ρ = 0.75) but **cannot** predict FKBP12-versus-
-paralog selectivity (ρ ≈ 0); and (iii) a convolutional-neural-network rescorer (GNINA
-CNNaffinity) *does* rank affinity (enrichment ROC-AUC 0.799) and was adopted. Pocket-
-conditioned generative design (DiffSBDD) followed by goal-directed genetic-algorithm
-optimization yielded three developable, novel leads (GNINA CNNaffinity 6.95–7.21) that
-**all remain bound over 1 ns of explicit-solvent molecular dynamics** (ligand RMSD ≤ 2.9
-Å). Retrosynthetic analysis (AiZynthFinder) shows their novel cores require custom
-synthesis, exposing a robust **affinity↔synthesizability trade-off** that directed
-optimization did not overcome; and a structural analysis shows the FKBP12 and FKBP12.6
-pockets differ at only **two conservative residues (Trp59, Ile90)**, which the leads
-nonetheless contact — making selectivity structurally addressable but narrow.
+**Results.** We built, and repeatedly stress-tested, a de novo design pipeline for FKBP12
+pocket ligands that spare the calcineurin-recruiting "40s loop." Docking (smina) reproduces
+the crystallographic pose (redock RMSD 0.81 Å) but cannot rank affinity (enrichment
+ROC-AUC 0.455). A ligand-based machine-learning model ranks potency on an independent,
+scaffold-excluded benchmark (Spearman ρ = 0.736, n = 140 measured-potency molecules) but
+cannot predict FKBP12-versus-paralog selectivity (ρ ≈ 0). A convolutional-neural-network
+rescorer (GNINA CNNaffinity) was initially validated by active/decoy enrichment (ROC-AUC
+0.799) and adopted — but a follow-up benchmark on **property-matched** controls showed this
+was substantially a molecular-weight confound (matched-control AUC 0.554, below the 0.70
+gate); a redesigned benchmark against 140 molecules with directly measured potency restores
+a real but **weaker-than-RF** ranking signal (ρ = 0.512, 95% CI [0.373, 0.629], beating every
+descriptor baseline), which we now use as an orthogonal, structure-based cross-check rather
+than a primary ranker. Across three independent generation cycles — goal-directed
+genetic-algorithm optimization of BRICS/DiffSBDD fragments; a retrosynthesis-in-the-loop
+screen; and an independent GPU-scale pipecolamide/α-ketoamide campaign — the same three-way
+tension recurs: the single chemotype that is **replicated-MD-stable** (3-seed median max
+RMSD 2.51 Å) has a core that collides with 1990s–2010s FKBP-ligand patents and is not
+catalog-synthesizable, while every catalog-routable chemotype we tested (a patent-filed
+Markush genus; an independently derived pipecolamide series, lead **D06**) is only
+**MD-marginal** (median max RMSD 3.3–4.6 Å across replicated seeds), never stable. FKBP12
+and its arrhythmia-relevant paralog FKBP12.6 differ at only two pocket residues (Trp59,
+Ile90); every tested lead reaches Trp59, and a newly identified substituent position on
+D06's pipecolamide ring (C4) is — stereospecifically, and with independent GNINA support —
+the first to additionally reach Ile90, though this candidate's own MD stability is not yet
+fully measured. No compound in this program has been synthesized or biologically assayed.
 
-**Conclusions.** We present a reproducible pipeline, a small honestly-validated shortlist
-of testable FKBP12 lead hypotheses with a concrete selectivity rationale, and a candid map
-of where standard computational methods succeed and fail on this target class. The honest
-negatives — not the candidates alone — are the contribution.
+**Conclusions.** We present a reproducible, three-cycle pipeline; a capability map that
+includes a self-detected and self-corrected benchmark confound; a persistent,
+target-class-level affinity↔synthesizability↔stability trade-off replicated across
+independent chemotypes; and an open, falsifiable selectivity-improving design hypothesis.
+The honest negatives, and the correction of our own earlier validation, are as much the
+contribution as the candidates.
 
 **Keywords:** pulmonary arterial hypertension; FKBP12; BMPR2; de novo drug design;
-molecular dynamics; retrosynthesis; selectivity; GNINA; honest benchmarking.
+molecular dynamics; retrosynthesis; selectivity; GNINA; benchmark confounding; honest
+benchmarking.
 
 ---
 
@@ -111,13 +137,18 @@ NCT05764265), underscoring that oral BMP-axis restoration is an active area of c
 mechanisms, not a hypothetical niche.
 
 De novo generative design is often reported through its successes. Here we instead report
-a fully documented pipeline **and its validated failure modes** on FKBP12 — a shallow,
+a fully documented, **repeatedly stress-tested** pipeline on FKBP12 — a shallow,
 hydrophobic, low-druggability pocket with a near-identical paralog — because knowing which
-computational instruments are trustworthy on such a target is itself a transferable
-result. Our contributions are (i) a reproducible generation-to-validation pipeline; (ii)
-an explicit capability map of docking, ligand-ML, CNN rescoring, MD, retrosynthesis, and
-structural selectivity analysis on this target; and (iii) three MD-stable, novel lead
-hypotheses with a concrete, falsifiable selectivity rationale.
+computational instruments are trustworthy on such a target, and *catching when our own
+validation of them is itself confounded*, is a transferable result in its own right. Our
+contributions are (i) a reproducible generation-to-validation pipeline exercised across
+three independent design cycles; (ii) an explicit capability map of docking, ligand-ML, CNN
+rescoring, MD, retrosynthesis, and structural selectivity analysis on this target,
+**including a documented instance of catching and correcting a property-imbalance confound
+in our own affinity-ranking benchmark**; (iii) a target-class trade-off (affinity ↔
+synthesizability ↔ MD stability) that we show is not an accident of one chemotype by
+reproducing it across three independently generated chemical series; and (iv) a concrete,
+falsifiable, not-yet-fully-validated selectivity-improving substitution hypothesis.
 
 **Related work.** Two families of methods dominate directed molecular optimization:
 policy-gradient reinforcement learning over a generative prior, exemplified by REINVENT
@@ -131,8 +162,11 @@ our fragment-recombination baseline and structural-alert screen use, respectivel
 BRICS fragmentation scheme [25] and PAINS filters [26], both applied on ECFP4/Morgan
 fingerprints [27] via RDKit [28]. Unlike most generative-design case studies, which report
 a single successful scoring/generation stack, we report the stack that *did not* work
-(docking-score ranking, ligand-based selectivity) alongside the one that did, in the belief
-that negative capability results generalize better across targets than positive ones.
+(docking-score ranking, ligand-based selectivity, and — on closer inspection — our own
+first affinity-ranking benchmark) alongside the one that did, in the belief that negative
+capability results generalize better across targets than positive ones, and that showing a
+benchmark being corrected is more useful to a reader than showing only the benchmark that
+survived.
 
 ## 2. Results
 
@@ -161,9 +195,10 @@ From ChEMBL (CHEMBL1902) we assembled 725 unique FKBP12 binders (821 activities,
 3.1–11.0, median 6.71); the space skews macrocyclic (median MW 556), leaving 68 drug-like
 anchors (MW ≤ 500, QED ≥ 0.5, pChEMBL ≥ 6) as fragment donors.
 
-### 2.2 A capability map: which scoring methods can be trusted (Table 1)
+### 2.2 A capability map, including a confound we found and corrected (Table 1)
 
-We benchmarked each scoring instrument before using it.
+We benchmarked each scoring instrument before using it for candidate ranking — and, for
+GNINA, benchmarked our own benchmark a second time after a routine audit raised a concern.
 
 **Table 1. Validated capabilities and limits of the scoring stack.**
 
@@ -172,11 +207,14 @@ We benchmarked each scoring instrument before using it.
 | smina docking | reproduce pose | FK506 redock RMSD **0.81 Å** | trustworthy (geometry) |
 | smina docking | rank affinity | enrichment ROC-AUC **0.455** | **fails** (poses only) |
 | RF/ECFP4 classifier | binder triage | scaffold-split ROC-AUC **0.993** | trustworthy (vs random) |
-| RF/ECFP4 regressor | rank potency | scaffold-split ρ **0.748** (R² 0.56) | usable, domain-gated |
+| RF/ECFP4 regressor | rank potency (in-sample scaffold-split) | ρ **0.748** (R² 0.56, n=68) | usable, domain-gated |
+| RF/ECFP4 regressor | rank potency (independent, scaffold-excluded, measured-potency) | ρ **0.736** (n=140, 95% CI [0.623, 0.817]) | **confirmed** on a held-out benchmark |
 | RF/ECFP4 | FKBP12 vs paralog selectivity | ρ ≈ **−0.01** | **fails** (not learnable) |
-| GNINA CNNaffinity | rank affinity | enrichment ROC-AUC **0.799** | **adopted** |
+| GNINA CNNaffinity | active/decoy discrimination (original 60-control benchmark) | enrichment ROC-AUC **0.799** | **retracted** — see below |
+| GNINA CNNaffinity | active/decoy discrimination (property-matched controls, benchmark-v2) | ROC-AUC **0.554** (95% CI [0.406, 0.699]) | **fails** vs the 0.70 gate |
+| GNINA CNNaffinity | rank measured potency (benchmark-v3, 140 molecules) | Spearman ρ **0.512** (95% CI [0.373, 0.629]) | **adopted**, as a weaker, orthogonal cross-check |
 
-Three conclusions are load-bearing, and each is worth unpacking mechanistically rather than
+Four conclusions are load-bearing, and each is worth unpacking mechanistically rather than
 taken at face value.
 
 **Why docking score fails here.** The redock control shows the *pose* is right (FK506, the
@@ -195,35 +233,70 @@ merely fills the same greasy cavity. This is a target-class property (shallow ap
 pockets defeat contact-count scoring functions generically), not an implementation error,
 which is why we report it rather than tune around it.
 
-**Why the ligand-based ML model is a family detector, not an FKBP12-specific one.**
-The classifier and regressor were trained on 725 ChEMBL FKBP12 binders against 1,200
-random drug-like ChEMBL decoys, with the 60-molecule enrichment set held out entirely from
-training to prevent leakage. Scaffold-split cross-validation is the headline number
-because a naive external-test ROC-AUC of 1.000 is misleadingly easy: a similarity audit
-showed the enrichment actives sit at median Tanimoto 0.75 to the training positives versus
-0.21 for decoys, so that number mostly reflects "near-FKBP12 chemical space vs. random
-space," not fine-grained discrimination — hence we quote the harder scaffold-split numbers
-(0.993 triage, ρ = 0.748 potency) throughout. The same classifier scores known FKBP5
-ligands at mean P(binder) ≈ 0.79 (vs. 0.99 for FKBP12 actives and 0.02 for random
-molecules) and an independent FKBP5 potency regressor is itself accurate (scaffold-CV ρ =
-0.78) — yet the *difference* between the two paralogs' predicted potency is unlearnable
-(ρ ≈ −0.01 for FKBP12-vs-FKBP5 selectivity, ρ ≈ 0 for FKBP12-vs-FKBP12.6 in §2.6). Two
-individually good regressors whose difference carries no signal is the operational
-definition of "not ligand-ML-solvable" used throughout this paper. (A weaker, low-n
-FKBP4 regressor, ρ = 0.30 on 101 ligands, was also built as a secondary off-target check
-and is not load-bearing.)
+**Why the ligand-based ML model is a family detector, not an FKBP12-specific one, but does
+genuinely rank potency.** The classifier and regressor were trained on 725 ChEMBL FKBP12
+binders against 1,200 random drug-like ChEMBL decoys, with the 60-molecule enrichment set
+held out entirely from training to prevent leakage. Scaffold-split cross-validation on the
+68-anchor training pool is one useful number (ρ = 0.748), but a naive external-test
+ROC-AUC of 1.000 on the same pool is misleadingly easy: a similarity audit showed the
+enrichment actives sit at median Tanimoto 0.75 to the training positives versus 0.21 for
+decoys, so that number mostly reflects "near-FKBP12 chemical space vs. random space," not
+fine-grained discrimination. The decisive check is therefore an **independently assembled,
+scaffold-excluded benchmark of 140 molecules with directly measured (Ki/Kd/IC50) potency**
+(§2.2 Table 1, §4.4), built after the GNINA confound below was found, precisely to test
+whether the ML regressor's apparent skill was itself an artifact: scaffold-excluded
+cross-fit on this set gives ρ = 0.736 (95% CI [0.623, 0.817]), confirming the earlier number
+was not an overfitting mirage. The same classifier scores known FKBP5 ligands at mean
+P(binder) ≈ 0.79 (vs. 0.99 for FKBP12 actives and 0.02 for random molecules) and an
+independent FKBP5 potency regressor is itself accurate (scaffold-CV ρ = 0.78) — yet the
+*difference* between the two paralogs' predicted potency is unlearnable (ρ ≈ −0.01 for
+FKBP12-vs-FKBP5 selectivity, ρ ≈ 0 for FKBP12-vs-FKBP12.6 in §2.9). Two individually good
+regressors whose difference carries no signal is the operational definition of "not
+ligand-ML-solvable" used throughout this paper. (A weaker, low-n FKBP4 regressor, ρ = 0.30
+on 101 ligands, was also built as a secondary off-target check and is not load-bearing.)
 
-**Why GNINA works where the other two do not.** GNINA CNNaffinity separates actives (6.34
-± 0.36) from decoys (5.80 ± 0.53) with ROC-AUC 0.799 and was adopted as the affinity
-signal, gated by an applicability-domain Tanimoto threshold ≥ 0.30. Unlike Vina/smina's
-hand-crafted contact terms, GNINA's convolutional scoring function was trained end-to-end
-on 3D structural data to predict affinity directly, which evidently captures pocket-filling
-quality beyond raw hydrophobic contact area on this target — though, as emphasized
-throughout, ROC-AUC 0.799 is a validated proxy, not measured binding. Selectivity was
-therefore addressed structurally and (prospectively) experimentally, never by a learned
-reward.
+**Why our first GNINA validation was wrong, and what replaced it.** GNINA CNNaffinity was
+initially validated on the 60-molecule (20 active/40 decoy) enrichment set and adopted,
+separating actives (6.34 ± 0.36) from decoys (5.80 ± 0.53) with ROC-AUC 0.799, gated by an
+applicability-domain Tanimoto threshold ≥ 0.30 — this was the number used to justify
+candidate generation through two full design cycles (§2.3–2.5). A later project-deep audit,
+run as routine due diligence rather than in response to any specific failure, discovered a
+confound: on the **same 60 controls**, a trivial molecular-weight-only classifier reaches
+ROC-AUC 0.829, *higher* than GNINA — active/decoy median MW is 431.8 vs. 358.8 Da, i.e. the
+original decoy set was not property-matched to the actives. This does not prove GNINA uses
+only MW, but it removes any license to read 0.799 as evidence of affinity discrimination.
+We rebuilt the benchmark with 40 property-matched presumed decoys (all five descriptor
+balance gates passing: MW-only AUC 0.505, max standardized mean difference 0.201) and reran
+GNINA: **AUC = 0.554 (95% CI [0.406, 0.699]), below the predeclared 0.70 gate — FAIL.** The
+best oriented-descriptor baseline on the matched set is 0.544; GNINA's advantage over
+descriptors (+0.010, paired-bootstrap 95% CI [−0.159, +0.149]) is not distinguishable from
+zero. Active and decoy score ranges fully overlap (top decoy 7.42 > top active 7.27). We
+treat this as removing, not merely weakening, the enrichment-based affinity-ranking claim;
+it does not retroactively invalidate the MD or retrosynthesis results below (neither depends
+on GNINA), but it means the GNINA-based ranking used to prioritize candidates in §2.3–2.5
+rested, at the time, on a confounded number.
 
-### 2.3 Generation and goal-directed optimization
+Rather than discard GNINA, we asked a different, more direct question: can it rank
+**measured potency**, independent of any active/decoy split? We assembled a fresh,
+pre-frozen benchmark of 140 molecules (20 reused verified actives + 120 new ChEMBL entries
+stratified across five pChEMBL bins, Ki/Kd/IC50 assays only) and predeclared the gate
+(Spearman ρ ≥ 0.30, lower 95% bootstrap CI > 0) before running it. Result: **ρ = 0.512
+(n = 140, p = 1.0×10⁻¹⁰), 95% CI [0.373, 0.629] — PASS**, and GNINA beats every property
+descriptor on this same set (MW 0.427, HBA 0.373, logP 0.361, HBD 0.353, rotatable-bond
+count 0.109), which is the confound check the original benchmark lacked. On an identical
+140-molecule comparison, however, the RF/ECFP4 regressor is **significantly stronger**
+(ρ = 0.736 vs. 0.512; paired-bootstrap difference +0.224, 95% CI [0.100, 0.357]). We
+therefore use GNINA from §2.5 onward as a weaker but orthogonal, structure-based
+cross-check — it sees 3D pose and protein context the ligand-only RF model does not — never
+as the primary ranker, and we flag every GNINA score computed under the earlier,
+now-retracted enrichment framing accordingly. Unlike Vina/smina's hand-crafted contact
+terms, GNINA's convolutional scoring function was trained end-to-end on 3D structural data,
+which is presumably why it retains a real (if modest) potency-ranking signal even though its
+active/decoy discrimination claim did not survive matched controls; selectivity, in any
+case, was always addressed structurally and prospectively-experimentally, never by any
+learned reward (§2.9).
+
+### 2.3 Generation and goal-directed optimization: the first design cycle (L1–L3)
 
 A BRICS baseline produced drug-like but low-diversity molecules (scaffold diversity 11%).
 An early head-to-head pilot (N ≈ 50 per route, before the full gated batches) made the
@@ -251,7 +324,12 @@ diversity 89%, novelty 0.18, PAINS 0%) but a best GNINA CNNaffinity of only 6.56
 independent DiffSBDD batch (271 molecules, salvaged from a session that paused mid-run)
 passed the same gate (diversity 91%, novelty 0.17, 24 developable, PAINS 3%) yet reached
 only 6.35, with none ≥ 7.0 — confirming, rather than a single unlucky run, that brute-force
-sampling plateaus at ≈ 6.5 regardless of batch and motivating directed optimization.
+sampling plateaus at ≈ 6.5 regardless of batch and motivating directed optimization. (All
+GNINA values in this section were computed under the enrichment-era scoring regime later
+re-examined in §2.2; the *relative* orderings reported here — which is what directed the
+optimization — remain informative under the corrected potency-ranking interpretation,
+though the absolute numbers should be read as "an orthogonal structural ranking signal,"
+not as the originally claimed affinity-discrimination evidence.)
 
 **A documented failure mode: seed dominance.** Our first optimization attempt seeded the
 genetic-algorithm population with the drug-like ChEMBL anchors themselves (as a source of
@@ -272,7 +350,7 @@ With that fix, round 1 of the genetic algorithm (8 generations, §4.5) raised th
 proxy from 5.16 to 7.34 among genuinely novel molecules (AD Tanimoto 0.44–0.52), and GNINA
 validation of the top 15 confirmed a real gain (best 7.06 vs. the 6.56 baseline; 7/15 above
 6.56; 1 developable/novel candidate ≥ 7.0) — directed optimization beating brute-force
-scaling, on the validated ranker, not just the fast proxy.
+scaling, on the (then-trusted) validated ranker.
 
 **A second, equally instructive failure: over-optimizing the proxy.** Because round 1's
 gain (+0.5 GNINA) was well clear of our pre-registered safety-stop threshold (< 0.1 gain
@@ -289,9 +367,9 @@ tool does not — textbook reward-hacking, and a second concrete demonstration (
 seed-dominance failure) that rising proxy-space metrics, even ones that look
 mutually corroborating, are not evidence of real improvement without the validated check.
 Our pre-registered safety-stop rule (stop if GNINA does not improve ≥ 0.1 over two rounds
-and the STOP criterion is still unmet) triggered exactly as designed, and G2 optimization
-halted with round 1's 7.06 candidate as the best validated result; round 2's molecules were
-not carried forward.
+and the STOP criterion is still unmet) triggered exactly as designed, and this round of
+optimization halted with round 1's 7.06 candidate as the best validated result; round 2's
+molecules were not carried forward.
 
 Independently of round 2, we then applied a **higher-quality re-scoring pass**
 (exhaustiveness 8 instead of 4, five poses instead of one — a resampling change, not a
@@ -301,137 +379,356 @@ best from 7.06 to 7.21 and moved the STOP-criterion count from 1/3 to 2/3 candid
 Three developable, novel leads emerged (Table 2), all traceable to round-1-era
 optimization plus this resampling step — none to round 2.
 
-**Table 2. The three lead candidates (structures and properties).**
+**Table 2. The three leads of the first design cycle (structures and properties).**
 
-| Lead | SMILES | GNINA CNNaff. | QED | MW | SA | AD Tanimoto | novel |
+| Lead | SMILES | GNINA CNNaff.* | QED | MW | SA | AD Tanimoto | novel |
 |------|--------|--------------|-----|----|----|-------------|-------|
 | L1 | `C=C[C@H]1CN(c2cccc(NCC)c2)C(=O)[C@@H]2CCC[C@H]1N2S(=O)(=O)c1ccc(C)cc1` | 7.21 | 0.67 | 454 | 4.34 | 0.46 | yes |
 | L2 | `CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O` | 7.04 | 0.72 | 392 | 4.05 | 0.38 | yes |
 | L3 | `C=C[C@H]1CN(c2cccc(NCC)c2)C(=O)[C@@H]2CCC[C@H]1N2S(=O)(=O)c1cccc(C)c1` | 6.95 | 0.67 | 454 | 4.39 | 0.45 | yes |
 
-The synthesizable candidate discussed in §2.5 is `O=C(O)CCCCN(CCO)c1cccc(F)c1F` (denoted
-S1; GNINA 6.34, SA 2.28).
+\*Computed under the original enrichment-era GNINA regime (§2.2); treat as an orthogonal
+structural ranking signal, not calibrated affinity. These three values also serve as the
+historical reference points for the anchor-drift check in §2.9.
 
-### 2.4 Molecular-dynamics pose stability: all three leads stay bound (Fig. 2)
+### 2.4 A parallel, synthesizability-first route: the patent-filed Markush genus
+
+In parallel with the optimization above, we changed strategy: instead of maximizing
+predicted potency and hoping for a synthesizable winner, we put real catalog-route
+solvability (AiZynthFinder) directly in the selection loop. A retrosynthesis-in-the-loop
+genetic algorithm was tried first and judged inconclusive (sampling bias spent the retro
+budget on the highest-predicted, least-routable region); we replaced it with a direct batch
+screen of 519 prior candidates → 179 developable/in-domain → parallel AiZynthFinder search.
+**7/179 were catalog-routable**, with the best model-agreed hit (`R2`,
+`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1`; predicted pChEMBL 6.38,
+binder\_prob 0.41, QED 0.69, SA 2.75, novel Tanimoto 0.33) reachable in a **2-step** route —
+the trade-off bends, though it does not vanish (the ML-predicted potency ceiling for any
+routable hit stays well below the unroutable L1–L3 chemotype). Substructure search of the
+179-molecule pool around R2 found a coherent 9-member series —
+**N-(arylsulfonyl)-3-[(3,4-difluorobenzyl)oxy]-azacycle** — of which the 2 confirmed-routable,
+chemically stable members (the apparent higher-binder-probability members turned out to be
+labile N,O-acetals that deep retrosynthesis correctly rejected as unroutable, a case where
+retrosynthesis and chemical-stability reasoning agreed and both overruled the ML model) form
+the composition-of-matter asset behind a filed provisional patent application (§3).
+
+GNINA rescoring (then under the enrichment-era regime) placed **R2 at CNNaffinity 6.70** —
+about 1 SD above the known-active mean (6.34) and above its own ML proxy (6.38), but below
+every strict ≥7.0 STOP-criterion hit, all of which remained unroutable. A subsequent
+lead-optimization pass on R2 (rigidified sulfonamide analogs) produced a small Pareto front
+rather than a single winner: **aryl\_CC** (GNINA 6.85, MD mean/max 2.66/3.72 Å — better than
+R2 on both affinity and pose) and **R2-v2** (GNINA 6.28, QED 0.83, ligand-lipophilicity
+efficiency 2.74 — the most drug-like member, but pose and affinity both slightly weaker),
+confirming an affinity↔developability trade-off even within this single, already-routable
+family. None of these routable candidates reaches the GNINA level of L1–L3; none needed
+custom core synthesis. We return to this genus's MD behavior in §2.7.
+
+### 2.5 An independent, larger-scale campaign narrows but does not close the trade-off (D06)
+
+Wanting to know whether the trade-off above was specific to one generation/optimization run
+or a property of the target, we ran an independent, GPU-scale campaign (two rounds, referred
+to as cycle-3 and cycle-4) on a structurally distinct chemotype: an
+α-ketoamide-functionalized pipecolamide series, retrosynthesis-screened for catalog
+routability **from the outset** rather than as an afterthought. Cycle-3 scored 19 candidates
+plus 10 historical references against a matched-control docking/GNINA gate (AUC 0.76875,
+PASS *under the benchmark later shown in §2.2 to be confounded*); only one candidate cleared
+the strict ≥7.0 threshold (`D90b`, CNNaffinity 7.10) but its route search returned
+`not_found`. The four route-solved candidates all fell below 7.0, clustered around 6.6–6.8;
+the best of these, **D06** (CNNaffinity 6.77, 4-step confirmed catalog route), became the
+program's working lead for this chemotype. Cycle-4 (17 further candidates on the same
+control gate, same 60 controls) reproduced the pattern exactly: 0/17 reached ≥7.0 (span
+6.30–6.86), and the full 136-member enumerated design space was retrosynthesis-routable
+with the affinity ceiling essentially unchanged — a third independent confirmation (after
+L1–L3 and the Markush genus) that, within the compute and chemotype space explored, the
+affinity↔synthesizability trade-off is a property of the target, not of any one run. A
+further 102-member di-substituted library (cycle-5, varying the benzylamine cap) tested
+whether a second substituent could raise potency further: it did not (predicted potency
+capped at 5.53, no gain over the mono-substituted series' 5.68), and — relevant to §2.9 — it
+also did not improve the Ile90 selectivity geometry, confirming both negative hypotheses in
+one bounded, GPU-free cycle rather than motivating a new generation run.
+
+Because benchmark-v2 (§2.2) later showed the cycle-3/4 control gate itself to be
+property-confounded, we do not read D06's GNINA value (6.77) as calibrated affinity; its
+practical standing rests instead on two things that do not depend on that gate: it is the
+**tightest** (lowest-drift) candidate under the independent, replicated molecular-dynamics
+check (§2.7), and it carries a **confirmed catalog route**, checked before, not after,
+selection.
+
+### 2.6 Replicated molecular dynamics validates the capability ordering across all three chemotypes (Fig. 2)
 
 For each lead we built the FKBP12–ligand complex (Amber ff14SB + GAFF-2.11 + TIP3P, 0.15 M
-NaCl, ≈ 20,500 atoms) and ran 1 ns of explicit-solvent MD (OpenMM), tracking ligand
-heavy-atom RMSD from the docked pose after Cα alignment. All three leads remained bound
-(mean/max RMSD: L1 1.15/1.70; L2 1.70/2.91; L3 1.05/1.60 Å) — well below the ~3–4 Å
-unbinding range (Fig. 2) — separating genuine binding from lucky docking poses.
+NaCl, ≈ 20,500 atoms) and ran explicit-solvent MD (OpenMM), tracking ligand heavy-atom RMSD
+from the docked pose after Cα alignment. The first-cycle leads L1–L3 were each run once (1
+ns): all three remained bound (mean/max RMSD: L1 1.15/1.70; L2 1.70/2.91; L3 1.05/1.60 Å),
+separating genuine binding from lucky docking poses and motivating a stricter follow-up.
 
-### 2.5 Synthesizability and the affinity↔synthesizability trade-off (Fig. 1)
+A later campaign replicated the protocol across **3 independent seeds** on a wider panel —
+L1 (as a stability anchor), the Markush-genus candidate R2, the full D06-chemotype makeable
+series (D06, De3, C4\_py\_5F\_3, C4\_py\_6Cl\_3, D04), and a deliberately weak
+synthesizable-but-poorly-scoring control (S1, the best catalog-routable candidate from the
+pool-wide synthesis screen in §2.8) — 24/24 planned runs eventually verified (one run was
+recovered after an earlier audit found it missing; §4.6). This replicated protocol is the
+decisive validation: it recovers the expected ordering from independently-anchored controls
+(**Table 3**), which is what licenses trusting the candidate verdicts rather than a single
+1-ns draw.
+
+**Table 3. Replicated-MD pose stability (3-seed median max ligand RMSD) across chemotypes.**
+
+| Chemotype | Role | Median max RMSD (Å) | Verdict |
+|---|---|---:|---|
+| L1 | first-cycle lead, unroutable core | 2.51 | **STABLE** |
+| R2 (Markush genus) | routable, patent-filed | 3.29 | MARGINAL |
+| D06 | routable, best of the pipecolamide series | 3.54 | MARGINAL (tightest of the series) |
+| De3 | pipecolamide series | 3.88 | MARGINAL |
+| C4\_py\_5F\_3 | pipecolamide series | 4.02 | MARGINAL |
+| C4\_py\_6Cl\_3 | pipecolamide series | 4.05 | MARGINAL |
+| D04 | pipecolamide series | 4.60 | MARGINAL→FAIL boundary |
+| S1 (synthesizable-weak control) | deliberately weak anchor | 6.13 | **FAIL/DRIFT** |
+
+No candidate from any routable chemotype reaches the STABLE tier that only the
+unroutable-core L1 reaches; every routable candidate clusters in the MARGINAL band,
+well separated from the S1 fail-control, which is itself the point — the protocol
+discriminates stable from marginal from failing exactly as designed, so the MARGINAL
+verdicts on D06 and the Markush genus are a trustworthy (not merely optimistic) read, not
+an artifact of an under-powered check.
+
+### 2.7 Synthesizability and the affinity↔synthesizability↔stability trade-off, now shown target-class-general (Fig. 1)
 
 Retrosynthetic analysis (AiZynthFinder; USPTO models, ZINC purchasable stock of 17.4 M
 compounds) found **no complete purchasable route** for L1–L3, even under deep search: the
 peripheral chemistry is routine (sulfonylation, amide coupling, reductive amination,
 Suzuki; 4/5–5/6 precursors catalog), but the irreducible precursor is in every case the
 **novel core scaffold** (a fused proline-derived diaza-bicyclic sulfonamide for L1/L3; an
-oligo-pyrrolidine for L2). Screening all 37 GNINA-ranked candidates, only 7/37 were fully
-solvable, and these cap at GNINA ≈ 6.34 (known-active level); the best synthesizable
-candidate (`O=C(O)CCCCN(CCO)c1cccc(F)c1F`; GNINA 6.34, SA [18] 2.28, 1-step) **failed MD** (RMSD
-final 5.45 Å). No single molecule was simultaneously high-affinity, MD-stable, and
-synthesizable (Fig. 1). A genetic algorithm constrained to synthesizable-easy chemistry
-(SA ≤ 3.5) reached predicted potency 7.09, yet retrosynthesis solved only 1/10 of its top
-candidates and the one solvable molecule had disagreeing potency/binder models — the
-trade-off is robust, and SA score is a weak surrogate for a real catalog route.
+oligo-pyrrolidine for L2). Screening all 37 GNINA-ranked candidates from that cycle, only
+7/37 were fully solvable, and these cap at GNINA ≈ 6.34 (known-active level); the best
+synthesizable candidate from that pool (`O=C(O)CCCCN(CCO)c1cccc(F)c1F`; GNINA 6.34, SA 2.28,
+1-step) **failed replicated MD** (this is the S1 control in Table 3; median max RMSD 6.13
+Å). No single molecule from the first design cycle was simultaneously high-affinity,
+MD-stable, and synthesizable.
 
-### 2.6 Selectivity feasibility: narrow but structurally addressable (Fig. 3)
+The two subsequent, independently generated chemotypes (§2.4, §2.5) were explicitly built
+to attack this trade-off by selecting for routability from the start, and both *did* produce
+catalog-routable, MD-non-failing (MARGINAL) candidates — a genuine, partial success relative
+to the first cycle's all-or-nothing split. But neither reaches the STABLE tier that only the
+unroutable L1 reaches, and neither clears a confidently-calibrated affinity bar (D06's 6.77
+and R2's 6.70 both predate, or are not re-validated by, the corrected GNINA benchmark of
+§2.2). The honest summary, now resting on three independent chemotype families rather than
+one: **synthesizability, replicated-MD stability, and a validated affinity signal have never
+simultaneously co-occurred in this project**, which is consistent with — though does not
+prove — a target-class-level property (the same shallow, low-druggability pocket that defeats
+docking-score ranking in §2.2 may simply not support a chemotype that is both catalog-simple
+and tightly bound). A genetic algorithm constrained to synthesizable-easy chemistry (SA ≤
+3.5) reached predicted potency 7.09, yet retrosynthesis solved only 1/10 of its top
+candidates and the one solvable molecule had disagreeing potency/binder models — SA score
+remains, as found throughout, a weak surrogate for a real catalog route.
+
+### 2.8 Selectivity feasibility: from Trp59-only to a stereospecific Ile90 handle (Fig. 3, Fig. 4)
 
 Aligning FKBP12 (UniProt P62942) and FKBP12.6 (P68106; both 108 aa) shows 83.3% identity
 (18 differences). Only **two of ~13 pocket-lining residues differ, both conservatively:
 Trp59→Phe and Ile90→Val** (FKBP12.6 is smaller and less aromatic at each). This explains
 the ligand-ML selectivity failure (§2.2) — there is almost no chemical difference to learn
-— and simultaneously localizes the selectivity handle. Re-docking the leads and measuring
-per-residue contacts shows all three contact Trp59 (3.4–3.9 Å) and L2/L3 additionally
-contact Ile90 (3.6–3.8 Å) (Fig. 3): selectivity is addressable for the leads, not merely
-for the target. Contact does not equal a favorable ΔΔG — that requires relative
-free-energy perturbation (FEP) or experiment — but the prerequisite chain (the pockets
-differ; the leads touch the differing residues) holds end-to-end.
+— and simultaneously localizes the selectivity handle.
 
-### 2.7 End-to-end validation summary (Table 3)
+**Trp59 is reached by every chemotype we tested; Ile90 was not, for a long time.** Atomic-
+resolution contact mapping (4.5 Å cutoff) on L1–L3 showed all three contact Trp59's unique
+indole ring (3.4–3.9 Å, 3 contacts each) but **none** contact Ile90-CD1 (4.6–5.8 Å, 0
+contacts) — correcting an earlier, coarser residue-level pass that had over-claimed
+"L2/L3 contact both handles." The Markush-genus candidates and the full D06-chemotype
+series reproduced the same pattern (Trp59 contacted, Ile90-CD1 at 4.5–5.0 Å, 0 contacts),
+and the cycle-5 di-cap library (§2.5) was explicitly built to test whether a second
+substituent on the benzylamine cap could close the Ile90 gap — it could not (all six docked
+di-cap analogs stayed at 4.5–5.0 Å from Ile90-CD1), because every substituent tried so far
+varied the aryl cap, the part of the molecule structurally furthest from Ile90, not the part
+closest to it.
 
-Table 3 consolidates the four validation axes per lead. All three are affinity-plausible,
-MD-stable, and engage the Trp59 selectivity residue; L2 and L3 additionally engage Ile90.
-None is catalog-synthesizable (each requires custom core synthesis). This is the honest
-lead package the pipeline delivers.
+**A newly identified vector reaches Ile90, stereospecifically.** Mapping D06's own docked-
+pose atoms (rather than only its cap) against the Ile90-CD1 position found that the
+pipecolamide ring's **C4 carbon** — two bonds from both the ring nitrogen and the C2
+stereocenter, and never substituted by any prior design cycle — sits only 4.57–4.58 Å from
+Ile90-CD1, just outside the 4.5 Å contact cutoff. Of six C4-substituted analogs screened by
+local docking, only a C4-methyl closed this gap (3.77 Å, 1 contact); re-docking with
+explicit stereochemistry at three seeds resolved this into a clean, stereospecific signal
+(Fig. 4): **the (S)-C4-methyl epimer contacts Ile90-CD1 in 3/3 seeds (3.73–3.80 Å)**, while
+the (R)-epimer does not in any (5.25–5.30 Å, 0/3) — the control (unsubstituted D06)
+reproduces to within 0.01 Å across seeds, confirming the local docking protocol is
+deterministic enough for this comparison, so the R/S divergence is a real stereochemical
+effect, not seed noise. A wider scan of C4 substituents (Et, iPr, CH2F, CF3, vinyl, cPr, all
+explicit S-configured) found methyl was not even optimal: ethyl, isopropyl, fluoromethyl,
+vinyl and cyclopropyl all reach Ile90-CD1 with *more* contacts (2–3 vs. methyl's 1) and
+better smina scores; only CF3 lost the contact (too electron-poor/differently shaped).
+Cyclopropyl gives the best geometry (3 contacts) but AiZynthFinder returns `not_found` for
+it; ethyl retains D06's own 4-step route with no added synthetic cost while improving the
+contact count to 2, making it the most balanced single candidate on routability-plus-geometry
+grounds — though, as detailed below, not on the orthogonal-affinity check.
 
-**Table 3. End-to-end validation of the three leads.**
+This is the first candidate structure in the project's history to geometrically address
+both FKBP12-vs-FKBP12.6 handles simultaneously, and we report the full, layered evidence
+honestly rather than stopping at the encouraging docking result. **AiZynthFinder confirms
+the C4-methyl analog (D06\_4MeS) is still catalog-routable (5 steps, one more than D06's 4)
+and D06\_4EtS remains at D06's own 4 steps.** GNINA rescoring (3 seeds; still under the
+orthogonal-cross-check interpretation of §2.2, not calibrated affinity) gives D06\_4MeS a
+**consistent uplift over D06\_ctrl in all 3 seeds** (median 7.20 vs. 6.77, +0.43) and over
+the non-contacting (R)-epimer in all 3 seeds (median 7.10, +0.10 to +0.34, narrowing with
+seed) — an orthogonal signal, blind to the docking-based Ile90 geometry, agreeing with the
+stereospecific hypothesis. A follow-up GNINA run on D06\_4EtS initially looked stronger on a
+single seed (7.29 vs. methyl's 7.07) but, once replicated to 3 seeds, resolved the other way
+(**D06\_4MeS median 7.20 > D06\_4EtS median 6.93**): the two candidates present a genuine,
+unresolved trade-off rather than a clear winner — D06\_4MeS has the stronger, more
+consistent GNINA signal; D06\_4EtS has the better local-docking Ile90 geometry (2 contacts
+vs. 1) and the shorter route (4 steps vs. 5). A shared reference anchor
+(`CC(C)(C)C(=O)C(=O)N1CCCCC1N1CCCC1N1CCC[C@H]1CC(N)=O`, i.e. **L2**, historical CNNaffinity
+7.04 — see §2.3 Table 2) was included in both runs to check cross-environment comparability
+and consistently scored 6.54–6.92 (median ≈ 6.7–6.7), a reproducible ≈0.3-unit drift from
+its historical value, attributable to an unpinned RDKit version on the ad-hoc virtual
+machine rather than a one-off error; absolute scores from this sub-analysis are therefore
+not comparable to the historical ≥7.0 currency (already an uncalibrated number per §2.2),
+though the within-run orderings reported above are self-consistent and interpretable.
 
-| Lead | Affinity (GNINA) | MD max RMSD (Å) | MD verdict | Trp59 (Å) | Ile90 (Å) | selectivity handles | AiZynth route |
-|------|------------------|-----------------|------------|-----------|-----------|---------------------|---------------|
-| L1 | 7.21 | 1.70 | stable | 3.44 | 5.16 | Trp59 only | not solved (5 steps, 5/6 catalog) |
-| L2 | 7.04 | 2.91 | stable | 3.87 | 3.83 | Trp59 + Ile90 | not solved (6 steps, 4/5 catalog) |
-| L3 | 6.95 | 1.60 | stable | 3.67 | 3.59 | Trp59 + Ile90 | not solved (4 steps, 4/5 catalog) |
+**MD pose-stability for these two analogs is incomplete, and we report that incompleteness
+rather than filling it in.** D06\_4MeS reached the MARGINAL tier in 2 of 3 planned seeds
+(4.42, 3.84 Å max RMSD — the same tier as D06 itself, no regression); the third replicate
+was not obtained after two repeated cloud-session connection failures, an infrastructure
+limitation, not a scientific result. D06\_4EtS's MD run was attempted on the same cloud
+session used for its GNINA scoring but stalled for roughly an hour with no recoverable
+result; **D06\_4EtS's pose stability is presently unknown.** Contact ≠ a favorable ΔΔG —
+that requires relative free-energy perturbation (FEP) or experiment — and even the
+docking-level contact finding, while stereospecific and GNINA-corroborated, has not cleared
+the same replicated-MD bar that the rest of the makeable series has. We flag D06\_4MeS as the
+better-evidenced of the two Ile90-reaching analogs (stronger, more consistent GNINA signal,
+2/3 MD replicates obtained) while noting D06\_4EtS remains of interest on geometry and route
+grounds pending its own MD data. Neither changes the program's LIMITED/plateau status or
+the decisive need for wet-lab FKBP12 binding, calcineurin, and FKBP12.6 counter-screen data.
 
-### 2.8 Pipeline scale: the full generation-to-lead funnel (Table 4)
+### 2.9 End-to-end validation: no single candidate wins on every axis (Table 4)
 
-Table 4 gives the scale of every stage, end to end, to make explicit how much winnowing
-separates the initial pools from the three reported leads — a generation-and-optimization
-pipeline is only as credible as its funnel is transparent.
+Table 4 makes explicit that, across the whole project, affinity signal, replicated-MD
+stability, catalog synthesizability, and dual-selectivity-handle engagement have never
+co-occurred in one molecule — each chemotype wins on some axes and not others.
 
-**Table 4. Generation-to-lead funnel.**
+**Table 4. Per-axis validation summary, best candidate per chemotype.**
+
+| Chemotype | Orthogonal affinity signal* | Replicated-MD verdict | Catalog route | Trp59 | Ile90 |
+|---|---|---|---|---|---|
+| L1 (first cycle) | 7.21 | STABLE (2.51 Å) | not solved (novel core) | yes | no |
+| L2 (first cycle) | 7.04 | not replicated (1 ns only: 2.91 Å) | not solved (novel core) | yes | yes (coarse pass only; not reproduced at atomic resolution) |
+| L3 (first cycle) | 6.95 | not replicated (1 ns only: 1.60 Å) | not solved (novel core) | yes | no |
+| R2 (Markush genus, patent-filed) | 6.70 | MARGINAL (3.29 Å) | **solved, 2 steps** | yes | no |
+| D06 (pipecolamide series) | 6.77 | MARGINAL (3.54 Å, tightest) | **solved, 4 steps** | yes | no |
+| D06\_4MeS (new, this revision) | 7.20 (uplift over D06) | MARGINAL, 2/3 seeds (3.84–4.42 Å) | **solved, 5 steps** | yes | **yes (stereospecific, 3/3 seeds)** |
+| D06\_4EtS (new, this revision) | 6.93 (uplift over D06) | **not obtained** (infra failure) | **solved, 4 steps** | yes | **yes (2 contacts, 1/1 seed)** |
+
+\*GNINA CNNaffinity; read as an orthogonal structure-based ranking signal (§2.2), not
+calibrated affinity, for every row.
+
+### 2.10 Pipeline scale: three cycles, one recurring trade-off (Table 5)
+
+Table 5 gives the scale of every stage across all three generation cycles, to make explicit
+how much winnowing, and how much independent re-derivation of the same trade-off, underlies
+the honest shortlist above.
+
+**Table 5. Generation-to-lead funnel, all cycles.**
 
 | Stage | Input → output | Key metric |
 |---|---|---|
 | ChEMBL curation | 821 activities → 725 unique ligands → 68 drug-like anchors | pChEMBL median 6.71 |
+| **Cycle 1 — BRICS + DiffSBDD + GA** | | |
 | Route A (BRICS, CPU) | 400 novel drug-like candidates | scaffold diversity 11% |
-| Route B batch 1 (DiffSBDD) | 272 generated → 37 GNINA-scored (33 developable + 4 TIER-1) | diversity 89%, best GNINA 6.56 |
-| Route B batch 2 (G1 scale-up) | 271 generated (salvaged mid-run) → 24 developable scored | diversity 91%, best GNINA 6.35 |
-| G2 round 1 (post seed-dominance fix) | 8 GA generations → top 15 GNINA-validated | best GNINA 7.06 (1/3 ≥ 7.0) |
-| G2 round 2 (reseeded; proxy rose 7.34→7.78, GNINA-validated anyway) | 8 GA generations → top 15 GNINA-validated | best GNINA **6.64 (worse)** → safety-stop triggered, round 2 discarded |
-| HQ rescore (exhaustiveness 8, round-1-era shortlist only) | top 10 re-ranked with deeper sampling | best GNINA 7.21 (2/3 ≥ 7.0) |
-| G3 MD filter | 3 candidates simulated | 3/3 stay bound (max RMSD ≤ 2.9 Å) |
-| G4 retrosynthesis | 3 leads + 37-candidate pool screened | 0/3 leads solved; 7/37 pool solved, capped at GNINA 6.34 |
-| **Final leads** | **3 (L1, L2, L3)** | GNINA 6.95–7.21, all MD-stable, all novel |
-
-The funnel shows roughly three orders of magnitude of winnowing (hundreds of generated
-molecules down to 3 leads) driven overwhelmingly by the developability and
-applicability-domain gates, not by the affinity gate alone — consistent with the
-affinity↔synthesizability tension formalized in §2.5.
+| Route B batch 1 (DiffSBDD) | 272 generated → 37 GNINA-scored | diversity 89%, best 6.56 |
+| Route B batch 2 (scale-up) | 271 generated (salvaged mid-run) → 24 scored | diversity 91%, best 6.35 |
+| GA round 1 (post seed-dominance fix) | 8 generations → top 15 validated | best 7.06 (1/3 ≥ 7.0) |
+| GA round 2 (reseeded; proxy rose but validated score fell) | 8 generations → top 15 validated | best 6.64 → safety-stop, discarded |
+| HQ rescore (deeper sampling, round-1-era shortlist) | top 10 re-ranked | best 7.21 (2/3 ≥ 7.0) → **L1–L3** |
+| **Cycle 1 — validation** | | |
+| Original MD (1 ns, single seed) | 3 leads | 3/3 bound, none yet replicated |
+| Retrosynthesis (leads + 37-candidate pool) | 0/3 leads solved; 7/37 pool solved (capped 6.34) | affinity↔synth trade-off, first evidence |
+| **Cycle 2 — synthesizability-first (Markush genus)** | | |
+| Retro-in-loop GA | inconclusive (sampling bias) | 0 routable found this way |
+| Batch retro screen | 519 pooled → 179 developable → AiZynthFinder | 7/179 routable |
+| Genus substructure search | 9-member series around R2 | 2/9 confirmed-routable, stable ethers |
+| Lead optimization (aryl\_CC, R2-v2) | 2 analogs | Pareto front, best 6.85 |
+| **Cycle 3/4 — GPU-scale pipecolamide/α-ketoamide** | | |
+| Cycle-3 GNINA + retro | 19 candidates + 10 historical refs | 1/19 ≥7.0 (unroutable); best routed 6.77 (**D06**) |
+| Cycle-4 GNINA + retro | 17 further candidates | 0/17 ≥7.0; 17/17 routable; ceiling unchanged |
+| Cycle-5 (di-cap library) | 102 enumerated, 6 docked | no potency gain (5.53 vs 5.68); Ile90 still 0 contacts |
+| **Replicated validation (all cycles)** | | |
+| Replicated MD (3 seeds) | L1, R2, D06-series (5), S1 control | correct STABLE<MARGINAL<FAIL ordering recovered |
+| Benchmark-v2 (property-matched controls) | 60 molecules | GNINA enrichment AUC 0.554, retracts the 0.799 claim |
+| Benchmark-v3 (measured-potency ranking) | 140 molecules | GNINA ρ 0.512 PASS (weaker than RF 0.736) |
+| **Ile90 selectivity extension (D06 only)** | | |
+| C4-substituent scan | 6 initial + 6 wider-scan analogs | D06\_4MeS, D06\_4EtS reach Ile90 stereospecifically |
+| **Final honest shortlist** | **D06, D06\_4MeS, D06\_4EtS (synthesizable, MARGINAL); L1 (stable, unroutable)** | none simultaneously affinity-ranked, stable, routable, and dual-handle |
 
 ## 3. Discussion
 
 On a shallow hydrophobic pocket with a near-identical paralog, two workhorse methods fail
-in instructive ways: docking-*score* ranking (ROC 0.455) and ligand-based selectivity
-prediction (ρ ≈ 0). What remains effective is a layered strategy — CNN rescoring for
-affinity, explicit-solvent MD for pose reality, and structural analysis for selectivity —
-which together still yield a defensible, testable shortlist. We argue that publishing this
-capability map, including the failures, is more useful to the field than another
-success-only generative case study, because the failures are target-class properties, not
-project-specific accidents.
+in instructive ways — docking-*score* ranking (ROC 0.455) and ligand-based selectivity
+prediction (ρ ≈ 0) — and a third method we trusted on first validation (GNINA active/decoy
+enrichment, ROC 0.799) turned out to be measuring a property confound rather than affinity,
+a failure we only caught by deliberately rebuilding our own benchmark with matched controls.
+What remains effective is a layered strategy — a redesigned, confound-checked potency-ranking
+signal, explicit-solvent MD replicated across seeds for pose reality, and structural analysis
+for selectivity — which together still yield a defensible, testable shortlist, though not a
+simultaneously-winning one. We argue that publishing this capability map, including both the
+target-class failures and the correction of our own validation, is more useful to the field
+than another success-only generative case study, because the failures (and the confound) are
+properties of the method/benchmark combination, not accidents specific to this project.
 
-**Why this generalizes beyond FKBP12.** The two failures are not idiosyncrasies of this
-protein; they are predictable consequences of two structural properties that recur across
-many drug targets. A shallow, near-apolar pocket (druggability 0.517, polar SASA ≈ 0) will
-defeat any scoring function whose terms are dominated by hydrophobic contact area,
-independent of the specific protein — the same failure mode is expected on other shallow
-immunophilin-, chaperone-, or protein–protein-interaction pockets. Likewise, a
-near-identical paralog (83% sequence identity, differing at only 2 of ~13 pocket residues)
-will defeat any ligand-based classifier or regressor trained on whole-molecule fingerprints,
-because the training signal simply does not encode a 2-residue structural difference — this
-generalizes to any target with a close paralog family (kinases, other immunophilins, ion
-channel subtypes). The actionable takeaway for practitioners on structurally similar
-targets is therefore to benchmark docking-score ranking and ligand-ML selectivity
-*before* trusting either, rather than assuming a pipeline validated on an easier target
-class will transfer.
+**Why this generalizes beyond FKBP12.** The docking and ligand-ML failures are not
+idiosyncrasies of this protein; they are predictable consequences of two structural
+properties that recur across many drug targets. A shallow, near-apolar pocket (druggability
+0.517, polar SASA ≈ 0) will defeat any scoring function whose terms are dominated by
+hydrophobic contact area, independent of the specific protein — the same failure mode is
+expected on other shallow immunophilin-, chaperone-, or protein–protein-interaction pockets.
+Likewise, a near-identical paralog (83% sequence identity, differing at only 2 of ~13 pocket
+residues) will defeat any ligand-based classifier or regressor trained on whole-molecule
+fingerprints, because the training signal simply does not encode a 2-residue structural
+difference — this generalizes to any target with a close paralog family (kinases, other
+immunophilins, ion channel subtypes). The GNINA confound generalizes differently, and
+arguably more broadly: **any active/decoy enrichment benchmark assembled by convenience
+(reused actives, randomly drawn decoys) risks a property-imbalance confound**, and the fix —
+explicitly matching decoys on MW/logP/HBA/HBD/rotatable bonds before computing enrichment,
+and separately validating against directly measured potency rather than only an active/decoy
+label — is a generic prescription, not specific to GNINA or to this pocket. The actionable
+takeaway for practitioners on structurally similar targets is therefore threefold:
+benchmark docking-score ranking and ligand-ML selectivity before trusting either; property-match
+any active/decoy benchmark before reporting enrichment; and prefer a measured-potency ranking
+test over an active/decoy discrimination test when both are available, since the latter is
+more easily confounded by generic molecular properties that correlate loosely with being a
+"drug-like" active in the first place.
 
-Two trade-offs structure the medicinal-chemistry outlook. First, **affinity↔
-synthesizability** (Fig. 1): the highest-affinity, MD-stable leads are novel-core scaffolds
-that require custom synthesis, while the readily-synthesizable candidates are weaker and
-less stable; directed optimization narrowed but did not eliminate this tension, and — a
-methodological point — SA score is not a reliable proxy for retrosynthetic solvability
-(retrosynthesis must be the in-loop objective). Second, **potency↔selectivity feasibility**:
-the same near-identical pocket that defeats ligand-ML selectivity also implies a narrow
-selectivity window, yet it is a *specific* one — the Trp59 indole and the Ile90 methyl,
-present in FKBP12 but not FKBP12.6, which our leads already engage. Selectivity thus becomes
-a falsifiable design objective rather than an assumption.
+Three trade-offs structure the medicinal-chemistry outlook, and we now have evidence that
+the first is a target-class property rather than a first-cycle accident. **Affinity ↔
+synthesizability ↔ MD stability** (Fig. 1): across three independently generated chemotype
+families, the single chemotype that is replicated-MD-stable (L1) is not catalog-synthesizable
+and its core collides with prior patents (below); every chemotype selected for routability
+from the outset (the Markush genus, the D06 pipecolamide series) reaches only the MARGINAL MD
+tier, never STABLE. Directed optimization and a synthesizability-first redesign both narrowed
+this tension but did not eliminate it in either direction, and a methodological point
+recurs across all three cycles: SA score is not a reliable proxy for retrosynthetic
+solvability — retrosynthesis must be the in-loop objective, as it was from cycle 2 onward.
+Second, **potency ↔ selectivity feasibility**: the same near-identical pocket that defeats
+ligand-ML selectivity also implies a narrow selectivity window, yet it is a *specific* one —
+the Trp59 indole and the Ile90 methyl, present in FKBP12 but not FKBP12.6. Every chemotype we
+tested reaches Trp59; only the newly identified pipecolamide-C4 vector on D06 reaches Ile90,
+and only stereospecifically, in one of two epimers. Selectivity thus remains a falsifiable
+design objective, now with a concrete, GNINA-corroborated lever, rather than an assumption.
+Third, and new to this revision, a **validation-completeness ↔ discovery-recency** trade-off:
+the most mechanistically interesting candidates (D06\_4MeS, D06\_4EtS) are also the least
+fully validated (2/3 and 0/3 replicated MD seeds obtained respectively) simply because they
+were found most recently — we report them with that asymmetry stated plainly rather than
+waiting for complete data to mention them at all, which we judge to be the more useful and
+more honest choice for a methodology paper whose purpose is to show the real, in-progress
+state of the pipeline.
 
-**Limitations.** GNINA CNNaffinity is a validated-but-imperfect proxy (ROC 0.80, not
-measured binding); 1 ns single-replica MD is a stability screen, not a free-energy
-calculation; the on-target interface is modeled by an ALK5 proxy; and neither relative FEP
-for the FKBP12/FKBP12.6 window nor any wet-lab binding, immunosuppression, or efficacy
-assay has been performed. Every candidate is a hypothesis for experimental testing.
+**Limitations.** GNINA CNNaffinity, even after correction, is a validated-but-modest proxy
+(ρ = 0.512, weaker than the ligand-based RF ranker, not measured binding); the RF ranker
+itself, while the stronger of the two, cannot see 3D structure and is blind to genuinely
+novel scaffolds outside its applicability domain (§2.3); MD is a 1-ns, replicated-but-still-
+short stability screen, not a free-energy calculation, and the two most recent candidates
+have incomplete replicate counts; the on-target interface is modeled by an ALK5 proxy; and
+neither relative FEP for the FKBP12/FKBP12.6 window nor any wet-lab binding, immunosuppression,
+or efficacy assay has been performed on any compound in this program. Every candidate is a
+hypothesis for experimental testing, not a validated finding.
 
 **Experimental validation roadmap.** We propose a staged, go/no-go cascade rather than a
 single confirmatory assay, because the value of the program hinges on more than potency
@@ -442,59 +739,74 @@ counter-screens in parallel: a calcineurin-phosphatase/NFAT-luciferase (or IL-2)
 testing the central design hypothesis that avoiding the 40s loop avoids calcineurin
 recruitment, and an FKBP12.6 binding counter-screen testing the Trp59/Ile90 selectivity
 hypothesis directly. *Tier 3* (BMP/SMAD1/5 phosphorylation or a BRE-luciferase reporter in
-pulmonary-artery smooth-muscle or C2C12 cells) asks whether the mechanism is functional,
-not merely structural. *Tier 4* (ADMET/PK, then rodent PAH models) is downstream of a
-positive Tier 1–3 result. We prioritize **L3** for first synthesis — the best MD stability
-(1.05/1.60 Å mean/max) and both selectivity handles (Trp59 + Ile90) via the shortest
-predicted route (4 steps) — followed by **L2** (smallest, most drug-like, both handles),
-keeping **L1** (highest affinity, one handle) as a comparator; this ordering deliberately
-weights the selectivity thesis over raw predicted affinity, since selectivity, not potency,
-is this program's differentiator from FK506 itself. Order-of-magnitude estimates for
-synthesis and the Tier 1–2 cascade on two leads are in the low tens of thousands of USD
-over several months — modest relative to the decisiveness of the resulting data, which
-either supports or falsifies the core non-immunosuppressive-selectivity hypothesis before
-any further computational or synthetic investment.
+pulmonary-artery smooth-muscle or C2C12 cells) asks whether the mechanism is functional, not
+merely structural. *Tier 4* (ADMET/PK, then rodent PAH models) is downstream of a positive
+Tier 1–3 result. Given §2.4–2.9, we now prioritize **D06** for first synthesis — it is the
+tightest candidate under replicated MD among every routable chemotype tested, has a
+confirmed 4-step route, and is the parent of the Ile90-reaching analogs — followed by
+**D06\_4MeS** as the selectivity-hypothesis test case (one extra synthetic step, stereospecific
+Ile90 contact, 2/3 replicated MD seeds obtained), keeping the patent-filed **R2** genus as a
+comparator with an independent IP position, and **L1** as the affinity/stability ceiling
+reference despite its synthesis and prior-art problems. This ordering deliberately weights
+synthesizability and selectivity evidence over the (now-understood-to-be-modest) affinity
+signal, since selectivity, not raw potency, is this program's differentiator from FK506
+itself. Order-of-magnitude estimates for synthesis and the Tier 1–2 cascade on two to three
+leads remain in the low tens of thousands of USD over several months — modest relative to
+the decisiveness of the resulting data, which either supports or falsifies the core
+non-immunosuppressive-selectivity hypothesis before any further computational or synthetic
+investment.
 
 **Risks and open uncertainties, stated plainly.** Beyond the proxy-vs-measurement caveats
-above, four risks are specific to this program and are not resolved by more computation.
-(i) The magnitude of the FKBP12/FKBP12.6 selectivity window is unknown — only two
-conservative pocket residues differ, so the achievable window could be narrow even if the
-sign is favorable; relative FEP could narrow this uncertainty computationally but is itself
+above, five risks are specific to this program and are not resolved by more computation. (i)
+The magnitude of the FKBP12/FKBP12.6 selectivity window is unknown — only two conservative
+pocket residues differ, so the achievable window could be narrow even if the sign is
+favorable; relative FEP could narrow this uncertainty computationally but is itself
 resource-gated, and the assay (Tier 2) is the more decisive test. (ii) No compound in this
 program has yet been synthesized or measured; every number reported here is a validated
-*proxy*, and proxies can be wrong in ways benchmarking cannot fully anticipate. (iii) The
-leads' novel cores are not solved by automated retrosynthesis, which is a cost-and-schedule
-risk for a synthesis campaign, not evidence the cores are unmakeable — a synthetic chemist
-routinely closes gaps that template-based retrosynthesis tools cannot see, but this adds
-real time and expense. (iv) The pocket's low druggability score (0.517) caps how much
-potency this chemotype class can plausibly deliver; if Tier 1 shows only weak binding,
-the honest conclusion is a pocket-class limitation, not a failure of the design method.
+*proxy* — and this program has now twice found that a proxy's own validation can itself be
+confounded, which argues for humility about proxies we have not yet re-examined, not only
+the ones we have. (iii) The leads' novel cores (L1–L3) are not solved by automated
+retrosynthesis, which is a cost-and-schedule risk for a synthesis campaign on those specific
+candidates, not evidence the cores are unmakeable; this risk does not apply to D06 or the
+Markush genus, both of which have confirmed catalog routes, which is precisely why they are
+now the prioritized candidates. (iv) The pocket's low druggability score (0.517) caps how
+much potency this chemotype class can plausibly deliver; if Tier 1 shows only weak binding
+for any candidate, the honest conclusion is a pocket-class limitation, not a failure of the
+design method. (v) The two newest candidates (D06\_4MeS, D06\_4EtS) carry materially less
+replicated evidence than the rest of the shortlist (§2.9) purely because of their recency and
+repeated cloud-infrastructure failures during this evaluation; we would not promote either
+past Tier 1 without first completing their outstanding MD replicates.
 
-**A note on intellectual property.** The three leads are novel relative to the curated
-ChEMBL FKBP12 ligand set used for training and generation (Tanimoto < 0.4 to any ligand in
-that set), which is the narrow, correctly-scoped sense in which "novel" is used throughout
-this paper. That is a necessary but not sufficient condition for patentability, and a
-preliminary keyword-level patent-literature search (Google Patents/USPTO, not a
-structure-based professional freedom-to-operate search) changes our assessment for two of
-the three leads specifically. L1 and L3 share a fused proline-derived diaza-bicyclic
-sulfonamide core, and this general design principle — a rigid bicyclic proline/pipecolic
-core bearing a sulfonamide arm as an FKBP-binding pharmacophore — closely matches a
-chemotype pioneered by Guilford Pharmaceuticals in the 1990s (e.g., US 5,721,256, on
-rotamase-inhibiting sulfonamide compounds) and claimed more broadly in later filings
-(e.g., CA 2,446,795A1, covering sulfonamide/sulfamide/urea/heterobicycle FKBP-binding
-ligands), with a structurally related diazabicyclo[4.3.1]decane-sulfonamide FKBP-ligand
-family patented as recently as 2016–2017 for the paralogs FKBP51/52 (EP 3,097,103 B1).
-L1/L3's specific exemplars may or may not be individually disclosed in this prior art —
-that determination requires a professional structure-based search — but the genus-level
-novelty claim for their core chemotype is now in real doubt. L2's oligo-pyrrolidine core
-did not return a comparable match in this preliminary pass and is the comparatively
-cleaner candidate, though this is not a clean bill of health, only the absence of a hit in
-a limited, non-exhaustive search. No compound has been synthesized or assayed, which
-remains a separate, independent prerequisite for any filing. We report this finding rather
-than the earlier, more optimistic framing because it is decision-relevant and directly
-testable by any reader: at present the contribution is a methodology and a hypothesis set,
-explicitly not an IP-cleared candidate, and — for L1/L3 specifically — not even confidently
-a novel one at the chemotype level.
+**A note on intellectual property.** The three first-cycle leads (L1–L3) are novel relative
+to the curated ChEMBL FKBP12 ligand set used for training and generation (Tanimoto < 0.4 to
+any ligand in that set), which is the narrow, correctly-scoped sense in which "novel" is used
+throughout this paper. That is a necessary but not sufficient condition for patentability, and
+a preliminary keyword-level patent-literature search (Google Patents/USPTO, not a
+structure-based professional freedom-to-operate search) changes our assessment for two of the
+three: L1 and L3 share a fused proline-derived diaza-bicyclic sulfonamide core that closely
+matches a chemotype pioneered by Guilford Pharmaceuticals in the 1990s (e.g. US 5,721,256, on
+rotamase-inhibiting sulfonamide compounds) and claimed more broadly in later filings (e.g. CA
+2,446,795A1), with a structurally related diazabicyclo[4.3.1]decane-sulfonamide family
+patented as recently as 2016–2017 for the paralogs FKBP51/52 (EP 3,097,103 B1). The
+genus-level novelty claim for L1/L3's core chemotype is accordingly in real doubt; L2's
+oligo-pyrrolidine core did not return a comparable match in this limited, non-exhaustive pass,
+which is not a clean bill of health, only the absence of a hit. We have **not** run a
+comparable keyword search for the D06 pipecolamide/α-ketoamide chemotype or the Ile90
+analogs; this is an explicit gap, stated here rather than silently assumed favorable, and
+should precede any further IP action on that series. The composition-of-matter series
+described in §2.4 (the Markush genus around R2) was, by contrast, checked for prior art before
+selection and is the subject of a filed Korean provisional patent application; its
+international/PCT priority window has not yet closed at the time of writing. **This has a
+direct, practical consequence for this manuscript's own publication:** the compounds first
+disclosed in this revision — D06\_4MeS, D06\_4EtS, and the other C4-substituted analogs of
+§2.8 — are not covered by that or any other filing, and public disclosure (preprint,
+journal submission, or otherwise) before any decision to seek protection on them would
+foreclose that option in most jurisdictions outside the US's one-year grace period. The
+author's own project documentation records a standing rule not to publicly disclose novel
+structures before such a decision is made; we flag it here so that a reader evaluating this
+manuscript's disclosure timeline — and any editor or reviewer — has the same information the
+author does. No compound in this program has been synthesized or assayed, which remains a
+separate, independent prerequisite for any filing regardless of this timing question.
 
 ## 4. Methods
 
@@ -509,49 +821,89 @@ interfaces were mapped with BioPython at a 5 Å cutoff.
 **4.3 Ligand data.** FKBP12 activities were collected from ChEMBL (CHEMBL1902) [8];
 drug-like anchors were filtered at MW ≤ 500, QED ≥ 0.5, pChEMBL ≥ 6.
 
-**4.4 Scoring.** Docking used smina [9] (AutoDock Vina scoring [10], exhaustiveness 8, seed
-42); redock RMSD and a 20-active/40-decoy enrichment set assessed pose and ranking. Binder
-triage (RandomForestClassifier, 400 trees, balanced class weight), a pChEMBL regressor
-(RandomForestRegressor, 400 trees), and an analogous FKBP5 selectivity probe were trained
-on 2048-bit ECFP4 fingerprints [27] (fixed random\_state 42) and evaluated by 5-fold
-scaffold-grouped cross-validation (GroupKFold). Developability used QED [22], Lipinski [23]
-and Veber [24] rule compliance, and PAINS structural alerts [26] (SA ≤ 4, QED ≥ 0.6, 1 ≤
-logP ≤ 4). GNINA CNNaffinity [11] rescoring was validated on a 60-molecule enrichment set
-and adopted with a Tanimoto ≥ 0.30 applicability-domain gate.
+**4.4 Scoring, including the two benchmark corrections.** Docking used smina [9] (AutoDock
+Vina scoring [10], exhaustiveness 8, seed 42); redock RMSD and a 20-active/40-decoy
+enrichment set assessed pose and ranking. Binder triage (RandomForestClassifier, 400 trees,
+balanced class weight), a pChEMBL regressor (RandomForestRegressor, 400 trees), and an
+analogous FKBP5 selectivity probe were trained on 2048-bit ECFP4 fingerprints [27] (fixed
+random\_state 42) and evaluated by 5-fold scaffold-grouped cross-validation (GroupKFold).
+Developability used QED [22], Lipinski [23] and Veber [24] rule compliance, and PAINS
+structural alerts [26] (SA ≤ 4, QED ≥ 0.6, 1 ≤ logP ≤ 4). GNINA CNNaffinity [11] rescoring
+was first validated on the 60-molecule enrichment set (20 active/40 decoy, reused actives +
+convenience-sampled decoys) and adopted with a Tanimoto ≥ 0.30 applicability-domain gate.
+**Benchmark-v2** rebuilt the decoy set to be property-matched (40 decoys drawn from 10,130
+eligible candidates so that MW-only AUC ≤ 0.55 and max standardized mean difference across
+five descriptors ≤ 0.20) and reran GNINA with an identical protocol; the predeclared gate was
+AUC ≥ 0.70. **Benchmark-v3** abandoned the active/decoy framing entirely and instead assembled
+140 molecules with directly measured potency (20 reused actives + 120 new ChEMBL entries,
+Ki/Kd/IC50 assays only, stratified across five pChEMBL bins, fixed seed 20260916); the
+predeclared gate was Spearman ρ ≥ 0.30 with a lower 95% bootstrap CI > 0. The RF regressor's
+scaffold-split number (§2.2, ρ = 0.748) was independently re-checked on this same 140-molecule
+set using scaffold-excluded cross-fitting (no training-identity overlap with the evaluation
+set, five folds), yielding ρ = 0.736.
 
 **4.5 Generation and optimization.** BRICS recombination [25] provided a CPU baseline;
 DiffSBDD [12] performed pocket-conditioned diffusion generation on a GPU. Screening-stage
-GNINA rescoring used exhaustiveness 4 / 1 pose for throughput; the final ranking of
-optimization winners used a deliberately more thorough exhaustiveness 8 / 5 poses (both
-seed 42) — a resampling change, not a threshold adjustment. The genetic algorithm ran for 8
-generations per round, maximizing the potency regressor (pred\_pchembl) subject to hard
+GNINA rescoring used exhaustiveness 4 / 1 pose for throughput; higher-confidence rescoring
+passes (the HQ rescore; all later cycle-3/4/Ile90 campaigns) used exhaustiveness 8 / 5 poses
+(both seed 42) — a resampling change, not a threshold adjustment. The genetic algorithm ran
+for 8 generations per round, maximizing the potency regressor (pred\_pchembl) subject to hard
 constraints (0.30 ≤ AD Tanimoto ≤ 0.65, QED ≥ 0.55, 250 ≤ MW ≤ 500 Da, RDKit-valid), using
 BRICS recombination of a fragment-donor pool (developable generated candidates + drug-like
-ChEMBL anchors); anchors were never placed in the seed population itself (§2.3). Round 2
-reseeded from the GNINA-confirmed round-1 winners plus the round-1 GA population; its top 15
-were GNINA-validated exactly as round 1's were, and rejected by a pre-registered
-safety-stop rule when the validated score fell rather than rose (§2.3).
+ChEMBL anchors); anchors were never placed in the seed population itself (§2.3). A later,
+synthesizability-first cycle (§2.4) first tried retrosynthesis-in-the-loop optimization
+(AiZynthFinder as an in-GA oracle via a persistent worker process), found it inconclusive
+due to sampling bias, and replaced it with a direct batch screen: all candidates from the
+accumulated pool (519 molecules) were filtered to developable/in-domain (179) and screened
+in parallel against AiZynthFinder (30 s cap per molecule); the resulting routable series was
+further expanded by substructure search within the same pool. An independent, GPU-scale
+generation campaign (§2.5, cycle-3/4) enumerated an α-ketoamide-functionalized pipecolamide
+chemotype directly, screening retrosynthesis alongside GNINA from the first batch rather
+than after optimization; a further 102-member di-substituted (cap + ring) library (cycle-5)
+was enumerated to test two specific negative hypotheses (no further potency gain; no Ile90
+contact gain) and was screened by the RF regressor and local docking only (no GPU use). The
+Ile90 C4-substituent analogs (§2.8) were built by direct SMILES/RDKit editing of D06 at a
+single ring position, generated with explicit (R)/(S) stereochemistry at the new
+stereocenter to avoid solver-arbitrary assignment, and screened by the same local
+docking/contact-distance protocol as the lead panel (§4.8) before any GPU step.
 
 **4.6 Molecular dynamics.** Complexes were prepared with PDBFixer (missing hydrogens added
 at pH 7.0); ligands were docked into the pocket (autobox on FK506). Systems (Amber ff14SB
 [13] + GAFF-2.11 [14] + TIP3P [15], 1.0 nm solvent padding, 0.15 M NaCl) were built with
-OpenMM/openmmforcefields [16] SystemGenerator, energy-minimized, and run for 1 ns
-(LangevinMiddleIntegrator, 300 K, 1 ps⁻¹ friction, 4 fs timestep enabled by hydrogen-mass
+OpenMM/openmmforcefields [16] SystemGenerator, energy-minimized, and run with
+LangevinMiddleIntegrator (300 K, 1 ps⁻¹ friction, 4 fs timestep enabled by hydrogen-mass
 repartitioning to 3 amu, HBonds + rigid-water constraints, Monte Carlo barostat at 1 bar/300
 K) using OpenCL (a CUDA/driver PTX incompatibility on the cloud GPU forced the OpenCL
 platform; a CUDA→OpenCL→CPU fallback is implemented for reproducibility on heterogeneous
-hardware). Ligand heavy-atom RMSD versus the initial pose was computed with MDTraj
-after protein-Cα alignment.
+hardware). The first-cycle leads (L1–L3) were each run once for 1 ns. A later campaign
+replicated the identical 1-ns protocol (100 ps NVT + 500 ps NPT equilibration before the
+production segment) across **3 independent seeds** on L1 (as a stability anchor), the
+Markush-genus candidate R2, the D06-chemotype makeable series (D06, De3, C4\_py\_5F\_3,
+C4\_py\_6Cl\_3, D04), and the deliberately weak synthesizable control S1; a missing run
+flagged by a later audit was recovered in a dedicated resume-only session. The two Ile90
+C4-analogs (D06\_4MeS, D06\_4EtS) used the same protocol; D06\_4MeS obtained 2 of 3 planned
+replicates (the third blocked by repeated cloud-session connection failures) and D06\_4EtS
+obtained none (a single attempt stalled irrecoverably; §2.8). Ligand heavy-atom RMSD versus
+the initial pose was computed with MDTraj after protein-Cα alignment; STABLE/MARGINAL/FAIL
+tiers are defined by median-across-seeds max RMSD at ≤ 2.9 / ≤ 4.5 / > 4.5 Å respectively,
+set from the L1 (stable) and S1 (fail) anchor behavior.
 
 **4.7 Retrosynthesis.** AiZynthFinder 4.4.1 [17] with public USPTO expansion/ring-breaker/
 filter models and the ZINC purchasable stock (17.4 M) was run per molecule (default and a
 deep 500-iteration search); a molecule was "solved" only if a complete route to catalog
-building blocks was found.
+building blocks was found. A stale absolute path in the local AiZynthFinder fast-config file,
+left over from a pre-repository-move directory layout, was found and fixed during the Ile90
+C4-analog work (§2.8); it had been silently causing route searches that referenced it to fail
+before this point, and the fix did not change any previously reported route-solved result
+(those used the unaffected default config).
 
 **4.8 Selectivity analysis.** UniProt sequences P62942 and P68106 were aligned positionally
 (no indels); differences were intersected with the pocket residue set. Leads were re-docked
 into FKBP12 (smina, exhaustiveness 8) and per-residue minimum lead–protein distances were
-computed; contact was defined at ≤ 4.5 Å.
+computed at atomic resolution (not residue-centroid resolution, which had previously
+over-stated Ile90 engagement for L2/L3); contact was defined at ≤ 4.5 Å. The same unmodified
+contact-distance script was applied to the Ile90 C4-substituent analogs (§2.8), using docked
+poses generated with the stereocenter explicitly specified in the input SMILES.
 
 **4.9 Reproducibility.** All scripts, per-step research logs, the master numeric record,
 and result tables are in the project repository; large model/stock files are excluded from
@@ -565,12 +917,12 @@ transient cloud GPUs.
 | Resource | Version / identifier | Role |
 |---|---|---|
 | Python (local) | 3.11 (conda-forge) | main `lumen` environment |
-| RDKit | ≥ 2024.03 | cheminformatics (BRICS, ECFP4, QED, PAINS, SA score) |
+| RDKit | ≥ 2024.03 (version-pinned for scored campaigns; see S3 for an ad-hoc-environment exception) | cheminformatics (BRICS, ECFP4, QED, PAINS, SA score) |
 | Biopython | ≥ 1.83 | interface mapping, sequence alignment |
 | fpocket | conda-forge build | pocket detection/druggability |
 | scikit-learn | conda-forge build | RandomForest classifier/regressor |
 | smina / OpenBabel | conda-forge build (`lumen-dock` env, isolated to avoid an ICU dependency conflict) | docking, format conversion |
-| GNINA | v1.0 binary (self-installed per Colab session) | CNN affinity rescoring |
+| GNINA | v1.0–v1.3 binary (self-installed per Colab session; see S3 for a CUDA-runtime fix) | CNN affinity rescoring |
 | DiffSBDD | GitHub, full-atom conditional checkpoint `crossdocked_fullatom_cond` (Zenodo record 8183747) | pocket-conditioned generation |
 | AiZynthFinder | 4.4.1, public USPTO expansion/ring-breaker/filter models, ZINC stock (17.4 M) | retrosynthesis |
 | OpenMM + openmmforcefields | Colab-session install (Python 3.12, CUDA 12 build) | MD system building and integration |
@@ -586,7 +938,10 @@ dependencies, downloads its own structures/checkpoints, and prints delimited mar
 (e.g., `===LUMEN_SMILES_BEGIN/END===`, `STEP ...`) that are parsed back into `results/`
 logs after the transient VM is torn down. This was a deliberate frugal-compute design (no
 persistent GPU infrastructure), not an artifact of the local macOS development environment
-lacking a GPU.
+lacking a GPU. Frugality came with a real cost in this revision's later work: repeated
+transient websocket/connection failures between the local client and several Colab sessions
+blocked completion of one MD replicate (D06\_4MeS seed 3) and all MD data for D06\_4EtS
+(§2.8); we report both as missing rather than retried-until-successful or silently omitted.
 
 **S3. Notable reproducibility fixes.** For transparency and to save future implementers the
 same debugging cycles, the nontrivial cross-platform issues encountered and fixed were: (i)
@@ -598,11 +953,25 @@ DiffSBDD checkpoint's `argparse.Namespace` payload, resolved via a `sitecustomiz
 override (justified because the checkpoint originates from a trusted, pinned Zenodo record);
 (iv) `Bio.SeqUtils.three_to_one` removed in Biopython ≥ 1.80, replaced with
 `protein_letters_3to1`; (v) an Amber/OpenMM CUDA-driver PTX incompatibility on the cloud
-GPU for the MD step, resolved with an explicit CUDA→OpenCL→CPU platform fallback (§4.6); and
-(vi) a scaffold-grouping bug in the potency regressor's cross-validation (Python `set()`
+GPU for the MD step, resolved with an explicit CUDA→OpenCL→CPU platform fallback (§4.6); (vi)
+a scaffold-grouping bug in the potency regressor's cross-validation (Python `set()`
 iteration order is not guaranteed stable), which silently made the reported Spearman ρ
 non-deterministic across runs until fixed to `sorted(set(...))` — after the fix, ρ = 0.748
-(R² = 0.562) reproduces exactly across independent runs.
+(R² = 0.562) reproduces exactly across independent runs; (vii) a project-wide `gnina`
+binary/CUDA-runtime mismatch (gnina v1.3 links CUDA-12 shared libraries; newer Colab VM
+images default to CUDA 13, producing `libcudart.so.12: cannot open shared object file`),
+fixed by building an explicit `LD_LIBRARY_PATH` from the pip-installed CUDA-12 `nvidia-*`
+wheels plus a symlinked `libnvToolsExt.so.1`, applied to every GNINA subprocess call; and
+(viii) **an unpinned RDKit version on an ad-hoc analysis VM** (2026.09.3, versus the
+version-pinned environment used for the historical, scored GNINA campaigns) produced a
+reproducible ≈0.3-unit downward drift on a flexible multi-ring reference anchor (a known
+compound — labeled L2, historical CNNaffinity 7.04 — used as a drift sentinel in two
+GNINA campaigns; see also the dated correction note in `docs/PROJECT_LOG.md`, 2026-12-14,
+for a prior mislabeling of this same anchor as "L1" in the underlying config file, now
+fixed) while a more rigid reference compound and a small-molecule negative control
+(aspirin) reproduced their historical values closely — a caution that absolute scores from
+any unpinned-environment GNINA run should be treated as informative only for *within-run*
+relative comparisons, not as comparable to the historical, pinned-environment ≥7.0 currency.
 
 **S4. Docking-score reproducibility check.** Because docking score is known to have weak
 ranking power (§2.2), an early TIER-1 candidate set (4 molecules meeting dock ≤ −7 kcal/mol,
@@ -610,17 +979,19 @@ developable, and novel) was re-docked at three additional random seeds beyond th
 (seed 42): score standard deviation across seeds ranged 0.02–0.48 kcal/mol, and one
 candidate's default-seed score (−8.54) was found to be seed-optimistic relative to its
 seed-averaged value (≈ −7.5). This motivated reporting seed-averaged rather than
-best-single-seed docking scores throughout the rest of the pipeline (§2.3).
+best-single-seed docking scores throughout the rest of the pipeline (§2.3), and the same
+discipline (explicit multi-seed replication before trusting a single draw) was later applied
+to GNINA rescoring and to MD (§2.6, §2.8).
 
 ## Data and code availability
 All code (`src/`), gate logs (`docs/research-log/`), the master record
 (`docs/PROJECT_LOG.md`), result tables (`results/`), and figures (`docs/paper/figures/`)
 are available in the project repository. Structures are from the RCSB PDB; ligand data from
 ChEMBL; retrosynthesis models/stock from the AiZynthFinder public data release.
-**Supplementary Information** (Tables S1–S7: the full 37-candidate ranked pool, docking
-and MD raw data, selectivity-contact geometry, structural/synthesizability triage, the
-developability panel, and extended reproducibility notes) is provided in
-`docs/paper/manuscript_SI_EN.md`.
+**Supplementary Information** (Tables S1–S7: the full ranked candidate pools across all
+three cycles, docking and MD raw data, selectivity-contact geometry including the Ile90
+C4-substituent scan, structural/synthesizability triage, the developability panel, and
+extended reproducibility notes) is provided in `docs/paper/manuscript_SI_EN.md`.
 
 ## Author contributions
 Y.C.: conceptualization, methodology, software, formal analysis, investigation, data
@@ -631,7 +1002,8 @@ all reported numbers against the underlying result files and is responsible for 
 scientific claims and conclusions.
 
 ## Competing interests
-The authors declare no competing interests.
+A provisional patent application covering the composition-of-matter series described in
+§2.4 has been filed by the author; the author declares no other competing interests.
 
 ## Acknowledgements
 No external funding was received for this work. Compute costs were limited to free/low-cost
@@ -639,13 +1011,13 @@ cloud GPU sessions (Google Colab), consistent with the frugal-compute design doc
 §4.9 and the Supplementary Methods.
 
 ## References
-*(Verification pass, this revision: every reference below was independently checked via
+*(Verification pass, prior revision: every reference below was independently checked via
 live literature search — author list, journal, volume/pages, and DOI — against the primary
-source or its indexing record (PubMed/DOI registry). All 28 references now carry a
-DOI and matched on author/journal/pages. References 1, 3, and 6, previously flagged as
-reconstructed from memory, are now confirmed to match the primary source exactly and the
-flag is removed. Reference 28 (RDKit) is software without a fixed paper DOI; a specific
-release/Zenodo DOI should still be pinned at copy-editing to match the exact version used.)*
+source or its indexing record (PubMed/DOI registry). All 28 references carry a
+DOI and matched on author/journal/pages. Reference 28 (RDKit) is software without a fixed
+paper DOI; a specific release/Zenodo DOI should still be pinned at copy-editing to match the
+exact version used. No new external citations were required for this revision; all additions
+are internal methodology.)*
 
 1. Morrell NW, Adnot S, Archer SL, et al. Cellular and molecular basis of pulmonary
    arterial hypertension. *J Am Coll Cardiol* 2009;54(1 Suppl):S20–S31.
@@ -732,16 +1104,31 @@ copy-editing pass should resequence [20]–[28] into the main numbering by first
 
 ## Figures
 
-**Figure 1.** The affinity↔synthesizability trade-off. GNINA CNNaffinity vs SA score for
-the 37 ranked candidates, colored by AiZynthFinder solvability; MD-stable leads (stars) and
-the MD-failing best synthesizable candidate (red ring) are marked. The desirable
-high-affinity/low-SA/synthesizable region is empty.
+**Figure 1.** The affinity↔synthesizability↔stability trade-off, now shown across three
+independent chemotypes. GNINA CNNaffinity (read as an orthogonal ranking signal, §2.2) vs
+SA score for all screened candidates across cycles 1–3, colored by chemotype and marked by
+AiZynthFinder solvability and replicated-MD tier; the desirable
+high-affinity/low-SA/synthesizable/MD-stable region is empty in all three cycles.
+**Figure needs regeneration for this revision** (prior version covered cycle 1 only).
 (`docs/paper/figures/fig1_affinity_synth_tradeoff.png`)
 
-**Figure 2.** Pose stability over 1 ns MD. Ligand heavy-atom RMSD (mean and max) for L1–L3
-(stable) and the synthesizable candidate S1* (drifts out).
+**Figure 2.** Replicated pose stability under molecular dynamics. Ligand heavy-atom RMSD
+(median max across 3 seeds where replicated) for L1 (stable anchor), the Markush-genus R2,
+the D06-chemotype series, and the S1 fail-control, versus the original single-seed L1–L3
+values. **Figure needs regeneration for this revision** (prior version covered L1–L3 and S1
+only, single-seed).
 (`docs/paper/figures/fig2_md_stability.png`)
 
-**Figure 3.** Leads contact the FKBP12/FKBP12.6 selectivity residues. Minimum lead–residue
-distances to Trp59 and Ile90; all leads engage Trp59, L2/L3 also engage Ile90.
+**Figure 3.** Leads contact the FKBP12/FKBP12.6 Trp59 handle; none but the new C4-analogs
+contact Ile90. Minimum lead–residue distances to Trp59 and Ile90-CD1 across all tested
+chemotypes (L1–L3, Markush genus, D06 series, cycle-5 di-caps). **Figure needs regeneration**
+(prior version covered L1–L3 only and used the superseded residue-centroid distance for
+Ile90).
 (`docs/paper/figures/fig3_selectivity_contacts.png`)
+
+**Figure 4 (new).** The pipecolamide-C4 stereocenter controls Ile90 engagement. Docked poses
+of D06, D06\_4MeS (S)-epimer, and D06\_4MeR (R)-epimer overlaid on the FKBP12 pocket, with
+Trp59 and Ile90 side chains shown; the (S)-epimer's C4-methyl group points into contact
+distance of Ile90-CD1 (3.7–3.8 Å) while the (R)-epimer's points away (5.3 Å). **Figure not
+yet generated** — to be produced from `results/selectivity/dock_ile90_explore/` pose files.
+(`docs/paper/figures/fig4_ile90_stereospecificity.png`)
