@@ -37,45 +37,40 @@ this manuscript.*
 
 ## Abstract
 
-**Background.** Loss of bone morphogenetic protein receptor type-2 (BMPR2) signaling is
-central to pulmonary arterial hypertension (PAH). Because most disease-associated *BMPR2*
-variants are loss-of-function (haploinsufficiency), the receptor is a poor direct
-small-molecule target, and the immunophilin FKBP12 — through which tacrolimus (FK506)
-activates BMP signaling — is a mechanistically attractive alternative, provided the
-calcineurin-mediated immunosuppression of FK506 is avoided.
+**Background.** Reduced BMPR2 signaling drives pulmonary arterial hypertension (PAH), but
+most disease *BMPR2* variants are loss-of-function, making the receptor a poor direct
+target. FKBP12 — through which tacrolimus (FK506) activates BMP signaling — is a
+mechanistically attractive alternative, provided FK506's calcineurin-mediated
+immunosuppression is avoided.
 
-**Results.** We built, and repeatedly stress-tested, a de novo design pipeline for FKBP12
-pocket ligands that spare the calcineurin-recruiting "40s loop." Docking (smina) reproduces
-the crystallographic pose (redock RMSD 0.81 Å) but cannot rank affinity (enrichment
-ROC-AUC 0.455). A ligand-based machine-learning model ranks potency on an independent,
-scaffold-excluded benchmark (Spearman ρ = 0.736, n = 140 measured-potency molecules) but
-cannot predict FKBP12-versus-paralog selectivity (ρ ≈ 0). A convolutional-neural-network
-rescorer (GNINA CNNaffinity) was initially validated by active/decoy enrichment (ROC-AUC
-0.799) and adopted — but a follow-up benchmark on **property-matched** controls showed this
-was substantially a molecular-weight confound (matched-control AUC 0.554, below the 0.70
-gate); a redesigned benchmark against 140 molecules with directly measured potency restores
-a real but **weaker-than-RF** ranking signal (ρ = 0.512, 95% CI [0.373, 0.629], beating every
-descriptor baseline), which we now use as an orthogonal, structure-based cross-check rather
-than a primary ranker. Across three independent generation cycles — goal-directed
-genetic-algorithm optimization of BRICS/DiffSBDD fragments; a retrosynthesis-in-the-loop
-screen; and an independent GPU-scale pipecolamide/α-ketoamide campaign — the same three-way
-tension recurs: the single chemotype that is **replicated-MD-stable** (3-seed median max
-RMSD 2.51 Å) has a core that collides with 1990s–2010s FKBP-ligand patents and is not
-catalog-synthesizable, while every catalog-routable chemotype we tested (a patent-filed
-Markush genus; an independently derived pipecolamide series, lead **D06**) is only
-**MD-marginal** (median max RMSD 3.3–4.6 Å across replicated seeds), never stable. FKBP12
-and its arrhythmia-relevant paralog FKBP12.6 differ at only two pocket residues (Trp59,
-Ile90); every tested lead reaches Trp59, and a newly identified substituent position on
-D06's pipecolamide ring (C4) is — stereospecifically, and with independent GNINA support —
-the first to additionally reach Ile90, though this candidate's own MD stability is not yet
-fully measured. No compound in this program has been synthesized or biologically assayed.
+**Results.** We built and repeatedly stress-tested a de novo design pipeline for FKBP12
+pocket ligands sparing the calcineurin-recruiting "40s loop." Docking reproduces the
+crystallographic pose (redock RMSD 0.81 Å) but cannot rank affinity (enrichment ROC-AUC
+0.455). A ligand-based ML model ranks potency on an independent, scaffold-excluded benchmark
+(ρ = 0.736, n = 140) but not FKBP12-versus-paralog selectivity (ρ ≈ 0). A CNN rescorer
+(GNINA) was validated by active/decoy enrichment (ROC-AUC 0.799) and adopted — but a
+follow-up on property-matched controls showed this was substantially a molecular-weight
+confound (matched AUC 0.554, below gate); a measured-potency redesign restores a real but
+weaker-than-RF signal (ρ = 0.512, CI [0.373, 0.629]), now used only as an orthogonal
+cross-check. Across three independent generation cycles, the same tension recurs: the one
+replicated-MD-stable chemotype has a core colliding with 1990s–2010s FKBP-ligand patents and
+is not catalog-synthesizable, while every catalog-routable chemotype (a patent-filed Markush
+genus; an independent pipecolamide series, lead D06) is only MD-marginal, never stable.
+FKBP12 and the paralog FKBP12.6 differ at only two pocket residues (Trp59, Ile90); every
+lead reaches Trp59, and a newly identified substituent on D06's pipecolamide ring (C4) is —
+stereospecifically, with GNINA support — the first to also reach Ile90, though its MD
+stability is not yet fully measured. No compound has been synthesized or assayed.
 
-**Conclusions.** We present a reproducible, three-cycle pipeline; a capability map that
-includes a self-detected and self-corrected benchmark confound; a persistent,
-target-class-level affinity↔synthesizability↔stability trade-off replicated across
-independent chemotypes; and an open, falsifiable selectivity-improving design hypothesis.
-The honest negatives, and the correction of our own earlier validation, are as much the
-contribution as the candidates.
+**Contribution.** This work (i) documents a property-imbalance confound in our own
+affinity-ranking benchmark and the matched-control redesign that corrected it — a
+benchmarking caution beyond this target; (ii)
+shows the affinity↔synthesizability↔stability trade-off recurs across three independent
+chemotypes, not one run; and (iii) reports a stereospecific, falsifiable
+selectivity-improving substitution with its validation gaps stated, not smoothed over.
+
+**Conclusions.** We present a reproducible pipeline, a self-corrected benchmark confound, a
+replicated target-class trade-off, and an open selectivity hypothesis — honest negatives and
+self-correction, not the candidates alone, are the contribution.
 
 **Keywords:** pulmonary arterial hypertension; FKBP12; BMPR2; de novo drug design;
 molecular dynamics; retrosynthesis; selectivity; GNINA; benchmark confounding; honest
@@ -983,34 +978,58 @@ best-single-seed docking scores throughout the rest of the pipeline (§2.3), and
 discipline (explicit multi-seed replication before trusting a single draw) was later applied
 to GNINA rescoring and to MD (§2.6, §2.8).
 
-## Data and code availability
+## Declarations
+
+### Ethics approval and consent to participate
+Not applicable. This work involved no human participants, human data, or animal subjects —
+only computational modeling of a protein target and candidate small molecules.
+
+### Consent for publication
+Not applicable.
+
+### Availability of data and materials
 All code (`src/`), gate logs (`docs/research-log/`), the master record
-(`docs/PROJECT_LOG.md`), result tables (`results/`), and figures (`docs/paper/figures/`)
-are available in the project repository. Structures are from the RCSB PDB; ligand data from
-ChEMBL; retrosynthesis models/stock from the AiZynthFinder public data release.
-**Supplementary Information** (Tables S1–S8: the full ranked candidate pools across all
-three cycles, per-seed MD raw data for every replicated run, atomic-resolution
-selectivity-contact geometry including the full Ile90 C4-substituent scan,
-structural/synthesizability triage, the developability panel, extended reproducibility
-notes, and per-seed GNINA raw scores for the Markush genus, cycle-3/4, and the Ile90
-extension) is provided in `docs/paper/manuscript_SI_EN.md`.
+(`docs/PROJECT_LOG.md`), result tables (`results/`), and figures (`docs/paper/figures/`) are
+available in the project repository[^repo]. Structures are from the RCSB Protein Data Bank
+(PDB IDs 1FKF, 1B6C, 1TCO, 2PPN, 1F40, all freely accessible); ligand activity data from
+ChEMBL (target CHEMBL1902, freely accessible); retrosynthesis expansion/filter models and
+purchasable-stock data from the AiZynthFinder public data release (freely accessible, no
+registration required). All software used (RDKit, smina, GNINA, DiffSBDD, AiZynthFinder,
+OpenMM, scikit-learn, BioPython, fpocket) is open source. **Supplementary Information**
+(Tables S1–S8: the full ranked candidate pools across all three cycles, per-seed MD raw data
+for every replicated run, atomic-resolution selectivity-contact geometry including the full
+Ile90 C4-substituent scan, structural/synthesizability triage, the developability panel,
+extended reproducibility notes, and per-seed GNINA raw scores for the Markush genus,
+cycle-3/4, and the Ile90 extension) is provided in `docs/paper/manuscript_SI_EN.md` and
+will accompany the submission as a supplementary file.
 
-## Author contributions
-Y.C.: conceptualization, methodology, software, formal analysis, investigation, data
-curation, writing — original draft, writing — review & editing. AI-assisted tooling
-(Claude Code, Anthropic) was used throughout for pipeline scripting, literature/reference
-verification, and manuscript drafting under the author's direction; the author verified
-all reported numbers against the underlying result files and is responsible for all
-scientific claims and conclusions.
+[^repo]: Repository URL to be added at submission (currently private pending the
+intellectual-property review noted below and in §3).
 
-## Competing interests
-A provisional patent application covering the composition-of-matter series described in
-§2.4 has been filed by the author; the author declares no other competing interests.
+### Competing interests
+A provisional patent application covering the composition-of-matter series described in §2.4
+has been filed by the author. The author declares no other competing financial or
+non-financial interests.
 
-## Acknowledgements
+### Funding
 No external funding was received for this work. Compute costs were limited to free/low-cost
 cloud GPU sessions (Google Colab), consistent with the frugal-compute design documented in
 §4.9 and the Supplementary Methods.
+
+### Authors' contributions
+Y.C. is the sole author: conceptualization, methodology, software, formal analysis,
+investigation, data curation, writing — original draft, writing — review & editing.
+AI-assisted tooling (Claude Code, Anthropic) was used throughout for pipeline scripting,
+literature/reference verification, and manuscript drafting under the author's direction; the
+author verified all reported numbers against the underlying result files and is responsible
+for all scientific claims and conclusions.
+
+### Acknowledgements
+Not applicable beyond the funding statement above.
+
+### Authors' information
+Yulho Choi is a student at Hwasan Middle School, Jeonbuk, South Korea, conducting this work
+as an independent research project.
 
 ## References
 *(Verification pass, prior revision: every reference below was independently checked via

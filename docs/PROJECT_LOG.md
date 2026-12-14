@@ -931,3 +931,42 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   points traced to specific result files, no fitted/estimated values.
 - Not yet done: `manuscript_KO.md` and `manuscript_SI_KO.md` remain at the
   Sep-15 state.
+
+## 2026-12-14 (cont. 2) — Journal-submission formatting pass (target: J. Cheminformatics)
+
+- Per user direction, checked current *Journal of Cheminformatics* (Springer/
+  BMC) author guidelines directly (web fetch, since house knowledge could be
+  stale) rather than assuming format. Found two concrete, binding
+  requirements the manuscript did not meet:
+  1. Abstract must be <=350 words AND include an explicit "Contribution"
+     subheading. Prior abstract was 406 words with no Contribution section.
+     Trimmed Background/Results/Conclusions and added a 3-point Contribution
+     paragraph; final count 345 words.
+  2. All declarations must sit under one "## Declarations" heading, in the
+     order: Ethics approval and consent to participate, Consent for
+     publication, Availability of data and materials, Competing interests,
+     Funding, Authors' contributions, Acknowledgements, Authors' information
+     (optional). Restructured the previously separate "Data and code
+     availability / Author contributions / Competing interests /
+     Acknowledgements" headings into this exact structure; split Funding out
+     from Acknowledgements (were merged); added the two Not-applicable
+     declarations (no human/animal subjects) and an Authors' information
+     paragraph.
+- Confirmed via a second check that both "Introduction" and "Background" are
+  used as the first main-text heading in actual published J Cheminform
+  articles, so the existing "## 1. Introduction" heading needs no change.
+- Wrote `docs/paper/cover_letter_jcheminform.md` -- a draft cover letter
+  (explicit HTML-comment header marking it NOT ready to send: held pending
+  the patent-attorney clearance already noted for the Ile90 analogs). Content
+  covers fit-to-journal, the three Contribution points, reproducibility
+  statement, and administrative boilerplate (not under review elsewhere, sole
+  author, competing-interest disclosure, age/independent-researcher context
+  offered as information not as a request for different standards, and a
+  placeholder for optional suggested reviewers -- left blank rather than
+  naming real people without the user's explicit confirmation).
+- Open items before actual submission: (i) patent-attorney clearance on the
+  Ile90 analogs (standing item); (ii) decide and fill in the repository
+  public/private timing (cover letter and Availability-of-data declaration
+  both currently say "to be added at submission"); (iii) manuscript_KO.md /
+  SI_KO.md remain un-mirrored (user-deprioritized this session in favor of
+  submission prep, since target venues are English-only).
