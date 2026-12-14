@@ -242,7 +242,7 @@ cycle-3/4 GPU-evidence exports, and `docs/research-log/
 
 | Candidate | Role | CNNaffinity |
 |---|---|---|
-| R2 (`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1`) | routable, patent-filed genus lead | 6.70 |
+| R2 (`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1`) | routable genus lead (drafted toward filing, not the series ultimately filed -- see main text §3) | 6.70 |
 | aryl\_CC (`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](c2ccc(F)c(F)c2)C1`) | rigidified analog | 6.85 |
 | R2-v2 (4-OMe sulfonyl analog) | most drug-like analog | 6.28 |
 | L2 (historical anchor, included for cross-run comparability) | reference | 7.04 (6.54–6.92 on an unpinned-RDKit VM; §S7) |

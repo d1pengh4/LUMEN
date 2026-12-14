@@ -8,8 +8,9 @@
 > redesigned, measured-potency ranking benchmark that restores a smaller,
 > bounded signal (Spearman ρ = 0.512, PASS); (ii) three independent generation
 > cycles (the original BRICS/DiffSBDD-GA leads L1–L3; a retrosynthesis-in-the-loop
-> screen yielding a patent-filed Markush genus; and a GPU-scale
-> pipecolamide/α-ketoamide campaign yielding the lead **D06**) each reproduce the
+> screen yielding the routable Markush genus R2; and a GPU-scale
+> pipecolamide/α-ketoamide campaign yielding the lead **D06**, the chemotype
+> actually taken forward for patent filing) each reproduce the
 > same affinity↔synthesizability↔MD-stability trade-off, strengthening the
 > target-class generalization claim; (iii) a newly identified substituent vector
 > (D06's pipecolamide C4 position) is, for the first time, shown to reach the
@@ -28,8 +29,9 @@
 (`docs/PROJECT_LOG.md`) and dated research logs; code and result tables are in the
 project repository. Candidate molecules reported here are computational hypotheses for
 experimental testing, not validated binders or drugs. A composition-of-matter
-provisional patent application covers one candidate series described in §2.4; see
-the intellectual-property note in §3 for what is and is not protected, and for the
+provisional patent application covers the D06 chemotype described in §2.5; see
+the intellectual-property note in §3 for what is and is not protected — including a
+newly identified prior-art concern for that filing's own genus claim — and for the
 disclosure-timing caveat that applies to compounds reported for the first time in
 this manuscript.*
 
@@ -54,8 +56,9 @@ confound (matched AUC 0.554, below gate); a measured-potency redesign restores a
 weaker-than-RF signal (ρ = 0.512, CI [0.373, 0.629]), now used only as an orthogonal
 cross-check. Across three independent generation cycles, the same tension recurs: the one
 replicated-MD-stable chemotype has a core colliding with 1990s–2010s FKBP-ligand patents and
-is not catalog-synthesizable, while every catalog-routable chemotype (a patent-filed Markush
-genus; an independent pipecolamide series, lead D06) is only MD-marginal, never stable.
+is not catalog-synthesizable, while every catalog-routable chemotype (a Markush genus; an
+independent pipecolamide series, lead D06, the one actually patent-filed) is only
+MD-marginal, never stable.
 FKBP12 and the paralog FKBP12.6 differ at only two pocket residues (Trp59, Ile90); every
 lead reaches Trp59, and a newly identified substituent on D06's pipecolamide ring (C4) is —
 stereospecifically, with GNINA support — the first to also reach Ile90, though its MD
@@ -386,7 +389,7 @@ optimization plus this resampling step — none to round 2.
 structural ranking signal, not calibrated affinity. These three values also serve as the
 historical reference points for the anchor-drift check in §2.9.
 
-### 2.4 A parallel, synthesizability-first route: the patent-filed Markush genus
+### 2.4 A parallel, synthesizability-first route: the Markush genus around R2
 
 In parallel with the optimization above, we changed strategy: instead of maximizing
 predicted potency and hoping for a synthesizable winner, we put real catalog-route
@@ -403,8 +406,10 @@ routable hit stays well below the unroutable L1–L3 chemotype). Substructure se
 **N-(arylsulfonyl)-3-[(3,4-difluorobenzyl)oxy]-azacycle** — of which the 2 confirmed-routable,
 chemically stable members (the apparent higher-binder-probability members turned out to be
 labile N,O-acetals that deep retrosynthesis correctly rejected as unroutable, a case where
-retrosynthesis and chemical-stability reasoning agreed and both overruled the ML model) form
-the composition-of-matter asset behind a filed provisional patent application (§3).
+retrosynthesis and chemical-stability reasoning agreed and both overruled the ML model) were
+drafted toward a provisional filing and prior-art-checked (§3) in mid-2026, but this series
+was ultimately **not** the one filed; the patent-filed composition-of-matter asset is the D06
+chemotype of §2.5.
 
 GNINA rescoring (then under the enrichment-era regime) placed **R2 at CNNaffinity 6.70** —
 about 1 SD above the known-active mean (6.34) and above its own ML proxy (6.38), but below
@@ -429,7 +434,9 @@ PASS *under the benchmark later shown in §2.2 to be confounded*); only one cand
 the strict ≥7.0 threshold (`D90b`, CNNaffinity 7.10) but its route search returned
 `not_found`. The four route-solved candidates all fell below 7.0, clustered around 6.6–6.8;
 the best of these, **D06** (CNNaffinity 6.77, 4-step confirmed catalog route), became the
-program's working lead for this chemotype. Cycle-4 (17 further candidates on the same
+program's working lead for this chemotype and, subsequently, **the chemotype taken forward
+for patent filing** (§3) — a Korean provisional covering a genus built around D06's core was
+filed 2026-09-29. Cycle-4 (17 further candidates on the same
 control gate, same 60 controls) reproduced the pattern exactly: 0/17 reached ≥7.0 (span
 6.30–6.86), and the full 136-member enumerated design space was retrosynthesis-routable
 with the affinity ceiling essentially unchanged — a third independent confirmation (after
@@ -772,35 +779,63 @@ replicated evidence than the rest of the shortlist (§2.9) purely because of the
 repeated cloud-infrastructure failures during this evaluation; we would not promote either
 past Tier 1 without first completing their outstanding MD replicates.
 
-**A note on intellectual property.** The three first-cycle leads (L1–L3) are novel relative
-to the curated ChEMBL FKBP12 ligand set used for training and generation (Tanimoto < 0.4 to
-any ligand in that set), which is the narrow, correctly-scoped sense in which "novel" is used
-throughout this paper. That is a necessary but not sufficient condition for patentability, and
-a preliminary keyword-level patent-literature search (Google Patents/USPTO, not a
-structure-based professional freedom-to-operate search) changes our assessment for two of the
-three: L1 and L3 share a fused proline-derived diaza-bicyclic sulfonamide core that closely
-matches a chemotype pioneered by Guilford Pharmaceuticals in the 1990s (e.g. US 5,721,256, on
-rotamase-inhibiting sulfonamide compounds) and claimed more broadly in later filings (e.g. CA
-2,446,795A1), with a structurally related diazabicyclo[4.3.1]decane-sulfonamide family
-patented as recently as 2016–2017 for the paralogs FKBP51/52 (EP 3,097,103 B1). The
-genus-level novelty claim for L1/L3's core chemotype is accordingly in real doubt; L2's
-oligo-pyrrolidine core did not return a comparable match in this limited, non-exhaustive pass,
-which is not a clean bill of health, only the absence of a hit. We have **not** run a
-comparable keyword search for the D06 pipecolamide/α-ketoamide chemotype or the Ile90
-analogs; this is an explicit gap, stated here rather than silently assumed favorable, and
-should precede any further IP action on that series. The composition-of-matter series
-described in §2.4 (the Markush genus around R2) was, by contrast, checked for prior art before
-selection and is the subject of a filed Korean provisional patent application; its
-international/PCT priority window has not yet closed at the time of writing. **This has a
-direct, practical consequence for this manuscript's own publication:** the compounds first
-disclosed in this revision — D06\_4MeS, D06\_4EtS, and the other C4-substituted analogs of
-§2.8 — are not covered by that or any other filing, and public disclosure (preprint,
-journal submission, or otherwise) before any decision to seek protection on them would
-foreclose that option in most jurisdictions outside the US's one-year grace period. The
-author's own project documentation records a standing rule not to publicly disclose novel
-structures before such a decision is made; we flag it here so that a reader evaluating this
-manuscript's disclosure timeline — and any editor or reviewer — has the same information the
-author does. No compound in this program has been synthesized or assayed, which remains a
+**A note on intellectual property.** All candidates reported here are novel relative to the
+curated ChEMBL FKBP12 ligand set used for training and generation (Tanimoto < 0.4 to any
+ligand in that set), which is the narrow, correctly-scoped sense in which "novel" is used
+throughout this paper. That is a necessary but not sufficient condition for patentability,
+and preliminary keyword-level patent-literature searches (Google Patents/USPTO, not
+structure-based professional freedom-to-operate searches) change our assessment for most of
+the chemotypes in this program. **L1 and L3** (§2.3) share a fused proline-derived
+diaza-bicyclic sulfonamide core that closely matches a chemotype pioneered by Guilford
+Pharmaceuticals in the 1990s (e.g. US 5,721,256, on rotamase-inhibiting sulfonamide
+compounds) and claimed more broadly in later filings (e.g. CA 2,446,795A1), with a
+structurally related diazabicyclo[4.3.1]decane-sulfonamide family patented as recently as
+2016–2017 for the paralogs FKBP51/52 (EP 3,097,103 B1); L2's oligo-pyrrolidine core did not
+return a comparable match in this limited pass, which is not a clean bill of health, only the
+absence of a hit. **The composition-of-matter series actually taken forward for patent
+protection is the D06 pipecolamide/α-ketoamide chemotype of §2.5 (not the R2 Markush genus of
+§2.4)**: a Korean provisional patent application (filed 2026-09-29) covers a genus built
+around D06's core, and its international/PCT priority window has not yet closed at the time
+of writing. The R2 genus of §2.4 was prior-art-checked and drafted toward filing earlier in
+the program (2026-07–08) but was **not** the series ultimately filed; it remains an
+interesting, independently routable chemotype but carries no patent protection.
+
+Critically, **the D06 provisional itself was filed without a prior-art search of its own
+core** (recorded in the filing draft as "Prior-art / FTO: not done" at filing time). We ran a
+preliminary keyword search of this core after the fact, while preparing this manuscript, and
+found reason for real concern: the pipecolamide/α-ketoamide pharmacophore is not a narrow
+niche but one of the field's oldest and most thoroughly patented FKBP-ligand motifs — GPI-1046
+itself (§1, our own non-immunosuppressive precedent) is a close relative (a pyrrolidine
+*ester* of the same dioxoalkyl-acyl pattern), and at least two 1996–1997 patent families
+(Guilford's "Heterocyclic esters and amides," WO1998013355/EP0934287; and a "small molecule
+inhibitors of rotamase enzyme activity" family including US 5,786,378, US 7,960,570 B2, and
+several national-phase equivalents) claim 5–7-membered azacycles bearing a dioxoalkyl
+(glyoxylyl) N-acyl group with both ester *and amide* 2-position linkers — i.e., essentially
+D06's ring system and acyl chemistry, differing mainly in the specific R1 and cap
+substituents exemplified. These families are almost certainly expired by now (patent terms
+from 1996–1997 priority dates), which bears on freedom-to-operate but **not** on novelty: an
+expired patent remains valid prior art against a new filing indefinitely. No exact match for
+D06's specific substituents (1-methylcyclopentyl R1; 5,6-difluoropyridin-3-ylmethylamide cap)
+turned up in this preliminary pass, so species-level novelty for D06 itself is not ruled out,
+but the *broad genus* claimed in the current provisional looks likely to face a serious
+novelty/obviousness challenge on conversion to a full application. Full documentation of this
+search is in `docs/patent/prior_art_preliminary_D06.md`; it is, like the earlier R2 search, a
+non-exhaustive keyword pass, not a professional structure-based opinion, and does not
+establish that D06 or any analog is unpatentable — only that this needs a real search before
+the 2027-11-29 full-specification conversion deadline, considerably more urgently than our
+original filing draft assumed.
+
+**This has a direct, practical consequence for this manuscript's own publication:** the
+newly reported Ile90 C4-substituted analogs (D06\_4MeS, D06\_4EtS, and the other analogs of
+§2.8) are not covered by the existing provisional's claim language as drafted (which varies
+only the acyl R1 group and the aryl cap, not the ring's other positions) and are not covered
+by any other filing. Public disclosure (preprint, journal submission, or otherwise) before a
+decision on whether to seek separate protection for them would foreclose that option in most
+jurisdictions outside the US's one-year grace period. The author's own project documentation
+records a standing rule not to publicly disclose novel structures before such a decision is
+made; we flag it here, together with the prior-art finding above, so that a reader evaluating
+this manuscript's disclosure timeline — and any editor or reviewer — has the same information
+the author does. No compound in this program has been synthesized or assayed, which remains a
 separate, independent prerequisite for any filing regardless of this timing question.
 
 ## 4. Methods
@@ -1007,8 +1042,12 @@ will accompany the submission as a supplementary file.
 intellectual-property review noted below and in §3).
 
 ### Competing interests
-A provisional patent application covering the composition-of-matter series described in §2.4
-has been filed by the author. The author declares no other competing financial or
+A provisional patent application covering a composition-of-matter genus built around the D06
+chemotype described in §2.5 was filed by the author on 2026-09-29 (Korean Intellectual
+Property Office). A preliminary prior-art review conducted while preparing this manuscript
+(§3; `docs/patent/prior_art_preliminary_D06.md`) raises substantial doubt about that filing's
+broad genus claim, though not about D06 as an individual compound; this is disclosed here in
+the interest of completeness. The author declares no other competing financial or
 non-financial interests.
 
 ### Funding

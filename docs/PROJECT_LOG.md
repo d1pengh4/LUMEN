@@ -970,3 +970,49 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   both currently say "to be added at submission"); (iii) manuscript_KO.md /
   SI_KO.md remain un-mirrored (user-deprioritized this session in favor of
   submission prep, since target venues are English-only).
+
+## 2026-12-14 (cont. 3) — IMPORTANT manuscript correction + preliminary prior-art
+## search for D06 (patent-attorney prep work, not a substitute for one)
+
+- **Correction:** while doing patent-prep work, found the manuscript's IP
+  section and Competing-interests declaration wrongly attributed the actual
+  filed provisional to the R2 Markush genus (§2.4). Checked
+  `docs/patent/FILING_RECORD.md` directly: the real filing (KR
+  10-2026-0186259, D0 2026-09-29) is titled "(S)-피페콜아마이드 화합물" and is
+  built around **D06** (§2.5), not R2. R2 was prior-art-checked and drafted
+  toward filing in July/August but was **not** the series ultimately filed.
+  Fixed every mention across `manuscript_EN.md` (banner, preprint note,
+  abstract, §2.4/§2.5 body text, the IP note in §3, Competing interests) and
+  `manuscript_SI_EN.md` (S8a) and `cover_letter_jcheminform.md`.
+- **New preliminary prior-art search for D06's actual core** (pipecolamide +
+  cycloalkyl-glyoxylyl/alpha-ketoamide), requested by the user explicitly
+  ("변리사 업무도 최대한 해봐"). This had never been done -- the filed
+  provisional's own draft states "Prior-art / FTO: not done." Web search
+  (Google Patents) found this pharmacophore is one of the oldest, most
+  thoroughly patented FKBP-ligand motifs in the field (it is structurally
+  close to our own cited GPI-1046 precedent): two 1996-97 patent families --
+  Guilford's "Heterocyclic esters and amides" (WO1998013355/EP0934287) and a
+  "small molecule inhibitors of rotamase enzyme activity" family (US
+  5,786,378; US 7,960,570 B2 and national-phase siblings) -- claim 5-7
+  membered azacycles with a dioxoalkyl N-acyl group and BOTH ester and amide
+  2-position linkers, i.e. essentially D06's ring/acyl chemistry. These
+  families are very likely expired (bears on freedom-to-operate, NOT on
+  novelty -- expired patents remain valid prior art indefinitely). No exact
+  match for D06's specific substituents turned up, so species-level novelty
+  isn't ruled out, but **the provisional's broad genus claim looks likely to
+  face a real novelty/obviousness problem on conversion** (deadline
+  2027-11-29) -- materially more urgent than the filing draft's own
+  unchecked assumption. Full writeup, search queries, and sources:
+  `docs/patent/prior_art_preliminary_D06.md` (paired with the existing R2
+  memo, `prior_art_preliminary.md`).
+- **This is explicitly NOT a substitute for actual licensed patent-attorney
+  review** -- it is a non-exhaustive keyword/Google-Patents search, exactly
+  like the earlier R2 memo's own stated limits. Recorded as an explicit
+  recommendation: engage an actual 변리사 for a structure-based
+  SciFinder/Reaxys + KIPO/USPTO/EPO search well before 2027-11-29, and
+  revisit claim scope (likely narrowing from the broad genus to D06 itself
+  plus specific, data-backed analogs) before that conversion.
+- Does not change the program's computational LIMITED/plateau status. Does
+  not, by itself, resolve the standing disclosure-timing question for the
+  Ile90 C4 analogs (§3) -- if anything it reinforces why that decision needs
+  real attorney input, not just AI-assisted prep.

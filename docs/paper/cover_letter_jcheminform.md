@@ -64,8 +64,11 @@ fpocket), and all structural/ligand data sources (RCSB PDB, ChEMBL) are freely a
 - [If posting a preprint first: "A preprint of an earlier/this version is available at
   <ChemRxiv DOI>."]
 - The author (Y.C.) is the sole author and takes full responsibility for the content.
-- A provisional patent application covers one candidate series discussed in the manuscript
-  (§2.4, §3); this is disclosed in the Declarations as a competing interest.
+- A provisional patent application (filed 2026-09-29) covers a genus built around the D06
+  chemotype discussed in the manuscript (§2.5, §3); this is disclosed in the Declarations as
+  a competing interest. A preliminary prior-art review run while preparing this manuscript
+  (§3) raises real doubt about that filing's broad genus claim, which we disclose rather
+  than omit.
 - [Optional] The author is 16 years old and conducted this work as an independent research
   project alongside middle-school studies in Jeonbuk, South Korea; AI-assisted tooling
   (Claude Code, Anthropic) was used throughout under the author's direction for pipeline
