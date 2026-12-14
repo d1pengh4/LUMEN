@@ -1,4 +1,4 @@
-# What de novo design can and cannot deliver on a hard target: an honest, reproducible pipeline for non-immunosuppressive FKBP12 ligands against pulmonary arterial hypertension
+# What de novo design can and cannot deliver: an FKBP12 pipeline for pulmonary arterial hypertension
 
 > **Status — 2026-12-14.** This revision integrates three design cycles and two
 > benchmark corrections that postdate the 2026-09-15 draft. Headline changes: (i)
@@ -19,11 +19,9 @@
 > hypothesis. `full_project_passes = 0` throughout; the program's own
 > pre-registered decision gate (`docs/ROADMAP.md`) routes a LIMITED/plateau
 > outcome to exactly this kind of methodology paper. No wet-lab data exist for
-> any compound reported here. A composition-of-matter provisional was filed on
-> the D06 chemotype (§2.5) but, in light of the prior-art finding in §3, the
-> author has decided not to convert it or to seek patent protection on any
-> compound in this program; this manuscript and the full project repository
-> are published openly and without redaction on that basis.
+> any compound reported here. A D06 provisional patent application was filed
+> but, per the prior-art finding and decision in §3, will not be pursued; the
+> manuscript and repository are published openly on that basis.
 
 **Author:** Yulho Choi¹*
 **Affiliation:** ¹Independent Researcher (Hwasan Middle School, Jeonbuk, South Korea)
@@ -33,10 +31,9 @@
 (`docs/PROJECT_LOG.md`) and dated research logs; code and result tables are openly available
 in the project repository (https://github.com/d1pengh4/LUMEN). Candidate molecules reported
 here are computational hypotheses for experimental testing, not validated binders or drugs.
-A composition-of-matter provisional patent application was filed on the D06 chemotype
-described in §2.5; see §3 for a prior-art finding that called its broad genus claim into
-doubt and for the author's resulting decision not to pursue patent protection on any
-compound in this program, including the Ile90 analogs reported for the first time here.*
+See §3 for the status of a D06 provisional patent application and the author's decision,
+informed by a prior-art finding, not to pursue patent protection on any compound reported
+here.*
 
 ---
 
@@ -50,32 +47,30 @@ immunosuppression is avoided.
 
 **Results.** We built and repeatedly stress-tested a de novo design pipeline for FKBP12
 pocket ligands sparing the calcineurin-recruiting "40s loop." Docking reproduces the
-crystallographic pose (redock RMSD 0.81 Å) but cannot rank affinity (enrichment ROC-AUC
-0.455). A ligand-based ML model ranks potency on an independent, scaffold-excluded benchmark
-(ρ = 0.736, n = 140) but not FKBP12-versus-paralog selectivity (ρ ≈ 0). A CNN rescorer
-(GNINA) was validated by active/decoy enrichment (ROC-AUC 0.799) and adopted — but a
-follow-up on property-matched controls showed this was substantially a molecular-weight
-confound (matched AUC 0.554, below gate); a measured-potency redesign restores a real but
-weaker-than-RF signal (ρ = 0.512, CI [0.373, 0.629]), now used only as an orthogonal
-cross-check. Across three independent generation cycles, the same tension recurs: the one
-replicated-MD-stable chemotype has a core colliding with 1990s–2010s FKBP-ligand patents and
-is not catalog-synthesizable, while every catalog-routable chemotype (a Markush genus; an
-independent pipecolamide series, lead D06, the one actually patent-filed) is only
-MD-marginal, never stable.
-FKBP12 and the paralog FKBP12.6 differ at only two pocket residues (Trp59, Ile90); every
-lead reaches Trp59, and a newly identified substituent on D06's pipecolamide ring (C4) is —
-stereospecifically, with GNINA support — the first to also reach Ile90, though its MD
-stability is not yet fully measured. No compound has been synthesized or assayed.
+crystallographic pose (0.81 Å) but cannot rank affinity (ROC-AUC 0.455). A ligand-based ML
+model ranks potency on a scaffold-excluded benchmark (ρ = 0.736, n = 140) but not
+FKBP12-versus-paralog selectivity (ρ ≈ 0). A CNN rescorer (GNINA) was validated by
+active/decoy enrichment (ROC-AUC 0.799) and adopted — but property-matched controls showed
+this was substantially a molecular-weight confound (matched AUC 0.554, below gate); a
+measured-potency redesign restores a real but weaker-than-RF signal (ρ = 0.512, CI
+[0.373, 0.629]), used thereafter only as a cross-check. Across three independent generation
+cycles the same tension recurs: the one replicated-MD-stable chemotype collides with older
+FKBP-ligand patents and is not catalog-synthesizable, while every routable chemotype
+(a Markush genus; an independent pipecolamide series, lead D06) is only MD-marginal, never
+stable. FKBP12 and paralog FKBP12.6 differ at only two pocket residues (Trp59, Ile90); every
+lead reaches Trp59, and a new substituent on D06's ring (C4) is — stereospecifically, with
+GNINA support — the first to also reach Ile90, though its MD stability is not yet fully
+measured. No compound has been synthesized or assayed.
 
-**Contribution.** This work (i) documents a property-imbalance confound in our own
-affinity-ranking benchmark and the matched-control redesign that corrected it — a
-benchmarking caution beyond this target; (ii)
-shows the affinity↔synthesizability↔stability trade-off recurs across three independent
-chemotypes, not one run; and (iii) reports a stereospecific, falsifiable
-selectivity-improving substitution with its validation gaps stated, not smoothed over.
+**Contribution.** This work (i) demonstrates, with full before/after numbers on a real
+campaign, the known but easily missed property-imbalance confound in active/decoy enrichment
+benchmarks and the matched-control fix for it; (ii) shows the
+affinity↔synthesizability↔stability trade-off recurring across three independent chemotypes,
+not one run; and (iii) reports a stereospecific, falsifiable selectivity substitution with its
+validation gaps stated, not smoothed over.
 
 **Conclusions.** We present a reproducible pipeline, a self-corrected benchmark confound, a
-replicated target-class trade-off, and an open selectivity hypothesis — honest negatives and
+replicated trade-off, and an open selectivity hypothesis — the honest negatives and the
 self-correction, not the candidates alone, are the contribution.
 
 **Keywords:** pulmonary arterial hypertension; FKBP12; BMPR2; de novo drug design;
@@ -264,11 +259,14 @@ candidate generation through two full design cycles (§2.3–2.5). A later proje
 run as routine due diligence rather than in response to any specific failure, discovered a
 confound: on the **same 60 controls**, a trivial molecular-weight-only classifier reaches
 ROC-AUC 0.829, *higher* than GNINA — active/decoy median MW is 431.8 vs. 358.8 Da, i.e. the
-original decoy set was not property-matched to the actives. This does not prove GNINA uses
-only MW, but it removes any license to read 0.799 as evidence of affinity discrimination.
-We rebuilt the benchmark with 40 property-matched presumed decoys (all five descriptor
-balance gates passing: MW-only AUC 0.505, max standardized mean difference 0.201) and reran
-GNINA: **AUC = 0.554 (95% CI [0.406, 0.699]), below the predeclared 0.70 gate — FAIL.** The
+original decoy set was not property-matched to the actives — a confound long documented in
+the virtual-screening literature under "artificial enrichment" [29] and the reason property
+matching is now standard decoy-set practice [30], which we had not initially followed. This
+does not prove GNINA uses only MW, but it removes any license to read 0.799 as evidence of
+affinity discrimination. We rebuilt the benchmark with 40 property-matched presumed decoys
+following established matching practice [30] (all five descriptor balance gates passing:
+MW-only AUC 0.505, max standardized mean difference 0.201) and reran GNINA: **AUC = 0.554
+(95% CI [0.406, 0.699]), below the predeclared 0.70 gate — FAIL.** The
 best oriented-descriptor baseline on the matched set is 0.544; GNINA's advantage over
 descriptors (+0.010, paired-bootstrap 95% CI [−0.159, +0.149]) is not distinguishable from
 zero. Active and decoy score ranges fully overlap (top decoy 7.42 > top active 7.27). We
@@ -325,12 +323,10 @@ diversity 89%, novelty 0.18, PAINS 0%) but a best GNINA CNNaffinity of only 6.56
 independent DiffSBDD batch (271 molecules, salvaged from a session that paused mid-run)
 passed the same gate (diversity 91%, novelty 0.17, 24 developable, PAINS 3%) yet reached
 only 6.35, with none ≥ 7.0 — confirming, rather than a single unlucky run, that brute-force
-sampling plateaus at ≈ 6.5 regardless of batch and motivating directed optimization. (All
-GNINA values in this section were computed under the enrichment-era scoring regime later
-re-examined in §2.2; the *relative* orderings reported here — which is what directed the
-optimization — remain informative under the corrected potency-ranking interpretation,
-though the absolute numbers should be read as "an orthogonal structural ranking signal,"
-not as the originally claimed affinity-discrimination evidence.)
+sampling plateaus at ≈ 6.5 regardless of batch and motivating directed optimization. (GNINA
+values throughout §2.3–§2.5 predate the §2.2 correction; their *relative* orderings, which is
+what directed the optimization, remain informative — see §2.2 for how to read the absolute
+numbers.)
 
 **A documented failure mode: seed dominance.** Our first optimization attempt seeded the
 genetic-algorithm population with the drug-like ChEMBL anchors themselves (as a source of
@@ -510,6 +506,18 @@ synthesizable candidate from that pool (`O=C(O)CCCCN(CCO)c1cccc(F)c1F`; GNINA 6.
 Å). No single molecule from the first design cycle was simultaneously high-affinity,
 MD-stable, and synthesizable.
 
+Stated quantitatively rather than only as a visual read of Fig. 1: across the pooled 37
+screened candidates plus the three leads, R2, and D90b (n = 42), the Spearman correlation
+between SA score and GNINA CNNaffinity is weak and not statistically significant (ρ = 0.235,
+p = 0.13; within the 37-candidate pool alone, ρ = 0.118, p = 0.49). We report this plainly
+rather than as a stronger result than it is: the trade-off is not a smooth, pool-wide inverse
+correlation between affinity and synthesizability. It is instead a separation at the
+extremes — the highest-GNINA molecules cluster at high SA (novel, unroutable cores) while the
+routable members cap well below the ≥7.0 STOP threshold — which Fig. 1's empty desirable
+region, and the routability-by-affinity pattern reported throughout §2.3–§2.5 (synthesizable
+hits capping at GNINA ≈ 6.34–6.77 in every cycle), capture more accurately than a single
+pooled correlation coefficient would.
+
 The two subsequent, independently generated chemotypes (§2.4, §2.5) were explicitly built
 to attack this trade-off by selecting for routability from the start, and both *did* produce
 catalog-routable, MD-non-failing (MARGINAL) candidates — a genuine, partial success relative
@@ -688,12 +696,19 @@ Likewise, a near-identical paralog (83% sequence identity, differing at only 2 o
 residues) will defeat any ligand-based classifier or regressor trained on whole-molecule
 fingerprints, because the training signal simply does not encode a 2-residue structural
 difference — this generalizes to any target with a close paralog family (kinases, other
-immunophilins, ion channel subtypes). The GNINA confound generalizes differently, and
-arguably more broadly: **any active/decoy enrichment benchmark assembled by convenience
-(reused actives, randomly drawn decoys) risks a property-imbalance confound**, and the fix —
-explicitly matching decoys on MW/logP/HBA/HBD/rotatable bonds before computing enrichment,
-and separately validating against directly measured potency rather than only an active/decoy
-label — is a generic prescription, not specific to GNINA or to this pocket. The actionable
+immunophilins, ion channel subtypes). The GNINA confound is a known failure mode, not a new
+one — it is the same property-bias/"artificial enrichment" problem documented since Verdonk et
+al. [29] and the reason DUD-E-style property-matched decoy construction [30] exists — but it
+generalizes beyond its textbook statement: **any active/decoy enrichment benchmark assembled
+by convenience (reused actives, randomly drawn decoys), including ones built well after that
+practice became standard, risks the same confound if the matching step is skipped**, as ours
+initially was. The fix — explicitly matching decoys on MW/logP/HBA/HBD/rotatable bonds before
+computing enrichment, and separately validating against directly measured potency rather than
+only an active/decoy label — is a generic prescription, not specific to GNINA or to this
+pocket; what this case study adds to the known problem is a concrete before/after demonstration
+of its practical cost (two design cycles run on a confounded signal) and of the fix's
+subsequent limits (the corrected signal is real but weaker than the ligand-based ranker). The
+actionable
 takeaway for practitioners on structurally similar targets is therefore threefold:
 benchmark docking-score ranking and ligand-ML selectivity before trusting either; property-match
 any active/decoy benchmark before reporting enrichment; and prefer a measured-potency ranking
@@ -732,8 +747,16 @@ novel scaffolds outside its applicability domain (§2.3); MD is a 1-ns, replicat
 short stability screen, not a free-energy calculation, and the two most recent candidates
 have incomplete replicate counts; the on-target interface is modeled by an ALK5 proxy; and
 neither relative FEP for the FKBP12/FKBP12.6 window nor any wet-lab binding, immunosuppression,
-or efficacy assay has been performed on any compound in this program. Every candidate is a
-hypothesis for experimental testing, not a validated finding.
+or efficacy assay has been performed on any compound in this program. Two further limitations
+are specific to our own validation choices rather than to the pipeline's targets. First, the
+STABLE/MARGINAL/FAIL MD tiers (§4.6) are bounded by the same two anchor molecules (L1, S1)
+used to confirm the tiering recovers a sensible ordering — the thresholds are not independent
+of the data used to validate them, and an external RMSD convention from the literature would
+strengthen this. Second, benchmark-v3 (§2.2, §4.4) pools Ki, Kd, and IC50 values via ChEMBL's
+pChEMBL normalization without correcting for the known lack of direct comparability across
+assay types, which likely adds noise (and so, if anything, understates) the reported ρ = 0.512
+rather than inflating it, but was not separately quantified. Every candidate is a hypothesis
+for experimental testing, not a validated finding.
 
 **Experimental validation roadmap.** We propose a staged, go/no-go cascade rather than a
 single confirmatory assay, because the value of the program hinges on more than potency
@@ -782,66 +805,38 @@ replicated evidence than the rest of the shortlist (§2.9) purely because of the
 repeated cloud-infrastructure failures during this evaluation; we would not promote either
 past Tier 1 without first completing their outstanding MD replicates.
 
-**A note on intellectual property.** All candidates reported here are novel relative to the
-curated ChEMBL FKBP12 ligand set used for training and generation (Tanimoto < 0.4 to any
-ligand in that set), which is the narrow, correctly-scoped sense in which "novel" is used
-throughout this paper. That is a necessary but not sufficient condition for patentability,
-and preliminary keyword-level patent-literature searches (Google Patents/USPTO, not
-structure-based professional freedom-to-operate searches) change our assessment for most of
-the chemotypes in this program. **L1 and L3** (§2.3) share a fused proline-derived
-diaza-bicyclic sulfonamide core that closely matches a chemotype pioneered by Guilford
-Pharmaceuticals in the 1990s (e.g. US 5,721,256, on rotamase-inhibiting sulfonamide
-compounds) and claimed more broadly in later filings (e.g. CA 2,446,795A1), with a
-structurally related diazabicyclo[4.3.1]decane-sulfonamide family patented as recently as
-2016–2017 for the paralogs FKBP51/52 (EP 3,097,103 B1); L2's oligo-pyrrolidine core did not
-return a comparable match in this limited pass, which is not a clean bill of health, only the
-absence of a hit. **The composition-of-matter series actually taken forward for patent
-protection is the D06 pipecolamide/α-ketoamide chemotype of §2.5 (not the R2 Markush genus of
-§2.4)**: a Korean provisional patent application (filed 2026-09-29) covers a genus built
-around D06's core, and its international/PCT priority window has not yet closed at the time
-of writing. The R2 genus of §2.4 was prior-art-checked and drafted toward filing earlier in
-the program (2026-07–08) but was **not** the series ultimately filed; it remains an
-interesting, independently routable chemotype but carries no patent protection.
+**A note on intellectual property.** All candidates are novel relative to the curated ChEMBL
+FKBP12 ligand set used for training and generation (Tanimoto < 0.4), which is the narrow sense
+in which "novel" is used throughout — necessary but not sufficient for patentability.
+Preliminary keyword-level patent searches (Google Patents/USPTO, not structure-based
+professional freedom-to-operate searches; full documentation in
+`docs/patent/prior_art_preliminary.md` and `..._D06.md`) found two concerns. First, **L1 and
+L3** (§2.3) share a core matching a chemotype Guilford Pharmaceuticals patented in the 1990s
+(US 5,721,256; CA 2,446,795A1) and a related FKBP51/52 family as recently as 2016–2017 (EP
+3,097,103 B1); L2 returned no comparable hit, which is an absence of evidence, not evidence of
+absence. Second, and more consequentially: the composition-of-matter series actually taken
+forward for filing was the **D06** pipecolamide/α-ketoamide chemotype of §2.5, not the R2
+genus of §2.4 (R2 was prior-art-checked and drafted toward filing in mid-2026 but ultimately
+not submitted). The D06 provisional (Korean filing, 2026-09-29) was itself filed *without* a
+prior-art search of its own core. Run after the fact for this manuscript, that search found
+the pipecolamide/α-ketoamide pharmacophore to be one of the field's oldest, most thoroughly
+patented FKBP-ligand motifs — GPI-1046 itself (§1) is a close relative — with two 1996–1997
+patent families (Guilford's "Heterocyclic esters and amides," WO1998013355; a "rotamase
+enzyme activity inhibitors" family, US 5,786,378 and siblings) claiming essentially the same
+ring/acyl chemistry under both ester and amide linkers, differing mainly in the specific
+substituents exemplified. These families are very likely expired (filed 1996–1997), which
+bears on freedom-to-operate but not on novelty — expired patents remain valid prior art
+indefinitely. No exact match for D06's specific substituents turned up, so species-level
+novelty is not ruled out, but the *broad genus* claimed in the provisional looks likely to
+fail on conversion.
 
-Critically, **the D06 provisional itself was filed without a prior-art search of its own
-core** (recorded in the filing draft as "Prior-art / FTO: not done" at filing time). We ran a
-preliminary keyword search of this core after the fact, while preparing this manuscript, and
-found reason for real concern: the pipecolamide/α-ketoamide pharmacophore is not a narrow
-niche but one of the field's oldest and most thoroughly patented FKBP-ligand motifs — GPI-1046
-itself (§1, our own non-immunosuppressive precedent) is a close relative (a pyrrolidine
-*ester* of the same dioxoalkyl-acyl pattern), and at least two 1996–1997 patent families
-(Guilford's "Heterocyclic esters and amides," WO1998013355/EP0934287; and a "small molecule
-inhibitors of rotamase enzyme activity" family including US 5,786,378, US 7,960,570 B2, and
-several national-phase equivalents) claim 5–7-membered azacycles bearing a dioxoalkyl
-(glyoxylyl) N-acyl group with both ester *and amide* 2-position linkers — i.e., essentially
-D06's ring system and acyl chemistry, differing mainly in the specific R1 and cap
-substituents exemplified. These families are almost certainly expired by now (patent terms
-from 1996–1997 priority dates), which bears on freedom-to-operate but **not** on novelty: an
-expired patent remains valid prior art against a new filing indefinitely. No exact match for
-D06's specific substituents (1-methylcyclopentyl R1; 5,6-difluoropyridin-3-ylmethylamide cap)
-turned up in this preliminary pass, so species-level novelty for D06 itself is not ruled out,
-but the *broad genus* claimed in the current provisional looks likely to face a serious
-novelty/obviousness challenge on conversion to a full application. Full documentation of this
-search is in `docs/patent/prior_art_preliminary_D06.md`; it is, like the earlier R2 search, a
-non-exhaustive keyword pass, not a professional structure-based opinion, and does not
-establish that D06 or any analog is unpatentable — only that this needs a real search before
-the 2027-11-29 full-specification conversion deadline, considerably more urgently than our
-original filing draft assumed.
-
-**Decision taken, stated plainly.** The newly reported Ile90 C4-substituted analogs
-(D06\_4MeS, D06\_4EtS, and the other analogs of §2.8) were not covered by the existing
-provisional's claim language as drafted (which varies only the acyl R1 group and the aryl
-cap, not the ring's other positions), and public disclosure of them, together with the
-prior-art finding above calling the provisional's broad genus claim into real doubt, informed
-the author's decision — made with the above information in hand, not in spite of it — not to
-pursue patent protection on any compound in this program, including D06 itself: not to
-convert the existing provisional to a full specification, and not to file separately on the
-Ile90 analogs. This manuscript, and the full project repository, are accordingly published in
-full, without redaction. We state the prior-art and disclosure-timing reasoning in detail
-above not because it still gates anything, but because it was the actual basis for the
-decision and belongs in the record alongside it. No compound in this program has been
-synthesized or assayed, which would have remained a separate, independent prerequisite for
-any filing in any case.
+**The decision this led to.** The newly reported Ile90 analogs (D06\_4MeS, D06\_4EtS, §2.8)
+fell outside the provisional's claim language as drafted. Given that, and the prior-art finding
+above, the author decided — informed by this evidence, not in spite of it — not to pursue
+patent protection on any compound in this program: not to convert the D06 provisional, and not
+to file separately on the Ile90 analogs. This manuscript and the full project repository are
+published accordingly, without redaction. No compound here has been synthesized or assayed,
+which would have been a separate prerequisite for any filing regardless.
 
 ## 4. Methods
 
@@ -862,8 +857,9 @@ enrichment set assessed pose and ranking. Binder triage (RandomForestClassifier,
 balanced class weight), a pChEMBL regressor (RandomForestRegressor, 400 trees), and an
 analogous FKBP5 selectivity probe were trained on 2048-bit ECFP4 fingerprints [27] (fixed
 random\_state 42) and evaluated by 5-fold scaffold-grouped cross-validation (GroupKFold).
-Developability used QED [22], Lipinski [23] and Veber [24] rule compliance, and PAINS
-structural alerts [26] (SA ≤ 4, QED ≥ 0.6, 1 ≤ logP ≤ 4). GNINA CNNaffinity [11] rescoring
+Developability used QED [22], Lipinski [23] and Veber [24] rule compliance, synthetic
+accessibility (SA) score [18], and PAINS structural alerts [26] (SA ≤ 4, QED ≥ 0.6, 1 ≤ logP ≤
+4). GNINA CNNaffinity [11] rescoring
 was first validated on the 60-molecule enrichment set (20 active/40 decoy, reused actives +
 convenience-sampled decoys) and adopted with a Tanimoto ≥ 0.30 applicability-domain gate.
 **Benchmark-v2** rebuilt the decoy set to be property-matched (40 decoys drawn from 10,130
@@ -1163,9 +1159,18 @@ are internal methodology.)*
     2010;50(5):742–754. doi:10.1021/ci100050t.
 28. Landrum G, et al. RDKit: open-source cheminformatics software (version used throughout
     this work; exact release and Zenodo DOI to be pinned at copy-editing).
+29. Verdonk ML, Berdini V, Hartshorn MJ, Mooij WTM, Murray CW, Taylor RD, Watson P. Virtual
+    screening using protein-ligand docking: avoiding artificial enrichment. *J Chem Inf
+    Comput Sci* 2004;44(3):793–806. doi:10.1021/ci034289q (the classic demonstration that
+    property-biased active/decoy sets produce spurious enrichment; grounds the confound
+    documented in §2.2).
+30. Mysinger MM, Carchia M, Irwin JJ, Shoichet BK. Directory of Useful Decoys, Enhanced
+    (DUD-E): better ligands and decoys for better benchmarking. *J Med Chem*
+    2012;55(14):6582–6594. doi:10.1021/jm300687e (establishes property-matched decoy
+    construction as the field standard; benchmark-v2, §2.2 and §4.4, follows this practice).
 
 *Citation numbers reflect order of addition, not order of first appearance in text; a
-copy-editing pass should resequence [20]–[28] into the main numbering by first citation.*
+copy-editing pass should resequence [20]–[30] into the main numbering by first citation.*
 
 ---
 

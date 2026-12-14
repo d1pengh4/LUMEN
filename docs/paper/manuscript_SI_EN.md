@@ -1,8 +1,7 @@
 # Supplementary Information
 
-*Accompanies: "What de novo design can and cannot deliver on a hard target: an honest,
-reproducible pipeline for non-immunosuppressive FKBP12 ligands against pulmonary arterial
-hypertension." All tables below are transcribed directly from the result files named in
+*Accompanies: "What de novo design can and cannot deliver: an FKBP12 pipeline for pulmonary
+arterial hypertension." All tables below are transcribed directly from the result files named in
 each caption, which live in `results/` in the project repository (gitignored; provenance
 and generating scripts are in `docs/PROJECT_LOG.md` and `docs/research-log/`).*
 

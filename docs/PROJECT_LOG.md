@@ -1071,3 +1071,63 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
 - Scientific/computational status unchanged (LIMITED/plateau,
   full_project_passes=0). This decision is a project-direction change
   (startup/IP track -> pure open-publication track), not a new result.
+
+## 2026-12-14 (cont. 6) — Independent peer-review assessment + revision pass
+
+- User asked for an honest check of whether the manuscript is at an
+  acceptable quality level. Spawned a fresh, context-free general-purpose
+  agent to read `manuscript_EN.md` + `manuscript_SI_EN.md` + figures cold
+  and review as a skeptical *Journal of Cheminformatics* referee (deliberately
+  not self-reviewed, to avoid authorial bias). Verdict: not a desk-reject,
+  would go to review, realistic outcome **major revision** (not
+  minor-revision-only). Named 7 concrete, ranked concerns; full text relayed
+  to the user verbatim.
+- User response: fix it, using my own judgment on what to cut -- content that
+  is "무조건 필요한" (unconditionally necessary) regardless of generic length
+  norms may be kept even if a reviewer would trim it.
+- Verified two new citations by live search before adding them (project
+  convention): Verdonk et al. 2004 (doi:10.1021/ci034289q, "artificial
+  enrichment") and Mysinger et al. 2012 (DUD-E, doi:10.1021/jm300687e) --
+  added as refs [29]-[30], cited in §2.2's confound discussion and the
+  Discussion's generalization paragraph, reframing contribution (i) as a
+  concrete demonstration of a known failure mode rather than implying
+  discovery.
+- Computed the reviewer-requested quantitative trade-off statistic from the
+  existing SI Table S2 data: Spearman rho(SA, GNINA CNNaffinity) = 0.235
+  (p=0.13, n=42 pooled) / 0.118 (p=0.49, n=37 pool-only) -- weak, NOT
+  significant. Reported this honestly rather than a stronger result:
+  reframed the trade-off claim as a separation at the extremes (routable
+  hits cap at GNINA <=6.77 in every cycle; high-GNINA molecules cluster at
+  high SA), not a smooth pool-wide inverse correlation. Added to §2.7.
+- Cited ref [18] (Ertl & Schuffenhauer, SA score) at its first formal mention
+  in §4.4 -- previously defined but never cited in-body.
+- Added two new Limitations sentences: the MD STABLE/MARGINAL/FAIL tier
+  cutoffs are defined by the same two anchors (L1, S1) used to validate the
+  tiering (a circularity the manuscript hadn't flagged); benchmark-v3 mixes
+  Ki/Kd/IC50 via pChEMBL normalization without discussing assay-type
+  comparability.
+- Consolidated the patent/IP narrative, which the reviewer correctly flagged
+  as repeated 4x (banner, preprint footnote, §3, Declarations) and
+  disproportionate (~740 words in §3 alone): cut §3's IP note from ~800 to
+  ~370 words (kept all the load-bearing facts: L1/L3 Guilford collision,
+  D06-not-R2 correction, the two 1996-97 prior-art families, the
+  abandonment decision), shrank the banner and preprint-footnote copies to
+  one-line pointers to §3, left the required Declarations/Competing-interests
+  statement as-is (that one isn't redundant, it's the formally required
+  disclosure).
+- Shortened the title from ~26 to ~15 words across manuscript_EN.md,
+  manuscript_SI_EN.md, cover_letter_jcheminform.md, and both KO mirrors.
+  Abstract re-trimmed to 334/350 words (was 348, near the wire).
+- Deliberately did NOT cut the seed-dominance/proxy-overfitting
+  reward-hacking narrative in §2.3, despite its length -- the same
+  independent reviewer flagged it as a genuine strength ("concrete,
+  specific, transferable, citable lessons"), so per the user's "preserve
+  what's necessary" instruction this was judged necessary, not padding.
+  Net effect: body length is roughly unchanged in total words (cuts in
+  IP/banner/abstract were offset by the new citations/stat/limitations),
+  i.e. this was a redundancy-and-rigor pass, not a bulk word-count cut --
+  judged the better trade given the instruction to preserve necessary
+  content over chasing a generic length target.
+- All changes mirrored into manuscript_KO.md (title, abstract, IP section,
+  citations 29-30 + in-text use, Spearman stat, two limitations, SA
+  citation). Not yet done: pushing this revision to the public repo.

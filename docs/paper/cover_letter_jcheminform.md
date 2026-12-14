@@ -12,9 +12,8 @@ substance below transfers directly.
 
 Dear Editor-in-Chief,
 
-Please consider our manuscript, "What de novo design can and cannot deliver on a hard
-target: an honest, reproducible pipeline for non-immunosuppressive FKBP12 ligands against
-pulmonary arterial hypertension," for publication as a Research article in the *Journal of
+Please consider our manuscript, "What de novo design can and cannot deliver: an FKBP12
+pipeline for pulmonary arterial hypertension," for publication as a Research article in the *Journal of
 Cheminformatics*.
 
 **Why this paper fits the journal.** The manuscript reports a complete, reproducible de novo
