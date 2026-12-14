@@ -478,8 +478,8 @@ decisive validation: it recovers the expected ordering from independently-anchor
 | Chemotype | Role | Median max RMSD (Å) | Verdict |
 |---|---|---:|---|
 | L1 | first-cycle lead, unroutable core | 2.51 | **STABLE** |
-| R2 (Markush genus) | routable, patent-filed | 3.29 | MARGINAL |
-| D06 | routable, best of the pipecolamide series | 3.54 | MARGINAL (tightest of the series) |
+| R2 (Markush genus) | routable, not the series filed | 3.29 | MARGINAL |
+| D06 | routable, best of the pipecolamide series, patent-filed | 3.54 | MARGINAL (tightest of the series) |
 | De3 | pipecolamide series | 3.88 | MARGINAL |
 | C4\_py\_5F\_3 | pipecolamide series | 4.02 | MARGINAL |
 | C4\_py\_6Cl\_3 | pipecolamide series | 4.05 | MARGINAL |
@@ -614,8 +614,8 @@ co-occurred in one molecule — each chemotype wins on some axes and not others.
 | L1 (first cycle) | 7.21 | STABLE (2.51 Å) | not solved (novel core) | yes | no |
 | L2 (first cycle) | 7.04 | not replicated (1 ns only: 2.91 Å) | not solved (novel core) | yes | yes (coarse pass only; not reproduced at atomic resolution) |
 | L3 (first cycle) | 6.95 | not replicated (1 ns only: 1.60 Å) | not solved (novel core) | yes | no |
-| R2 (Markush genus, patent-filed) | 6.70 | MARGINAL (3.29 Å) | **solved, 2 steps** | yes | no |
-| D06 (pipecolamide series) | 6.77 | MARGINAL (3.54 Å, tightest) | **solved, 4 steps** | yes | no |
+| R2 (Markush genus, not filed) | 6.70 | MARGINAL (3.29 Å) | **solved, 2 steps** | yes | no |
+| D06 (pipecolamide series, patent-filed) | 6.77 | MARGINAL (3.54 Å, tightest) | **solved, 4 steps** | yes | no |
 | D06\_4MeS (new, this revision) | 7.20 (uplift over D06) | MARGINAL, 2/3 seeds (3.84–4.42 Å) | **solved, 5 steps** | yes | **yes (stereospecific, 3/3 seeds)** |
 | D06\_4EtS (new, this revision) | 6.93 (uplift over D06) | **not obtained** (infra failure) | **solved, 4 steps** | yes | **yes (2 contacts, 1/1 seed)** |
 
@@ -747,8 +747,8 @@ Tier 1–3 result. Given §2.4–2.9, we now prioritize **D06** for first synthe
 tightest candidate under replicated MD among every routable chemotype tested, has a
 confirmed 4-step route, and is the parent of the Ile90-reaching analogs — followed by
 **D06\_4MeS** as the selectivity-hypothesis test case (one extra synthetic step, stereospecific
-Ile90 contact, 2/3 replicated MD seeds obtained), keeping the patent-filed **R2** genus as a
-comparator with an independent IP position, and **L1** as the affinity/stability ceiling
+Ile90 contact, 2/3 replicated MD seeds obtained), keeping the independently routable **R2**
+genus as an unpatented comparator, and **L1** as the affinity/stability ceiling
 reference despite its synthesis and prior-art problems. This ordering deliberately weights
 synthesizability and selectivity evidence over the (now-understood-to-be-modest) affinity
 signal, since selectivity, not raw potency, is this program's differentiator from FK506
