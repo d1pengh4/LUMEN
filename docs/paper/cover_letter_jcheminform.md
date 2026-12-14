@@ -1,11 +1,13 @@
 <!--
 DRAFT COVER LETTER — target: Journal of Cheminformatics (Springer/BMC), article
-type "Research article". NOT ready to send: hold until the IP-disclosure-timing
-question in manuscript_EN.md §3 ("A note on intellectual property") is cleared
-(patent-attorney review of the Ile90 C4 analogs). Fill in bracketed placeholders
-before use. A near-identical letter for J. Chem. Inf. Model. (ACS) would need the
-salutation/journal name changed and the "Declarations" terminology swapped for
-ACS's own author-form language, but the substance below transfers directly.
+type "Research article". The earlier IP-disclosure-timing hold is resolved: the
+author decided (2026-12-14, informed by the prior-art finding in manuscript_EN.md
+§3) not to pursue patent protection on any compound in this program, so the
+repository and manuscript are now published in full. One placeholder remains
+(suggested reviewers, intentionally left blank). A near-identical letter for J.
+Chem. Inf. Model. (ACS) would need the salutation/journal name changed and the
+"Declarations" terminology swapped for ACS's own author-form language, but the
+substance below transfers directly.
 -->
 
 Dear Editor-in-Chief,
@@ -52,11 +54,10 @@ explicit experimental validation roadmap (§3) for any reader who wishes to carr
 best-supported candidates (D06 and D06_4MeS) into synthesis and assay.
 
 **Reproducibility.** All code, dated research logs, the master numeric record, and full
-result tables are maintained in a version-controlled repository, which we will make public
-at [repository URL / commit to make public before or at acceptance — confirm timing before
-submission; see the Availability of data and materials declaration]. All software used is
-open source (RDKit, smina, GNINA, DiffSBDD, AiZynthFinder, OpenMM, scikit-learn, BioPython,
-fpocket), and all structural/ligand data sources (RCSB PDB, ChEMBL) are freely accessible.
+result tables are maintained in a version-controlled repository, public at
+https://github.com/d1pengh4/LUMEN. All software used is open source (RDKit, smina, GNINA,
+DiffSBDD, AiZynthFinder, OpenMM, scikit-learn, BioPython, fpocket), and all structural/ligand
+data sources (RCSB PDB, ChEMBL) are freely accessible.
 
 **Administrative statements.**
 - This manuscript is not under consideration elsewhere and has not been previously
@@ -66,9 +67,11 @@ fpocket), and all structural/ligand data sources (RCSB PDB, ChEMBL) are freely a
 - The author (Y.C.) is the sole author and takes full responsibility for the content.
 - A provisional patent application (filed 2026-09-29) covers a genus built around the D06
   chemotype discussed in the manuscript (§2.5, §3); this is disclosed in the Declarations as
-  a competing interest. A preliminary prior-art review run while preparing this manuscript
-  (§3) raises real doubt about that filing's broad genus claim, which we disclose rather
-  than omit.
+  a matter of record. A preliminary prior-art review run while preparing this manuscript
+  (§3) raised real doubt about that filing's broad genus claim; in light of this, the author
+  has decided not to convert the provisional or pursue patent protection on any compound in
+  this program, including the newly reported Ile90 analogs, and has published the manuscript
+  and repository in full on that basis.
 - [Optional] The author is 16 years old and conducted this work as an independent research
   project alongside middle-school studies in Jeonbuk, South Korea; AI-assisted tooling
   (Claude Code, Anthropic) was used throughout under the author's direction for pipeline

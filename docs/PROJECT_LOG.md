@@ -1035,3 +1035,39 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   disclosure-timing decision for the Ile90 analogs; (iii) figures 1-4 are
   generated but not yet professionally typeset/embedded for a specific
   journal's production system; (iv) repository public/private timing.
+
+## 2026-12-14 (cont. 5) — DECISION: patent pursuit abandoned, full public disclosure
+
+- User decision, explicit and twice-confirmed in chat: publish everything
+  including the Ile90 analogs ("전부 공개 (Ile90 유사체 포함)", chosen after
+  being shown the exact consequence -- loss of patent-protection option
+  outside the US -- via AskUserQuestion), then unambiguously: **"특허권
+  포기할거야"** (giving up patent rights). Decision made with the 2026-12-14
+  prior-art finding (`prior_art_preliminary_D06.md`) already in hand, not
+  before it.
+- **Before executing, discovered the GitHub repo (`d1pengh4/LUMEN`) has
+  actually been public since 2026-07-20** (last push before this session),
+  left over from the original paper-track plan, and was never set back to
+  private when the project pivoted to startup/patent-track on 2026-07-28 --
+  meaning that pivot's own stated premise ("GitHub repo private") was already
+  false by the time of this decision, and has been the whole time since.
+  Confirmed `results/phase2b/FINAL_leads.csv` and `manuscript_{EN,KO}.md`
+  (an old, pre-pivot version) were already exposed; confirmed D06 and the
+  Ile90 analogs were NOT (they postdate the July 20 last-push date). So this
+  session's push is what actually discloses D06/Ile90 for the first time,
+  not the L1-L3 chemotype (already long public, unnoticed).
+- Updated `docs/patent/FILING_RECORD.md`: logged the no-conversion decision,
+  corrected the stale "repo private" assumption, marked the disclosure-caution
+  section resolved.
+- Updated `manuscript_EN.md`/`manuscript_KO.md` (banner, preprint note, §3
+  closing paragraphs, Competing interests, repo-URL footnote) and
+  `cover_letter_jcheminform.md` to state the decision plainly rather than
+  leaving the disclosure question open; filled in the real repo URL
+  (https://github.com/d1pengh4/LUMEN) everywhere it was a placeholder.
+- Pushed local master (129 commits ahead of origin, including this entire
+  session's manuscript rewrite, SI, figures, KO mirror, and IP correction) to
+  `origin/master`. This is the actual act of public disclosure for D06 and
+  the Ile90 analogs.
+- Scientific/computational status unchanged (LIMITED/plateau,
+  full_project_passes=0). This decision is a project-direction change
+  (startup/IP track -> pure open-publication track), not a new result.

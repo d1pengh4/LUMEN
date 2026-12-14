@@ -19,21 +19,24 @@
 > hypothesis. `full_project_passes = 0` throughout; the program's own
 > pre-registered decision gate (`docs/ROADMAP.md`) routes a LIMITED/plateau
 > outcome to exactly this kind of methodology paper. No wet-lab data exist for
-> any compound reported here.
+> any compound reported here. A composition-of-matter provisional was filed on
+> the D06 chemotype (§2.5) but, in light of the prior-art finding in §3, the
+> author has decided not to convert it or to seek patent protection on any
+> compound in this program; this manuscript and the full project repository
+> are published openly and without redaction on that basis.
 
 **Author:** Yulho Choi¹*
 **Affiliation:** ¹Independent Researcher (Hwasan Middle School, Jeonbuk, South Korea)
 **\*Correspondence:** eurochoic@gmail.com
 
 *Preprint draft — LUMEN project. All quantitative results trace to the project record
-(`docs/PROJECT_LOG.md`) and dated research logs; code and result tables are in the
-project repository. Candidate molecules reported here are computational hypotheses for
-experimental testing, not validated binders or drugs. A composition-of-matter
-provisional patent application covers the D06 chemotype described in §2.5; see
-the intellectual-property note in §3 for what is and is not protected — including a
-newly identified prior-art concern for that filing's own genus claim — and for the
-disclosure-timing caveat that applies to compounds reported for the first time in
-this manuscript.*
+(`docs/PROJECT_LOG.md`) and dated research logs; code and result tables are openly available
+in the project repository (https://github.com/d1pengh4/LUMEN). Candidate molecules reported
+here are computational hypotheses for experimental testing, not validated binders or drugs.
+A composition-of-matter provisional patent application was filed on the D06 chemotype
+described in §2.5; see §3 for a prior-art finding that called its broad genus claim into
+doubt and for the author's resulting decision not to pursue patent protection on any
+compound in this program, including the Ile90 analogs reported for the first time here.*
 
 ---
 
@@ -825,18 +828,20 @@ establish that D06 or any analog is unpatentable — only that this needs a real
 the 2027-11-29 full-specification conversion deadline, considerably more urgently than our
 original filing draft assumed.
 
-**This has a direct, practical consequence for this manuscript's own publication:** the
-newly reported Ile90 C4-substituted analogs (D06\_4MeS, D06\_4EtS, and the other analogs of
-§2.8) are not covered by the existing provisional's claim language as drafted (which varies
-only the acyl R1 group and the aryl cap, not the ring's other positions) and are not covered
-by any other filing. Public disclosure (preprint, journal submission, or otherwise) before a
-decision on whether to seek separate protection for them would foreclose that option in most
-jurisdictions outside the US's one-year grace period. The author's own project documentation
-records a standing rule not to publicly disclose novel structures before such a decision is
-made; we flag it here, together with the prior-art finding above, so that a reader evaluating
-this manuscript's disclosure timeline — and any editor or reviewer — has the same information
-the author does. No compound in this program has been synthesized or assayed, which remains a
-separate, independent prerequisite for any filing regardless of this timing question.
+**Decision taken, stated plainly.** The newly reported Ile90 C4-substituted analogs
+(D06\_4MeS, D06\_4EtS, and the other analogs of §2.8) were not covered by the existing
+provisional's claim language as drafted (which varies only the acyl R1 group and the aryl
+cap, not the ring's other positions), and public disclosure of them, together with the
+prior-art finding above calling the provisional's broad genus claim into real doubt, informed
+the author's decision — made with the above information in hand, not in spite of it — not to
+pursue patent protection on any compound in this program, including D06 itself: not to
+convert the existing provisional to a full specification, and not to file separately on the
+Ile90 analogs. This manuscript, and the full project repository, are accordingly published in
+full, without redaction. We state the prior-art and disclosure-timing reasoning in detail
+above not because it still gates anything, but because it was the actual basis for the
+decision and belongs in the record alongside it. No compound in this program has been
+synthesized or assayed, which would have remained a separate, independent prerequisite for
+any filing in any case.
 
 ## 4. Methods
 
@@ -1038,17 +1043,19 @@ extended reproducibility notes, and per-seed GNINA raw scores for the Markush ge
 cycle-3/4, and the Ile90 extension) is provided in `docs/paper/manuscript_SI_EN.md` and
 will accompany the submission as a supplementary file.
 
-[^repo]: Repository URL to be added at submission (currently private pending the
-intellectual-property review noted below and in §3).
+[^repo]: https://github.com/d1pengh4/LUMEN (public).
 
 ### Competing interests
 A provisional patent application covering a composition-of-matter genus built around the D06
 chemotype described in §2.5 was filed by the author on 2026-09-29 (Korean Intellectual
 Property Office). A preliminary prior-art review conducted while preparing this manuscript
-(§3; `docs/patent/prior_art_preliminary_D06.md`) raises substantial doubt about that filing's
-broad genus claim, though not about D06 as an individual compound; this is disclosed here in
-the interest of completeness. The author declares no other competing financial or
-non-financial interests.
+(§3; `docs/patent/prior_art_preliminary_D06.md`) raised substantial doubt about that filing's
+broad genus claim. The author has since decided not to pursue conversion to a full
+specification and not to seek patent protection on any compound reported in this manuscript,
+including the newly disclosed Ile90 analogs of §2.8; this manuscript and its underlying
+repository are published in full accordingly. The provisional filing is disclosed here as a
+matter of record, not as an active or intended competing interest. The author declares no
+other competing financial or non-financial interests.
 
 ### Funding
 No external funding was received for this work. Compute costs were limited to free/low-cost
