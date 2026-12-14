@@ -454,7 +454,7 @@ practical standing rests instead on two things that do not depend on that gate: 
 check (§2.7), and it carries a **confirmed catalog route**, checked before, not after,
 selection.
 
-### 2.6 Replicated molecular dynamics validates the capability ordering across all three chemotypes (Fig. 2)
+### 2.6 Replicated molecular dynamics orders the chemotypes consistently (Fig. 2)
 
 For each lead we built the FKBP12–ligand complex (Amber ff14SB + GAFF-2.11 + TIP3P, 0.15 M
 NaCl, ≈ 20,500 atoms) and ran explicit-solvent MD (OpenMM), tracking ligand heavy-atom RMSD
@@ -467,10 +467,12 @@ L1 (as a stability anchor), the Markush-genus candidate R2, the full D06-chemoty
 series (D06, De3, C4\_py\_5F\_3, C4\_py\_6Cl\_3, D04), and a deliberately weak
 synthesizable-but-poorly-scoring control (S1, the best catalog-routable candidate from the
 pool-wide synthesis screen in §2.8) — 24/24 planned runs eventually verified (one run was
-recovered after an earlier audit found it missing; §4.6). This replicated protocol is the
-decisive validation: it recovers the expected ordering from independently-anchored controls
-(**Table 3**), which is what licenses trusting the candidate verdicts rather than a single
-1-ns draw.
+recovered after an earlier audit found it missing; §4.6). This replicated protocol is a
+substantially stronger check than a single 1-ns draw, and it recovers a sensible ordering
+across the anchored controls (**Table 3**) — though, as we note below and revisit as a
+limitation in §3, the STABLE/MARGINAL/FAIL thresholds themselves are set from two of these
+same controls (L1, S1), so "recovers the expected ordering" is evidence of internal
+consistency, not of validation fully independent of the data it is validating.
 
 **Table 3. Replicated-MD pose stability (3-seed median max ligand RMSD) across chemotypes.**
 
@@ -488,9 +490,13 @@ decisive validation: it recovers the expected ordering from independently-anchor
 No candidate from any routable chemotype reaches the STABLE tier that only the
 unroutable-core L1 reaches; four of the five pipecolamide-series members cluster in the
 MARGINAL band (D06 tightest), while D04 crosses into FAIL/DRIFT by a narrow margin (4.59 Å
-vs. the 4.5 Å cutoff) and S1 fails outright (6.13 Å) — the protocol discriminates stable
-from marginal from failing exactly as designed, so the MARGINAL verdict on D06 specifically
-is a trustworthy (not merely optimistic) read, not an artifact of an under-powered check.
+vs. the 4.5 Å cutoff) and S1 fails outright (6.13 Å). Within the limits of the
+threshold-circularity just noted, the protocol still separates three qualitatively different
+outcomes (one stable anchor, a cluster of marginal routable candidates, two clear failures)
+rather than collapsing everything into one tier, which is more structure than an
+under-powered or arbitrarily-thresholded check would be expected to produce — we read the
+MARGINAL verdict on D06 as a reasonable, not a merely optimistic, call on that basis, while
+still flagging in §3 that an externally anchored RMSD convention would make this firmer.
 
 ### 2.7 Synthesizability and the affinity↔synthesizability↔stability trade-off, now shown target-class-general (Fig. 1)
 
@@ -1074,13 +1080,13 @@ Yulho Choi is a student at Hwasan Middle School, Jeonbuk, South Korea, conductin
 as an independent research project.
 
 ## References
-*(Verification pass, prior revision: every reference below was independently checked via
-live literature search — author list, journal, volume/pages, and DOI — against the primary
-source or its indexing record (PubMed/DOI registry). All 28 references carry a
-DOI and matched on author/journal/pages. Reference 28 (RDKit) is software without a fixed
-paper DOI; a specific release/Zenodo DOI should still be pinned at copy-editing to match the
-exact version used. No new external citations were required for this revision; all additions
-are internal methodology.)*
+*(Verification pass: every reference below was independently checked via live literature
+search — author list, journal, volume/pages, and DOI — against the primary source or its
+indexing record (PubMed/DOI registry). All 30 references carry a DOI and matched on
+author/journal/pages. Reference 28 (RDKit) is software without a fixed paper DOI; a specific
+release/Zenodo DOI should still be pinned at copy-editing to match the exact version used.
+This revision added two external citations, [29]–[30], grounding the §2.2 benchmark-confound
+finding in prior virtual-screening literature; all other additions are internal methodology.)*
 
 1. Morrell NW, Adnot S, Archer SL, et al. Cellular and molecular basis of pulmonary
    arterial hypertension. *J Am Coll Cardiol* 2009;54(1 Suppl):S20–S31.

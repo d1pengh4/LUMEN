@@ -1130,4 +1130,35 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   content over chasing a generic length target.
 - All changes mirrored into manuscript_KO.md (title, abstract, IP section,
   citations 29-30 + in-text use, Spearman stat, two limitations, SA
-  citation). Not yet done: pushing this revision to the public repo.
+  citation). Pushed to origin/master.
+
+## 2026-12-14 (cont. 7) — Re-review verification, two reconciliation fixes
+
+- User asked for re-review. Spawned a second fresh, context-free agent to
+  verify the prior revision's 8 fixes one by one against the actual current
+  text (not taking the author's own change-log at face value), plus scan
+  for problems introduced by the editing pass itself.
+- Result: 6/8 solidly VERIFIED-FIXED (IP narrative, lit-grounding citations,
+  ref [18], the Spearman stat, assay-mixing limitation, title). 2/8
+  PARTIALLY-FIXED: (i) overall length unchanged in aggregate (13,064 words)
+  by deliberate choice, a known trade-off not a defect; (ii) the new MD
+  tier-circularity limitation sentence was appended to Discussion but left
+  §2.6's own prose ("the decisive validation," "a trustworthy... not an
+  artifact" verdict on D06) unreconciled -- a real internal-consistency gap.
+- New issue found by the re-reviewer: the References section's own preamble
+  still said "All 28 references... No new external citations were required
+  for this revision," directly contradicted three lines later by the
+  manuscript's own "[20]-[30]" resequencing note -- a leftover from adding
+  refs 29-30 without updating the surrounding claim.
+- Fixed both: (1) updated the References preamble (28->30, acknowledged the
+  two new citations) in EN and KO; (2) softened §2.6's heading ("validates
+  the capability ordering" -> "orders the chemotypes consistently") and its
+  two overconfident passages to explicitly acknowledge the L1/S1
+  threshold-circularity inline, rather than leaving that acknowledgment
+  only in the Discussion's Limitations paragraph -- while still explaining
+  why the three-way STABLE/MARGINAL/FAIL separation is more structure than
+  chance, so the softening doesn't gut the result, just makes its epistemic
+  status accurate throughout. Mirrored into manuscript_KO.md.
+- Re-reviewer's updated verdict (before these two final fixes): moved from
+  "major revision" to "minor revision, contingent on these fixes." Both are
+  now applied.
