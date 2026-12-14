@@ -1016,3 +1016,22 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   not, by itself, resolve the standing disclosure-timing question for the
   Ile90 C4 analogs (§3) -- if anything it reinforces why that decision needs
   real attorney input, not just AI-assisted prep.
+
+## 2026-12-14 (cont. 4) — Korean manuscript + SI mirrored to the Dec revision
+
+- Rewrote `docs/paper/manuscript_KO.md` and `docs/paper/manuscript_SI_KO.md`
+  as full, faithful Korean translations of the now-current
+  `manuscript_EN.md`/`manuscript_SI_EN.md` (previously both stuck at the
+  2026-09-15 state, same as the English pair before this session). All
+  numbers, SMILES, and table contents are identical to the English version;
+  prose follows the terminology/register already established in the prior
+  Korean draft. Includes the corrected D06-not-R2 patent attribution and the
+  new prior-art finding, the Declarations restructuring (translated as
+  "선언사항" with the same subsection order), and the abstract's Contribution
+  paragraph.
+- This closes the last item from the earlier "not yet done" list. Remaining
+  open items are unchanged: (i) patent-attorney engagement (standing,
+  elevated in urgency by the new prior-art finding); (ii) the
+  disclosure-timing decision for the Ile90 analogs; (iii) figures 1-4 are
+  generated but not yet professionally typeset/embedded for a specific
+  journal's production system; (iv) repository public/private timing.
