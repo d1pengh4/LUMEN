@@ -906,3 +906,28 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   note, actual submission/preprint posting should wait for patent-attorney
   clearance, specifically regarding the undisclosed Ile90 C4 analogs** — drafting
   and local revision carry no disclosure risk and are unaffected by this.
+
+## 2026-12-14 (cont.) — SI rewrite + regenerated figures 1-4
+
+- Rewrote `docs/paper/manuscript_SI_EN.md` to match the new manuscript: S3
+  (MD) now has per-seed raw data for the full replicated 3-seed campaign
+  (`results/md/2026-09-24-campaign/md_summary.json`) plus the Ile90-analog MD
+  attempts; S4 (selectivity) now uses atomic-resolution contact data
+  (`results/selectivity/handle_atomic_contacts.csv` — corrects L2/L3's earlier
+  "contacts Ile90" over-claim to "no contact", 5.00/4.59 A vs the 4.5 A cutoff)
+  plus the full Ile90 C4-substituent scan
+  (`results/selectivity/dock_ile90_explore/*.csv`); S7 extended with the new
+  reproducibility fixes (gnina CUDA, RDKit anchor drift, the L1/L2 mislabel,
+  stale AiZynth path); new S8 (per-seed GNINA raw scores, cycles 2-4 + Ile90
+  extension). Main text's Table 3 "D04" verdict corrected to **FAIL/DRIFT**
+  (4.59 A, just past the 4.5 A cutoff) to match the authoritative
+  `md_summary.json` verdict field -- was previously softened to "MARGINAL/FAIL
+  boundary" in the first pass of the rewrite.
+- Wrote `scripts/make_paper_figures.py` (reproducible, not a throwaway script)
+  and regenerated all 4 figures from verified source tables/files: Fig 1
+  (affinity/SA across 3 cycles), Fig 2 (full replicated-MD per-seed plot), Fig
+  3 (atomic-resolution selectivity contacts, all chemotypes), Fig 4a/b (new --
+  2D structure + distance comparison of the D06_4Me R/S epimers). All data
+  points traced to specific result files, no fitted/estimated values.
+- Not yet done: `manuscript_KO.md` and `manuscript_SI_KO.md` remain at the
+  Sep-15 state.

@@ -26,19 +26,20 @@ the curated ChEMBL set.
 
 Note the ranking inversion discussed in §2.2: CHEMBL4090599 (pChEMBL 9.35, the most potent
 anchor) does not score best; CHEMBL4072643 (pChEMBL 8.15) does. This six-molecule set
-motivated the formal 60-molecule enrichment test (Table 1).
+motivated the formal 60-molecule enrichment test (Table 1), which itself was later found to
+need property-matching (Table S8).
 
 ---
 
-## Table S2. Full 37-candidate GNINA-ranked pool (Route B, batch 1)
+## Table S2. Full 37-candidate GNINA-ranked pool (Route B, batch 1, first design cycle)
 
-Source: `results/phase2b/FINAL_candidates.csv`; §2.3, §2.5, Fig. 1, Table 4. The 33
+Source: `results/phase2b/FINAL_candidates.csv`; §2.3, §2.7, Fig. 1, Table 5. The 33
 developable + 4 TIER-1 DiffSBDD candidates from generation batch 1, ranked by GNINA
-CNNaffinity (exhaustiveness 4 screening pass). `ad_tanimoto` is populated only for the
-`developable` source rows (the applicability-domain gate used for the ML potency model,
-§2.2); `dock_score` is populated only for `tier1` rows (independently flagged by docking +
-developability ahead of GNINA scoring, §2.3). Blank cells reflect which upstream filter a
-molecule passed through, not missing data.
+CNNaffinity (exhaustiveness 4 screening pass, enrichment-era regime — §2.2). `ad_tanimoto`
+is populated only for the `developable` source rows (the applicability-domain gate used for
+the ML potency model, §2.2); `dock_score` is populated only for `tier1` rows (independently
+flagged by docking + developability ahead of GNINA scoring, §2.3). Blank cells reflect which
+upstream filter a molecule passed through, not missing data.
 
 | CNNaffinity | source | SMILES | binder_like | QED | SA | logP | MW | AD Tanimoto | dock (kcal/mol) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -86,49 +87,105 @@ generation referenced in §2.3.
 
 ---
 
-## Table S3. Molecular-dynamics raw trajectory summary (leads + the failed synthesizable candidate)
+## Table S3. Molecular-dynamics raw trajectory data, all candidates, all seeds
 
-Source: `results/md/g3_md_rmsd.csv`; §2.4, §2.5, Fig. 2. All runs: 1 ns, OpenCL platform
-(§4.6, §S3 of this document below), 100 saved frames.
+Source: `results/md/md_runs_clean.csv` (first-cycle single-seed runs), `results/md/
+2026-09-24-campaign/md_summary.json` (replicated 3-seed campaign), `docs/research-log/
+2026-12-08-ile90-c4-substitution-hypothesis.md` (Ile90-analog MD attempts); §2.6, §2.8,
+Fig. 2. STABLE/MARGINAL/FAIL tiers: median-across-seeds max RMSD ≤ 2.9 / ≤ 4.5 / > 4.5 Å.
 
-| Lead | CNNaffinity | Heavy atoms (ligand) | RMSD mean (Å) | RMSD max (Å) | RMSD final (Å) | Verdict |
+**S3a. First-cycle leads, single 1-ns seed (pre-replication).**
+
+| Lead | CNNaffinity* | Heavy atoms (ligand) | RMSD mean (Å) | RMSD max (Å) | RMSD final (Å) | Verdict |
 |---|---|---|---|---|---|---|
-| L1 | 7.21 | 32 | 1.15 | 1.70 | 1.67 | PASS |
-| L2 | 7.04 | 28 | 1.70 | 2.91 | 1.52 | PASS |
-| L3 | 6.95 | 32 | 1.05 | 1.60 | 0.59 | PASS |
-| S1 (synthesizable backup, §2.5) | 6.34 | 19 | 2.93 | 6.04 | 5.45 | **FAIL** |
+| L1 | 7.21 | 32 | 1.15 | 1.70 | 1.67 | PASS (not yet replicated here; see S3b) |
+| L2 | 7.04 | 28 | 1.70 | 2.91 | 1.52 | PASS (not yet replicated) |
+| L3 | 6.95 | 32 | 1.05 | 1.60 | 0.59 | PASS (not yet replicated) |
+| aryl\_CC (R2-optimized) | 6.85 | 25 | 2.66 | 3.72 | 2.25 | MARGINAL (not yet replicated) |
+| S1 (synthesizable backup, §2.7) | 6.34 | 19 | 2.93 | 6.04 | 5.45 | FAIL (single seed; see S3b for the replicated value) |
 
-L3's final-frame RMSD (0.59 Å) is notably lower than its own mean (1.05 Å), i.e. it
-re-approaches the initial pose by the end of the 1 ns window rather than drifting away —
-consistent with a genuinely stable, not merely slowly-drifting-but-not-yet-escaped, pose.
-S1's final RMSD (5.45 Å) exceeds its own mean (2.93 Å), i.e. it is still moving away from
-the pocket when the simulation ends — consistent with ongoing unbinding rather than a
-transient excursion.
+**S3b. Replicated 3-seed campaign (seeds 42/101/202), all values in Å.**
 
----
-
-## Table S4. Selectivity-handle contact geometry (raw re-docking output)
-
-Source: `results/selectivity/leads_handle_contacts.csv`; §2.6, Table 3, Fig. 3. Re-docking
-used smina at exhaustiveness 8 (§4.8); contact threshold ≤ 4.5 Å.
-
-| Lead | Dock score (kcal/mol) | Trp59 min. distance (Å) | Ile90 min. distance (Å) | Contacts Trp59 | Contacts Ile90 |
+| Candidate | seed 42 (mean/max/final) | seed 101 (mean/max/final) | seed 202 (mean/max/final) | Median max | Verdict |
 |---|---|---|---|---|---|
-| L1 | −7.70 | 3.44 | 5.16 | yes | no |
-| L2 | −6.90 | 3.87 | 3.83 | yes | yes |
-| L3 | **−9.00** | 3.67 | 3.59 | yes | yes |
+| L1 | 1.88 / 2.37 / 2.19 | 1.94 / 2.51 / 1.87 | 3.24 / 4.91 / 4.74 | **2.51** | STABLE |
+| R2 (Markush genus) | 2.13 / 3.29 / 3.07 | 1.83 / 2.87 / 1.84 | 2.78 / 3.95 / 2.78 | **3.29** | MARGINAL |
+| D06 | 2.42 / 3.76 / 1.65 | 2.65 / 3.54 / 2.95 | 2.60 / 3.48 / 2.45 | **3.54** | MARGINAL |
+| De3 | 3.30 / 3.88 / 3.77 | 4.27 / 5.09 / 3.99 | 2.23 / 2.75 / 2.49 | **3.88** | MARGINAL |
+| C4\_py\_5F\_3 | 3.41 / 4.02 / 3.74 | 3.04 / 4.26 / 2.45 | 2.72 / 3.56 / 2.96 | **4.02** | MARGINAL |
+| C4\_py\_6Cl\_3 | 1.97 / 2.85 / 2.85 | 3.24 / 4.05 / 3.38 | 3.69 / 5.12 / 3.57 | **4.05** | MARGINAL |
+| D04de432f1ced | 2.77 / 3.98 / 2.61 | 2.97 / 4.59 / 2.66 | 2.96 / 4.60 / 2.53 | **4.59** | FAIL/DRIFT (just past cutoff) |
+| S1\_synth | 2.40 / 3.36 / 2.67 | 4.68 / 6.13 / 4.83 | 6.07 / 8.11 / 8.11 | **6.13** | FAIL/DRIFT |
 
-L3 has the most favorable re-docking score of the three leads (−9.00 kcal/mol) in addition
-to the best MD stability (Table S3) and both selectivity handles — the combined basis for
-prioritizing it first in the experimental roadmap (§3).
+Note on S1\_synth: the seed-202 run (8.11 Å) was recovered on 2026-12-06 after an earlier
+client-side `TimeoutError` had left it missing from a prior 2-of-3-seed tally (4.75 Å
+median at that point); the corrected 3/3 value (6.13 Å) is used throughout this manuscript.
+An orphaned extra log, `D04_seed42_1ns.log` (bare "D04", 1 seed only, mean/max/final
+2.11/2.96/1.98), is a leftover from an earlier naming convention, not a fourth distinct
+molecule, and is excluded from the campaign tally above (it is outside the named 8-member
+matrix; see `docs/research-log/2026-11-01-current-status-audit.md`).
+
+**S3c. Ile90 C4-substituent analogs (§2.8), same protocol.**
+
+| Candidate | seed 42 | seed 101 | seed 202/303 | Verdict |
+|---|---|---|---|---|
+| D06\_4MeS | max 4.42 | max 3.84 | not obtained (connection failures, both the original seed-202 attempt and a seed-303 replacement) | MARGINAL (2/3 seeds; same tier as D06) |
+| D06\_4EtS | attempted, stalled ~1 h, no result | not attempted (session released after seed-42 failure) | not attempted | **not obtained — open question** |
 
 ---
 
-## Table S5. Structural/synthesizability triage of the three leads
+## Table S4. Selectivity-handle contact geometry, atomic resolution (corrected)
 
-Source: `results/synthesis/leads_synth_feasibility.csv`; §2.5, §4.7. `synthesizable_easy`
+Source: `results/selectivity/handle_atomic_contacts.csv` (first-cycle leads, atomic
+resolution — corrects the coarser residue-centroid pass in `leads_handle_contacts.csv`,
+which had over-called Ile90 contact for L2/L3), `results/selectivity/dock_ile90_explore/
+{ile90_robustness.csv, ile90_scan2_contacts.csv}` (D06 and the C4-substituent analogs);
+§2.8, Table 4, Fig. 3, Fig. 4. Contact threshold ≤ 4.5 Å at atomic resolution (not
+residue-centroid).
+
+**S4a. First-cycle leads (corrected).**
+
+| Lead | Dock score (kcal/mol)* | Trp59-indole2 min. dist. (Å) | Trp59 contacts | Ile90-CD1 min. dist. (Å) | Ile90 contacts |
+|---|---|---|---|---|---|
+| L1 | −7.70 | 3.44 | 3 | 5.79 | 0 |
+| L2 | −6.90 | 3.87 | 3 | 5.00 | 0 |
+| L3 | **−9.00** | 3.73 | 3 | 4.59 | 0 |
+
+\*Dock scores are from the original residue-level pass and are unaffected by the
+atomic-resolution correction (which concerns only the contact-distance definition, not the
+docking itself). All three leads contact only Trp59 at atomic resolution — the
+"L2/L3 contact both handles" claim in earlier reporting is retracted (§2.8).
+
+**S4b. D06 and the Ile90 C4-substituent series (local smina docking, explicit stereochemistry where noted).**
+
+| Candidate | Trp59 min. dist. (Å) | Trp59 contacts | Ile90-CD1 min. dist. (Å) | Ile90 contacts | Seeds (n) |
+|---|---|---|---|---|---|
+| D06 (control) | 3.60–3.61 | 2 | 4.57–4.58 | 0 | 3/3 |
+| D06\_4Me, (R)-C4 | 3.71–3.73 | 3 | 5.25–5.30 | 0 | 3/3 |
+| D06\_4Me, (S)-C4 | 3.08–3.10 | 6–7 | 3.73–3.80 | **1** | 3/3 |
+| D06\_4Et (S) | 3.80 | 3 | 4.04 | **2** | 1 |
+| D06\_4iPr (S) | 3.90 | 2 | 3.92 | **2** | 1 |
+| D06\_4CH2F (S) | 3.76 | 3 | 3.84 | **2** | 1 |
+| D06\_4CF3 (S) | 3.59 | 3 | 4.90 | 0 | 1 |
+| D06\_4vinyl (S) | 3.82 | 3 | 3.85 | **2** | 1 |
+| D06\_4cPr (S) | 3.54 | 2 | **3.81** | **3 (best geometry)** | 1 |
+
+The control (D06, unsubstituted) reproduces to within 0.01 Å across all 3 seeds, confirming
+the local docking protocol is deterministic enough for the R/S divergence above to be read
+as a real stereochemical effect rather than seed noise. D06\_4cPr has the best Ile90 geometry
+of any candidate tested but is not AiZynthFinder-routable (§2.8); D06\_4Et is the best
+geometry/route balance (2 contacts, D06's own 4-step route, no synthetic cost).
+
+---
+
+## Table S5. Structural/synthesizability triage of the first-cycle leads
+
+Source: `results/synthesis/leads_synth_feasibility.csv`; §2.7, §4.7. `synthesizable_easy`
 requires SA ≤ 3.5 among other criteria (§4.4); all three leads fail this strict triage even
-before retrosynthesis is attempted, foreshadowing the AiZynthFinder result (Table 3).
+before retrosynthesis is attempted, foreshadowing the AiZynthFinder result (§2.7). D06 and
+the Markush-genus candidate R2, by contrast, were retrosynthesis-screened directly rather
+than through this proxy (§2.4, §2.5), which is why they do not appear in this
+proxy-based table.
 
 | Lead | SA score | Stereocenters | Total rings | Aromatic rings | Max ring size | Strained ring | Spiro centers | "Easy" synthesizability |
 |---|---|---|---|---|---|---|---|---|
@@ -138,12 +195,12 @@ before retrosynthesis is attempted, foreshadowing the AiZynthFinder result (Tabl
 
 ---
 
-## Table S6. Developability panel across the three generation pools
+## Table S6. Developability panel across the first-cycle generation pools
 
 Source: `docs/research-log/2026-07-01-developability-and-verification.md`
-(`results/developability/*.csv`); §2.3, §2.8. RDKit-only rule-based developability proxy
+(`results/developability/*.csv`); §2.3, §2.10. RDKit-only rule-based developability proxy
 (QED, SA, Lipinski/Veber, PAINS — §4.4), applied before any docking or GNINA filtering, on
-an early pilot scale distinct from the full gated batches in Table 4.
+an early pilot scale distinct from the full gated batches in Table 5.
 
 | Pool | n | developable (SA≤4.5, QED≥0.5, Lipinski+Veber, no PAINS) | SA (median) | QED (median) | PAINS alerts |
 |---|---|---|---|---|---|
@@ -153,7 +210,7 @@ an early pilot scale distinct from the full gated batches in Table 4.
 
 Only half of even the dock-promising DiffSBDD subset is simultaneously easily
 synthesizable — an early, smaller-scale confirmation of the affinity↔synthesizability
-tension formalized later at full scale in §2.5 and Fig. 1.
+tension formalized later at full scale in §2.7 and Fig. 1.
 
 ---
 
@@ -167,6 +224,62 @@ tension formalized later at full scale in §2.5 and Fig. 1.
 | Reused output filenames | Silent log corruption across runs | Unique filenames per run/session |
 | arm64 Colab CLI wrapper | Forced x86_64 Python.framework; `cryptography` wheel failed to `dlopen` | Switched to native uv-installed `colab` binary |
 | Mid-run VM reclaim | ~40 min synchronous `colab exec` lost the whole VM (L2's first MD attempt) | Prefer harness-tracked background execution that keeps the client connected |
+| `gnina` v1.3 vs. CUDA-13 VM images | `libcudart.so.12: cannot open shared object file` | Built explicit `LD_LIBRARY_PATH` from pip CUDA-12 wheels + symlinked `libnvToolsExt.so.1` (`src/scoring/gnina_runtime.py:gnina_env()`), applied project-wide |
+| Unpinned RDKit on an ad-hoc analysis VM (2026.09.3) | Reference anchor (L2, historical CNNaffinity 7.04) scored 0.3 units low across 3 seeds, twice | Documented as an environment-version effect; absolute scores from unpinned environments are not compared to the pinned-environment historical currency (§S3 of the main text) |
+| Config mislabel (unrelated to the RDKit issue above) | `gnina_campaigns.json` labeled the L2 anchor "L1\_ref\_prior7.21" in 3 campaigns, inflating the apparent drift | Corrected to "L2\_ref\_prior7.04"; dependent scripts regenerated; see `docs/PROJECT_LOG.md`, 2026-12-14 |
+| Stale absolute path in `results/synthesis/aizynth/config_fast.yml` | Pre-repository-move path, silently failed route searches that used it | Path corrected to the current repository location |
+| Repeated Colab websocket drops, Dec 2026 | Blocked the 3rd MD replicate for D06\_4MeS and all MD data for D06\_4EtS | Reported as missing data rather than retried indefinitely or silently omitted (§2.8) |
+
+---
+
+## Table S8. GNINA campaign raw scores, cycles 2–4 and the Ile90 extension
+
+Source: `src/config/gnina_campaigns.json` (`colab_gnina_retro`, `colab_gnina_improved`),
+cycle-3/4 GPU-evidence exports, and `docs/research-log/
+2026-12-08-ile90-c4-substitution-hypothesis.md`; §2.4, §2.5, §2.8.
+
+**S8a. Markush-genus discovery and lead-optimization (cycle 2), CNNaffinity.**
+
+| Candidate | Role | CNNaffinity |
+|---|---|---|
+| R2 (`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](OCc2ccc(F)c(F)c2)C1`) | routable, patent-filed genus lead | 6.70 |
+| aryl\_CC (`O=S(=O)(c1cc(Cl)cc(Cl)c1)N1CCC[C@@H](c2ccc(F)c(F)c2)C1`) | rigidified analog | 6.85 |
+| R2-v2 (4-OMe sulfonyl analog) | most drug-like analog | 6.28 |
+| L2 (historical anchor, included for cross-run comparability) | reference | 7.04 (6.54–6.92 on an unpinned-RDKit VM; §S7) |
+| aspirin | negative reference | 4.3–4.5 |
+
+**S8b. Cycle-3/4 GPU campaign (α-ketoamide/pipecolamide chemotype), selected candidates.**
+
+| Candidate | Cycle | CNNaffinity | Route | Note |
+|---|---|---|---|---|
+| D90b | 3 | **7.10** | not\_found | only strict ≥7.0 hit; unroutable |
+| D06 | 3 | 6.77 | **solved, 4 steps** | adopted as the chemotype's working lead |
+| De3 | 3 | 6.73 | solved | |
+| D07 | 3 | 6.57 | solved | |
+| D04 | 3 | 6.79 | solved | |
+| C4\_bz\_34diCl | 4 | 6.86 | solved | best of 17 cycle-4 candidates (non-strict) |
+| C4\_bz\_3Cl4F | 4 | 6.79 | solved | best strict cycle-4 candidate |
+
+All cycle-3/4 values were computed under the control gate later shown to be
+property-confounded (§2.2); D06's practical standing rests on the independent replicated-MD
+result (Table S3b), not on this GNINA value being calibrated affinity.
+
+**S8c. Ile90 extension (D06 chemotype), 3-seed GNINA, per seed.**
+
+| Molecule | seed 42 | seed 101 | seed 202 | Median | Campaign |
+|---|---:|---:|---:|---:|---|
+| D06\_ctrl | 6.828 | 6.751 | 6.769 | 6.769 | both |
+| D06\_4MeS (Ile90 contact, 5-step route) | 7.071 | 7.196 | 7.412 | **7.196** | `colab_gnina_ile90` |
+| D06\_4MeR (no Ile90 contact) | 6.734 | 7.096 | 7.329 | 7.096 | `colab_gnina_ile90` |
+| D06\_4EtS (Ile90 contact, 4-step route) | 7.289 | 6.926 | 6.769 | 6.926 | `colab_gnina_ile90_et` |
+| L2 (anchor; mislabeled "L1" at run time, §S7) | 6.542 / 6.542 | 6.721 / 6.721 | 6.924 / 6.924 | 6.721 (both campaigns, consistent) | both |
+| aspirin (negative reference) | 4.316 / 4.316 | 4.394 / 4.394 | 4.326 / 4.326 | 4.326 (both, consistent) | both |
+
+D06\_4MeS and D06\_4EtS were scored in separate campaigns (different GPU sessions, 2026-12-08
+and 2026-12-12 respectively) and were never directly rescored against each other in a single
+run; the comparison in §2.8 (methyl stronger/more consistent, ethyl better route/geometry) is
+therefore an across-campaign comparison, stabilized by the shared D06\_ctrl, L2, and aspirin
+references reproducing closely between the two runs.
 
 ---
 

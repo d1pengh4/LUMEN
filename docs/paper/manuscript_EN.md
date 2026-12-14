@@ -481,15 +481,15 @@ decisive validation: it recovers the expected ordering from independently-anchor
 | De3 | pipecolamide series | 3.88 | MARGINAL |
 | C4\_py\_5F\_3 | pipecolamide series | 4.02 | MARGINAL |
 | C4\_py\_6Cl\_3 | pipecolamide series | 4.05 | MARGINAL |
-| D04 | pipecolamide series | 4.60 | MARGINAL→FAIL boundary |
+| D04 | pipecolamide series | 4.59 | **FAIL/DRIFT** (just past the 4.5 Å MARGINAL cutoff) |
 | S1 (synthesizable-weak control) | deliberately weak anchor | 6.13 | **FAIL/DRIFT** |
 
 No candidate from any routable chemotype reaches the STABLE tier that only the
-unroutable-core L1 reaches; every routable candidate clusters in the MARGINAL band,
-well separated from the S1 fail-control, which is itself the point — the protocol
-discriminates stable from marginal from failing exactly as designed, so the MARGINAL
-verdicts on D06 and the Markush genus are a trustworthy (not merely optimistic) read, not
-an artifact of an under-powered check.
+unroutable-core L1 reaches; four of the five pipecolamide-series members cluster in the
+MARGINAL band (D06 tightest), while D04 crosses into FAIL/DRIFT by a narrow margin (4.59 Å
+vs. the 4.5 Å cutoff) and S1 fails outright (6.13 Å) — the protocol discriminates stable
+from marginal from failing exactly as designed, so the MARGINAL verdict on D06 specifically
+is a trustworthy (not merely optimistic) read, not an artifact of an under-powered check.
 
 ### 2.7 Synthesizability and the affinity↔synthesizability↔stability trade-off, now shown target-class-general (Fig. 1)
 
@@ -988,10 +988,12 @@ All code (`src/`), gate logs (`docs/research-log/`), the master record
 (`docs/PROJECT_LOG.md`), result tables (`results/`), and figures (`docs/paper/figures/`)
 are available in the project repository. Structures are from the RCSB PDB; ligand data from
 ChEMBL; retrosynthesis models/stock from the AiZynthFinder public data release.
-**Supplementary Information** (Tables S1–S7: the full ranked candidate pools across all
-three cycles, docking and MD raw data, selectivity-contact geometry including the Ile90
-C4-substituent scan, structural/synthesizability triage, the developability panel, and
-extended reproducibility notes) is provided in `docs/paper/manuscript_SI_EN.md`.
+**Supplementary Information** (Tables S1–S8: the full ranked candidate pools across all
+three cycles, per-seed MD raw data for every replicated run, atomic-resolution
+selectivity-contact geometry including the full Ile90 C4-substituent scan,
+structural/synthesizability triage, the developability panel, extended reproducibility
+notes, and per-seed GNINA raw scores for the Markush genus, cycle-3/4, and the Ile90
+extension) is provided in `docs/paper/manuscript_SI_EN.md`.
 
 ## Author contributions
 Y.C.: conceptualization, methodology, software, formal analysis, investigation, data
@@ -1104,31 +1106,32 @@ copy-editing pass should resequence [20]–[28] into the main numbering by first
 
 ## Figures
 
-**Figure 1.** The affinity↔synthesizability↔stability trade-off, now shown across three
-independent chemotypes. GNINA CNNaffinity (read as an orthogonal ranking signal, §2.2) vs
-SA score for all screened candidates across cycles 1–3, colored by chemotype and marked by
-AiZynthFinder solvability and replicated-MD tier; the desirable
-high-affinity/low-SA/synthesizable/MD-stable region is empty in all three cycles.
-**Figure needs regeneration for this revision** (prior version covered cycle 1 only).
-(`docs/paper/figures/fig1_affinity_synth_tradeoff.png`)
+**Figure 1.** The affinity↔synthesizability trade-off, now shown across three independent
+chemotypes. GNINA CNNaffinity (read as an orthogonal ranking signal, §2.2) vs. SA score for
+the cycle-1 candidate pool (37 molecules; routable member in green), with the cycle-1 leads
+(L1–L3), the MD-failing synthesizable control (S1), the cycle-2 Markush-genus flagship (R2),
+and the cycle-3 affinity ceiling (D90b, unroutable) overlaid; the desirable
+high-affinity/low-SA/routable region (shaded) is empty in every cycle.
+(`docs/paper/figures/fig1_affinity_synth_tradeoff.png`; regenerated 2026-12-14 from
+`scripts/make_paper_figures.py`, sourced from SI Table S2 and §2.4–§2.5.)
 
-**Figure 2.** Replicated pose stability under molecular dynamics. Ligand heavy-atom RMSD
-(median max across 3 seeds where replicated) for L1 (stable anchor), the Markush-genus R2,
-the D06-chemotype series, and the S1 fail-control, versus the original single-seed L1–L3
-values. **Figure needs regeneration for this revision** (prior version covered L1–L3 and S1
-only, single-seed).
-(`docs/paper/figures/fig2_md_stability.png`)
+**Figure 2.** Replicated-MD pose stability, every seed. Max ligand heavy-atom RMSD per seed
+(3 seeds where replicated) for L1 (stable anchor), the Markush-genus R2, the full D06-series,
+D06\_4MeS (2/3 seeds), and the D04/S1 fail-controls; horizontal ticks mark the per-candidate
+median used for the STABLE/MARGINAL/FAIL calls in Table 3. (`docs/paper/figures/
+fig2_md_stability.png`; regenerated 2026-12-14, sourced from SI Table S3b–c.)
 
-**Figure 3.** Leads contact the FKBP12/FKBP12.6 Trp59 handle; none but the new C4-analogs
-contact Ile90. Minimum lead–residue distances to Trp59 and Ile90-CD1 across all tested
-chemotypes (L1–L3, Markush genus, D06 series, cycle-5 di-caps). **Figure needs regeneration**
-(prior version covered L1–L3 only and used the superseded residue-centroid distance for
-Ile90).
-(`docs/paper/figures/fig3_selectivity_contacts.png`)
+**Figure 3.** Selectivity-handle engagement, atomic resolution. Minimum distance to Trp59
+(x-axis; all chemotypes contact, <4.5 Å) vs. Ile90-CD1 (y-axis; only the (S)-configured C4
+pipecolamide analogs contact) for the first-cycle leads (L1–L3, corrected to atomic
+resolution — none contact Ile90) and the full D06 C4-substituent scan (green = contacts
+Ile90). (`docs/paper/figures/fig3_selectivity_contacts.png`; regenerated 2026-12-14, sourced
+from SI Table S4a–b.)
 
-**Figure 4 (new).** The pipecolamide-C4 stereocenter controls Ile90 engagement. Docked poses
-of D06, D06\_4MeS (S)-epimer, and D06\_4MeR (R)-epimer overlaid on the FKBP12 pocket, with
-Trp59 and Ile90 side chains shown; the (S)-epimer's C4-methyl group points into contact
-distance of Ile90-CD1 (3.7–3.8 Å) while the (R)-epimer's points away (5.3 Å). **Figure not
-yet generated** — to be produced from `results/selectivity/dock_ile90_explore/` pose files.
-(`docs/paper/figures/fig4_ile90_stereospecificity.png`)
+**Figure 4.** The pipecolamide-C4 stereocenter controls Ile90 engagement. (a) 2D structures
+of D06, D06\_4Me (R), and D06\_4Me (S) with the new C4 stereocenter and its substituent
+explicit; (b) minimum docked distance to Ile90-CD1 across 3 seeds for each, showing the
+clean R/S separation around the 4.5 Å contact cutoff.
+(`docs/paper/figures/fig4a_structures.png`, `fig4b_distances.png`; generated 2026-12-14 from
+`scripts/make_paper_figures.py`, sourced from SI Table S4b. This is a 2D/distance
+illustration of the docking geometry, not a rendered 3D pocket view.)
