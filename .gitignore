@@ -24,3 +24,6 @@ models/*.joblib.tmp
 
 # Local archive (agent session dumps, superseded duplicates — not project artifacts)
 attic/
+
+# Competition materials (KSEF) — kept local-only, not published to the public repo
+docs/ksef/
