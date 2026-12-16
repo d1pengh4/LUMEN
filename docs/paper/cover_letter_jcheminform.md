@@ -63,7 +63,7 @@ data sources (RCSB PDB, ChEMBL) are freely accessible.
   published, in whole or in part, apart from being maintained as an internal project record.
 - [If posting a preprint first: "A preprint of an earlier/this version is available at
   <ChemRxiv DOI>."]
-- The author (Y.C.) is the sole author and takes full responsibility for the content.
+- The author (E.C.) is the sole author and takes full responsibility for the content.
 - A provisional patent application (filed 2026-09-29) covers a genus built around the D06
   chemotype discussed in the manuscript (§2.5, §3); this is disclosed in the Declarations as
   a matter of record. A preliminary prior-art review run while preparing this manuscript
@@ -72,12 +72,11 @@ data sources (RCSB PDB, ChEMBL) are freely accessible.
   this program, including the newly reported Ile90 analogs, and has published the manuscript
   and repository in full on that basis.
 - [Optional] The author is 16 years old and conducted this work as an independent research
-  project alongside middle-school studies in Jeonbuk, South Korea; AI-assisted tooling
-  (Claude Code, Anthropic) was used throughout under the author's direction for pipeline
-  scripting, literature verification, and drafting, as disclosed in the Authors'
-  contributions declaration. We mention this for the editor's context, not as a request for
-  different evaluation standards — we ask that the manuscript be judged on its scientific
-  merits like any other submission.
+  project alongside middle-school studies in Jeonbuk, South Korea; AI-assisted coding tools
+  were used throughout under the author's direction for pipeline scripting, literature
+  verification, and drafting, as disclosed in the Authors' contributions declaration. We
+  mention this for the editor's context, not as a request for different evaluation standards
+  — we ask that the manuscript be judged on its scientific merits like any other submission.
 - [Optional, if the author wishes to suggest reviewers: list 2-4 researchers whose published
   work is directly engaged with in this manuscript (e.g., in the areas of structure-based
   generative design, GNINA/CNN scoring, or computer-aided retrosynthesis) and who have no
@@ -88,7 +87,7 @@ Thank you for your consideration. We look forward to the opportunity to address 
 feedback.
 
 Sincerely,
-Yulho Choi (최율호)
+Euro Choi
 Independent Researcher
 Hwasan Middle School, Jeonbuk, South Korea
 eurochoic@gmail.com

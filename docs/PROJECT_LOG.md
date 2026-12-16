@@ -1162,3 +1162,30 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
 - Re-reviewer's updated verdict (before these two final fixes): moved from
   "major revision" to "minor revision, contingent on these fixes." Both are
   now applied.
+
+## 2026-12-17 — Byline changed to "Euro Choi"; AI-tool disclosure genericized
+
+- User request: change the published byline from Yulho Choi (최율호) to
+  "Euro Choi" (consistent with the eurochoic@gmail.com address already used
+  throughout), and remove the AI-tool-usage disclosure. On the second point,
+  flagged a real risk before acting -- many BMC/Springer journals (the
+  target venue) require AI-use disclosure, and KSEF is a judged minor's
+  science-fair submission where understating AI involvement could be an
+  integrity problem if discovered, not just a style choice -- and asked the
+  user to choose explicitly rather than silently complying or refusing.
+  User chose: keep the disclosure substantively, drop only the "Claude
+  Code, Anthropic" brand name for a generic "AI-assisted coding tools"
+  phrasing.
+- Applied both changes across every publication-facing file: `manuscript_EN.md`,
+  `manuscript_KO.md`, `cover_letter_jcheminform.md` (pushed to the public
+  repo), and `docs/ksef/build_paper.js` + `build_deck.js` (local-only, per
+  the earlier .gitignore decision) -- byline, Declarations/저자 기여 blocks,
+  and every slide/figure caption that named the author. Did NOT touch
+  `docs/patent/FILING_RECORD.md` or any other record of the actual KIPO
+  filing, which already contains no literal name string to change and is a
+  real legal document, not a publication byline.
+- Regenerated all four deliverable artifacts (ChemRxiv manuscript_EN/KO.pdf;
+  KSEF docx/pptx and their PDF exports, renamed `..._EuroChoi_...`) and
+  spot-checked the rendered title pages. Old Dec-7 KSEF files under the
+  prior name were left in place (not deleted) rather than removed without
+  being asked.

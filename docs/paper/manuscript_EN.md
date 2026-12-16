@@ -23,7 +23,7 @@
 > but, per the prior-art finding and decision in §3, will not be pursued; the
 > manuscript and repository are published openly on that basis.
 
-**Author:** Yulho Choi¹*
+**Author:** Euro Choi¹*
 **Affiliation:** ¹Independent Researcher (Hwasan Middle School, Jeonbuk, South Korea)
 **\*Correspondence:** eurochoic@gmail.com
 
@@ -1065,18 +1065,18 @@ cloud GPU sessions (Google Colab), consistent with the frugal-compute design doc
 §4.9 and the Supplementary Methods.
 
 ### Authors' contributions
-Y.C. is the sole author: conceptualization, methodology, software, formal analysis,
+E.C. is the sole author: conceptualization, methodology, software, formal analysis,
 investigation, data curation, writing — original draft, writing — review & editing.
-AI-assisted tooling (Claude Code, Anthropic) was used throughout for pipeline scripting,
-literature/reference verification, and manuscript drafting under the author's direction; the
-author verified all reported numbers against the underlying result files and is responsible
-for all scientific claims and conclusions.
+AI-assisted coding tools were used throughout for pipeline scripting, literature/reference
+verification, and manuscript drafting under the author's direction; the author verified all
+reported numbers against the underlying result files and is responsible for all scientific
+claims and conclusions.
 
 ### Acknowledgements
 Not applicable beyond the funding statement above.
 
 ### Authors' information
-Yulho Choi is a student at Hwasan Middle School, Jeonbuk, South Korea, conducting this work
+Euro Choi is a student at Hwasan Middle School, Jeonbuk, South Korea, conducting this work
 as an independent research project.
 
 ## References
