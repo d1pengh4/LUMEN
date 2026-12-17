@@ -27,69 +27,50 @@ premise was rejected after literature review (see
 [ADR-001](docs/decisions/ADR-001-target-redefinition.md)) and the project pivoted to
 FKBP12.
 
-## Current evidence (2026-09-15)
+## Current status (2026-12-17) — LIMITED/plateau; this is now a methodology paper
 
-**Full-project passes = 0.** Cycle-3 and cycle-4 have complete, verified GNINA
-checkpoints, but no candidate combines the strict property/novelty gate,
-CNNaffinity ≥7.0, and an audited stock-complete route proposal.
+**Full-project passes = 0, confirmed across three independent design cycles.** The
+project's own pre-registered decision gate routes this outcome to a methodology
+paper rather than further generation cycles — that paper is now finished; see the
+[full write-up](docs/paper/manuscript_EN.md) for the complete, current account.
+The summary below is a pointer, not a replacement for it.
 
-| Campaign | Candidate records | Highest CNNaffinity | Route proposals | Strict ≥7.0 with a route |
-|---|---:|---:|---:|---:|
-| Cycle-3 | 19 | 7.104 | 4 | 0 |
-| Cycle-4 | 17 | 6.860 | 17 | 0 |
+**A benchmark confound we found and corrected in our own methodology.** The GNINA
+affinity-ranking validation originally reported here (enrichment AUC 0.799) turned
+out, on property-matched controls, to be substantially a molecular-weight artifact
+(matched AUC 0.554 — **FAIL** against the 0.70 gate). A redesigned benchmark against
+140 molecules with directly measured potency restored a smaller, real ranking signal
+(Spearman ρ = 0.512, 95% CI [0.373, 0.629] — **PASS**), weaker than the ligand-based
+RF ranker (ρ = 0.736) and now used only as an orthogonal, structure-based
+cross-check.
 
-The 36 records represent **33 unique isomeric structures**: three cycle-4 entries
-repeat cycle-3 structures. Cycle-4's best strict candidate scores 6.788, exactly the
-same as its cycle-3 counterpart. A found route is a proposal requiring chemistry
-review; `not_found` means the search found no route within its conditions, not that
-the compound cannot be synthesized.
+**Three independent generation cycles reproduce the same trade-off.** The original
+BRICS/DiffSBDD-GA leads (L1–L3, CNNaffinity 6.95–7.21); a retrosynthesis-in-the-loop
+screen yielding a routable Markush genus (R2); and a GPU-scale pipecolamide/
+α-ketoamide campaign yielding the lead **D06** (CNNaffinity 6.77, 4-step confirmed
+catalog route) — in every cycle, the one chemotype that is replicated-MD-stable
+(L1) is not catalog-synthesizable, while every catalog-routable chemotype is only
+MD-marginal, never stable.
 
-### What the evaluation establishes
+**A newly identified, stereospecific selectivity handle.** FKBP12 and the
+arrhythmia-relevant paralog FKBP12.6 differ at only two pocket residues (Trp59,
+Ile90). Every lead reaches Trp59; a new substituent on D06's pipecolamide ring (C4)
+is the first to also reach Ile90 — stereospecifically, with independent GNINA
+support — though this candidate's own molecular-dynamics stability is only
+partially confirmed (2 of 3 replicate seeds) and remains an open hypothesis.
 
-| Method | Evidence | Demonstrated scope |
-|---|---|---|
-| smina | reference redocking RMSD 0.81 Å; historical enrichment AUC 0.455 | pose recovery for the tested reference; weak ranking on that benchmark |
-| RF potency model | scaffold-split Spearman 0.749; MAE 0.674 | retrospective direct-binding dataset; model domain checks required |
-| GNINA | historical enrichment AUC 0.799; current matched-protocol AUC 0.76875 | tested active/presumed-decoy separation; not quantitative prospective affinity validation |
-| Selectivity probe | historical FKBP12–FKBP5 correlation ≈−0.01 | that paired-target model failed; this does not establish FKBP12.6 selectivity |
+**Intellectual property: filed, then abandoned after a self-run prior-art check.**
+A Korean provisional patent application was filed on the D06 chemotype
+(10-2026-0186259, 2026-09-29). A prior-art search run while preparing the paper —
+never done at filing time — found the core pharmacophore closely matches 1990s-era
+FKBP-ligand patent families. In light of that, the author decided not to convert
+the provisional or seek patent protection on any compound in this program,
+including the Ile90 analogs, and published the manuscript and this repository in
+full on that basis. See §3 of the paper for the complete reasoning.
 
-**Benchmark limitation:** ranking the current 60 controls by molecular weight alone
-produces AUC **0.82875**, above GNINA's 0.76875. The existing AUC≥0.70 gate remains
-passed, but this property imbalance limits what that pass establishes. A separately
-frozen property-matched benchmark is being evaluated; it preserves the historical
-results and uses presumed negatives, not experimentally confirmed inactive labels.
-See the [audit](docs/research-log/2026-09-15-project-deep-analysis.md) and
-[prospective benchmark plan](docs/research-log/2026-09-15-benchmark-v2-plan.md).
-
-### Historical candidate hypotheses
-
-Earlier generation and optimization produced L1–L3 at CNNaffinity 7.21/7.04/6.95
-under their historical protocol. Their 1 ns MD runs showed limited drift relative
-to the first saved production frame. These observations do not satisfy the current
-matched, replicated MD gate or establish binding. Atomic contact analysis supports
-structural hypotheses about Trp59; residue contacts and calcineurin distances do
-not prove paralog selectivity or non-immunosuppressive activity.
-
-The project preserves negative findings, including training-seed dominance during
-optimization and disagreement between RF and GNINA rankings. Within selected
-cycle-3/4 candidates, RF–GNINA Spearman correlations are 0.019/0.138. Neither model
-provides experimental truth labels for these candidates.
-
-### Remaining gates
-
-| Gate | Current status |
-|---|---|
-| Matched-protocol GNINA | cycle-3/4 complete; benchmark bias stress test in progress |
-| Strict candidate + CNNaffinity≥7 + route proposal | none |
-| Matched replicated MD | pending; upgraded GPU protocol requires a real smoke run |
-| Synthesis | route proposals available; chemistry, current stock and synthesis unverified |
-| BMP function, calcineurin/NFAT, FKBP12.6 | unmeasured |
-| Full ADMET | unmeasured |
-
-No compound in this pipeline has been synthesized or assayed. FKBP12 binding,
-BMP signaling, calcineurin/NFAT effects and FKBP12.6 selectivity are separate
-questions. The [master roadmap](docs/ROADMAP.md) defines the gates and
-[current session state](docs/SESSION_STATE.md) identifies the next executable step.
+No compound in this program has been synthesized or assayed. The decisive next
+step is wet-lab validation (FKBP12 binding, calcineurin/NFAT, FKBP12.6
+counter-screen), not further computation — see the paper's experimental roadmap.
 
 ## Repository layout
 
@@ -165,5 +146,8 @@ candidate tables remain historical snapshots and may differ from fresh selection
 
 ## License / status
 
-Private research project by [@d1pengh4](https://github.com/d1pengh4). Not affiliated with
-any institution. Contact: eurochoic@gmail.com.
+Independent research project by Euro Choi ([@d1pengh4](https://github.com/d1pengh4)),
+Hwasan Middle School, Jeonbuk, South Korea. Not affiliated with any institution.
+Published in full, including code, data provenance, and a prior patent filing that was
+not pursued after a self-run prior-art check (see the paper's IP note). Contact:
+eurochoic@gmail.com.

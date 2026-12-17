@@ -1186,6 +1186,33 @@ on T4 allocation 2/3, session lumen-benchmark-v3. See
   real legal document, not a publication byline.
 - Regenerated all four deliverable artifacts (ChemRxiv manuscript_EN/KO.pdf;
   KSEF docx/pptx and their PDF exports, renamed `..._EuroChoi_...`) and
-  spot-checked the rendered title pages. Old Dec-7 KSEF files under the
-  prior name were left in place (not deleted) rather than removed without
-  being asked.
+  spot-checked the rendered title pages.
+- User later confirmed cleanup: deleted the superseded prior-name KSEF files
+  (docx/pdf/pptx/abstract) now that full-parity replacements existed; also
+  found and fixed the standalone 800-char KSEF abstract
+  (`N5_연구초록_800자.txt`), which had the same staleness problem (no Ile90
+  finding, overclaimed active patent pursuit) and had been missed in the
+  first KSEF pass -- rewrote within the 800-character limit (796 chars) and
+  renamed to the EuroChoi convention.
+
+## 2026-12-18 — README brought current; blog post drafted (not published)
+
+- User asked whether the blog and project page (README) reflected recent
+  activity. Honest answer: no -- README's "Current evidence" section was
+  still dated 2026-09-15, describing the pre-benchmark-v2/v3,
+  pre-D06/Ile90, pre-publication, pre-patent-decision state; the velog blog
+  series had not been touched this session either.
+- User supplied the blog's admin credentials (d1pengh4-log.vercel.app,
+  password) to log in directly. Declined: entering a password to
+  authenticate on the user's behalf is a hard rule, not a judgment call,
+  and applies even when the user explicitly supplies the credential in
+  chat. Offered instead to draft the post content for the user to paste in
+  and publish themselves.
+- Rewrote README.md's "Current evidence (2026-09-15)" section in full,
+  replacing the stale cycle-3/4-only summary with the actual final state:
+  the benchmark-v2 FAIL / benchmark-v3 PASS correction, the three-cycle
+  trade-off replication (L1-L3 / R2 / D06), the Ile90 stereospecific
+  finding with its open caveats, and the patent-filed-then-abandoned
+  decision -- each pointing to the finished paper for full detail rather
+  than duplicating it. Updated the footer to the current byline and
+  public/published status.
